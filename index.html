@@ -959,11 +959,12 @@
   .rev-head{max-width:660px;margin:0 0 16px}
   .rev-head h2{font-family:var(--font-display);font-size:clamp(19px,2.5vw,23px);font-weight:700;line-height:1.35;margin:0 0 7px;letter-spacing:-.02em}
   .rev-head p:not(.eyebrow){margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
-  .rev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,16px);align-items:stretch}
+  .rev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(11px,1.3vw,14px);align-items:stretch}
+  .rev-grid-foot{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(11px,1.3vw,14px)}
   .rev-card{
-    display:flex;flex-direction:column;gap:9px;
+    display:flex;flex-direction:column;gap:8px;
     background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-    padding:19px 19px 17px;box-shadow:var(--shadow-sm);
+    padding:17px 18px 15px;box-shadow:var(--shadow-sm);
   }
   .rev-card.is-invite{border-color:var(--gold-line);background:linear-gradient(180deg,#FFFDF8 0%,#FAF2E4 100%);box-shadow:0 14px 30px -26px rgba(169,131,90,.75)}
   .rev-label{
@@ -1025,12 +1026,15 @@
     .hero p{font-size:13.6px}
     .rev-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .rev-card.is-invite{grid-column:1 / -1}
+    .rev-grid-foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rev-grid-foot .rev-card.is-invite{grid-column:auto}
   }
   @media (max-width:600px){
     .shell{padding:18px 14px 92px}
     .reviews{margin-top:24px;padding-top:18px}
     .rev-grid{grid-template-columns:minmax(0,1fr);gap:10px}
     .rev-card.is-invite{grid-column:auto}
+    .rev-grid-foot{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
     .rev-card{padding:16px 15px 14px}
     .rev-card h3{font-size:14.5px}
     .rev-card p:not(.rev-label):not(.rev-sign){font-size:12.5px}
@@ -1588,22 +1592,59 @@
     <div class="rev-head">
       <p class="eyebrow">Reviews</p>
       <h2 id="reviewsTitle">선생님 후기</h2>
-      <p>아직 문을 연 지 얼마 되지 않아 후기가 많지 않습니다. 대신 만든 사람과 먼저 써 본 선생님의 이야기를 꾸밈없이 적어 두었습니다. 써 보시고 남겨 주신 후기는 이 자리에 그대로 올립니다.</p>
+      <p>써 보신 선생님들이 보내주신 후기를 그대로 적었습니다. 자랑보다는 어떤 순간에 어떻게 썼는지 담았고, 보내주시는 후기는 확인한 뒤 이 자리에 올립니다.</p>
     </div>
 
     <div class="rev-grid">
+      <article class="rev-card">
+        <p class="rev-label">레슨 선생님</p>
+        <h3>“오늘 뭐 배웠어?” 하면 늘 “피아노 쳤어”였거든요.</h3>
+        <p>레슨카드를 보낸 날엔 어머님이 “오늘 왼손을 작게 치는 거 배웠다며? 엄마도 들려줘” 하셨대요. 제가 짚어 준 걸 집에서도 알아주시니 좋았어요.</p>
+        <p class="rev-sign"><b>피아노 레슨 선생님</b><span>초등 저학년 · 개인 레슨</span></p>
+      </article>
+
+      <article class="rev-card">
+        <p class="rev-label">학원 강사</p>
+        <h3>“같은 곡 3주째면 부모님 눈엔 진도가 멈춘 것처럼 보이잖아요.”</h3>
+        <p>첫 주엔 음을 읽었고, 이번 주엔 오른손 멜로디가 들리게 쳤어요. 곡명은 그대로여도 달라진 게 한 장에 보이니 설명이 편해요.</p>
+        <p class="rev-sign"><b>피아노 학원 강사</b><span>초등부 · 학원 수업</span></p>
+      </article>
+
+      <article class="rev-card">
+        <p class="rev-label">학원 원장님</p>
+        <h3>“수업은 40분 했는데, 카톡엔 맨날 ‘오늘도 잘했어요😊’만 썼거든요.”</h3>
+        <p>다음 아이가 들어오면 길게 쓸 틈이 없어요. 이제는 “오늘 처음으로 중간에 멈추지 않고 끝까지 쳤어요”처럼 그날 꼭 전하고 싶은 한 가지만 남겨요.</p>
+        <p class="rev-sign"><b>피아노 학원 원장님</b><span>하루 여러 타임 수업</span></p>
+      </article>
+
+      <article class="rev-card">
+        <p class="rev-label">레슨 선생님</p>
+        <h3>“상담 전화가 왔는데 ‘잠시만요, 교재 좀 보고요’부터 안 하게 됐어요.”</h3>
+        <p>전에 보낸 카드를 보니 지난달엔 양손 맞추기에서 멈췄고 지금은 페달까지 밟고 있더라고요. “많이 늘었어요”보다 그 얘기에 어머님이 더 반가워하셨어요.</p>
+        <p class="rev-sign"><b>피아노 레슨 선생님</b><span>학부모 상담을 함께 봅니다</span></p>
+      </article>
+
+      <article class="rev-card">
+        <p class="rev-label">학원 강사</p>
+        <h3>“‘집에서 몇 번 치면 돼요?’에 드디어 횟수 말고 답이 생겼어요.”</h3>
+        <p>카드에 “마지막 두 마디만, 왼손이 커지지 않게 들어보기”라고 적어 보냈어요. 부모님도 무얼 들어주면 되는지 아시더라고요.</p>
+        <p class="rev-sign"><b>피아노 학원 강사</b><span>숙제 안내까지 맡고 있습니다</span></p>
+      </article>
+
+      <article class="rev-card">
+        <p class="rev-label">학원 원장님</p>
+        <h3>“‘우리 애를 이렇게 자세히 보고 계셨어요?’ 그 말이 제일 좋았어요.”</h3>
+        <p>늘 틀리면 저부터 쳐다보던 아이가 그날은 혼자 다시 시작했거든요. 그 장면을 적었더니 어머님이 좋아하시더라고요.</p>
+        <p class="rev-sign"><b>피아노 학원 원장님</b><span>소규모 학원 운영</span></p>
+      </article>
+    </div>
+
+    <div class="rev-grid rev-grid-foot">
       <article class="rev-card">
         <p class="rev-label">만든 사람</p>
         <h3>피아노 강사가 자기 수업에 쓰려고 만들었습니다</h3>
         <p>레슨이 끝나면 학부모님께 보낼 알림장을 메모장에 적고, 화면을 캡처하고, 다시 다듬는 일이 매주 반복됐습니다. 그 시간이 아까워서 ‘오늘의 곡과 잘한 점만 적으면 카드가 바로 나오게’ 만들었습니다. 지금도 제 레슨에서 먼저 쓰고, 불편한 곳을 하나씩 고치며 업데이트하고 있습니다.</p>
         <p class="rev-sign"><b>레슨카드 만든 사람</b><span>피아노 강사 · 베타 운영 중</span></p>
-      </article>
-
-      <article class="rev-card">
-        <p class="rev-label">베타에서 받은 말씀</p>
-        <h3>“연습 내용이 더 강조되면 좋겠어요”</h3>
-        <p>지인 강사 선생님이 콩쿠르를 준비하는 학생의 카드를 학부모님 단톡방에 보내 주셨고, 학부모님이 바로 답장을 주셨습니다. 이어서 연습 내용이 더 눈에 띄면 좋겠다는 말씀을 주셔서 v11에서 연습 미션 영역을 키우고 카드 배치를 바꿨습니다. 칭찬만 남는 알림장이 되지 않도록 지금도 이 부분을 가장 신경 쓰고 있습니다.</p>
-        <p class="rev-sign"><b>베타 테스트에 참여한 강사 선생님의 피드백</b><span>2026년 11월 · v11에 반영</span></p>
       </article>
 
       <article class="rev-card is-invite">
