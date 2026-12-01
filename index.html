@@ -710,6 +710,31 @@
   }
   .canvas-wrap{cursor:zoom-in}
 
+  /* ── 인앱 브라우저(카카오톡 등) 저장 안내 — 길게 눌러 저장 ───────── */
+  .save-sheet{
+    position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;padding:16px 14px;background:rgba(20,17,13,.95);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;visibility:hidden;transition:opacity .2s ease, visibility .2s ease;
+    overflow:auto;-webkit-overflow-scrolling:touch;
+  }
+  .save-sheet.is-open{opacity:1;visibility:visible}
+  .save-sheet-title{margin:0;font-family:var(--font-display);font-size:16.5px;letter-spacing:-.02em;line-height:1.35;color:#FFF8EC;text-align:center}
+  .save-sheet-sub{margin:6px 0 0;font-size:12px;line-height:1.6;color:rgba(255,248,236,.68);text-align:center;max-width:330px}
+  .save-sheet-sub b,.save-sheet-alt b{color:#FCEBC6;font-weight:600}
+  .save-sheet-imgwrap{display:flex;align-items:center;justify-content:center;flex:none}
+  .save-sheet-imgwrap img{
+    display:block;width:auto;height:auto;max-width:min(92vw, 430px);max-height:calc(100vh - 200px);
+    border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75);
+    -webkit-touch-callout:default;
+  }
+  .save-sheet-alt{margin:0;font-size:11.5px;line-height:1.6;color:rgba(255,248,236,.55);text-align:center;max-width:330px}
+  .save-sheet-close{
+    flex:none;margin-top:2px;padding:10px 26px;border:1px solid rgba(255,248,236,.28);border-radius:999px;
+    background:transparent;color:#FFF8EC;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .save-sheet-close:active{background:rgba(255,248,236,.12)}
+
   /* ── 모달 ───────────────────────────────────────────────── */
   .modal{
     position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
@@ -1681,6 +1706,19 @@
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="카드 크게 보기" aria-hidden="true">
   <canvas id="zoomCanvas" width="1080" height="1350"></canvas>
   <span class="zoom-hint">화면을 누르면 닫혀요 · ESC</span>
+</div>
+
+<!-- ── 카카오톡 등 인앱 브라우저: 생성한 PNG를 길게 눌러 저장 ───────── -->
+<div class="save-sheet" id="saveSheet" role="dialog" aria-modal="true" aria-labelledby="saveSheetTitle" aria-hidden="true">
+  <div>
+    <p class="save-sheet-title" id="saveSheetTitle">이미지를 1~2초 꾹 눌러 저장하세요</p>
+    <p class="save-sheet-sub">앱 안 브라우저에서는 파일 자동 저장이 막혀 있어요. 아래 카드를 길게 누르면 <b>이미지 저장</b> 메뉴가 나옵니다.</p>
+  </div>
+  <div class="save-sheet-imgwrap">
+    <img id="saveSheetImg" alt="저장할 카드 이미지" width="1080" height="1350">
+  </div>
+  <p class="save-sheet-alt">길게 눌러도 저장이 안 되면 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>로 다시 열어 주세요.</p>
+  <button class="save-sheet-close" id="saveSheetClose" type="button">닫기</button>
 </div>
 
 <div class="mobile-bar" aria-hidden="false">
@@ -8797,6 +8835,8 @@
 
     var done = function (blob) {
       if (!blob) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요'); return; }
+      // 카카오톡·네이버·인스타그램 인앱 웹뷰는 <a download> 를 막아 "지원하지 않는 파일 형식입니다" 토스트만 띄운다
+      if (isInAppBrowser()) { saveInApp(blob, studentName); return; }
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -8814,6 +8854,74 @@
 
     if (out.toBlob) out.toBlob(done, 'image/png');
     else done(null);
+  }
+
+  /* 인앱 웹뷰 판별 — 여기서는 파일 다운로드를 직접 쏘지 않고 저장 안내를 띄운다 */
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || '';
+    return /\bKAKAOTALK\b/i.test(ua) || /NAVER\(inapp/i.test(ua) || /Instagram/i.test(ua)
+      || /\bFBAN\b|\bFBAV\b/i.test(ua) || /\bLine\//i.test(ua);
+  }
+
+  /* 인앱 저장 처리: 파일 공유 시트가 열리는 웹뷰면 먼저 시도하고, 아니면 길게 눌러 저장 안내를 띄운다 */
+  function saveInApp(blob, studentName) {
+    var file = null;
+    try { file = new File([blob], fileName(), { type: 'image/png' }); } catch (e) { file = null; }
+    var canShareFile = false;
+    try { canShareFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShareFile = false; }
+    if (canShareFile && navigator.share) {
+      try {
+        navigator.share({ files: [file] }).then(function () {
+          finishInAppSave(blob, studentName, 'share');
+          toast('공유 시트를 열었어요 · 저장할 앱을 선택하세요');
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;   // 사용자가 취소한 경우
+          openSaveSheet(blob, studentName);
+        });
+        return;
+      } catch (e) { /* 동기 예외 → 저장 안내로 */ }
+    }
+    openSaveSheet(blob, studentName);
+  }
+
+  function finishInAppSave(blob, studentName, via) {
+    bumpUsage();
+    window.__lastDownload = { name: fileName(), size: blob.size, via: via };
+    var left = Math.max(0, FREE_LIMIT - state.usage);
+    if (!isProActive() && left <= 0) toast('카드 PNG를 만들었어요 · 이번 달 무료 3장을 모두 썼어요');
+    else toast('카드 PNG를 만들었어요 · 1080×1350' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
+  }
+
+  /* 생성한 고화질 PNG를 모달에 그대로 띄워 롱프레스로 저장할 수 있게 한다 (data URL → blob URL 대체) */
+  function openSaveSheet(blob, studentName) {
+    var sheet = els.saveSheet, img = els.saveSheetImg;
+    if (!sheet || !img) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요'); return; }
+    var show = function (src) {
+      img.src = src;
+      sheet.classList.add('is-open');
+      sheet.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+    if (window.FileReader) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { show(String(fr.result)); };
+        fr.onerror = function () { show(URL.createObjectURL(blob)); };
+        fr.readAsDataURL(blob);
+      } catch (e) { show(URL.createObjectURL(blob)); }
+    } else {
+      show(URL.createObjectURL(blob));
+    }
+    finishInAppSave(blob, studentName, 'sheet');
+  }
+
+  function closeSaveSheet() {
+    var sheet = els.saveSheet;
+    if (!sheet) return;
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.modal.is-open, .zoom.is-open, .save-sheet.is-open')) document.body.style.overflow = '';
+    if (els.saveSheetImg) els.saveSheetImg.removeAttribute('src');
   }
 
   function exportCanvas() {
@@ -9471,6 +9579,10 @@
 
     els.canvasWrap.addEventListener('click', openZoom);
     els.zoom.addEventListener('click', closeZoom);
+    if (els.saveSheet) {
+      els.saveSheetClose.addEventListener('click', closeSaveSheet);
+      els.saveSheet.addEventListener('click', function (e) { if (e.target === els.saveSheet) closeSaveSheet(); });
+    }
     els.date.addEventListener('input', updateDateHint);
 
     els.downloadBtn.addEventListener('click', downloadCard);
@@ -9589,6 +9701,7 @@
       if (e.key === 'Escape' && els.modal.classList.contains('is-open')) closeModal();
       if (e.key === 'Escape' && document.querySelector('.legal-modal.is-open')) closeLegal(null);
       if (e.key === 'Escape' && els.zoom.classList.contains('is-open')) closeZoom();
+      if (e.key === 'Escape' && els.saveSheet && els.saveSheet.classList.contains('is-open')) closeSaveSheet();
       if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); downloadCard(); }
     });
 
@@ -9626,6 +9739,8 @@
       toast: document.getElementById('toast'), toastText: document.getElementById('toastText'),
       canvasWrap: document.querySelector('.canvas-wrap'),
       zoom: document.getElementById('zoom'), zoomCanvas: document.getElementById('zoomCanvas'),
+      saveSheet: document.getElementById('saveSheet'), saveSheetImg: document.getElementById('saveSheetImg'),
+      saveSheetClose: document.getElementById('saveSheetClose'),
       dateHint: document.getElementById('dateHint'),
       studentChips: document.getElementById('studentChips'),
       saveRecordBtn: document.getElementById('saveRecordBtn'),
