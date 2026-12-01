@@ -728,7 +728,7 @@
     border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75);
     -webkit-touch-callout:default;
   }
-  .save-sheet-alt{margin:0;font-size:11.5px;line-height:1.6;color:rgba(255,248,236,.55);text-align:center;max-width:330px}
+  .save-sheet-alt{margin:0;font-size:11.5px;line-height:1.6;color:rgba(255,248,236,.62);text-align:center;max-width:330px}
   .save-sheet-close{
     flex:none;margin-top:2px;padding:10px 26px;border:1px solid rgba(255,248,236,.28);border-radius:999px;
     background:transparent;color:#FFF8EC;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
@@ -1717,7 +1717,7 @@
   <div class="save-sheet-imgwrap">
     <img id="saveSheetImg" alt="저장할 카드 이미지" width="1080" height="1350">
   </div>
-  <p class="save-sheet-alt">길게 눌러도 저장이 안 되면 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>로 다시 열어 주세요.</p>
+  <p class="save-sheet-alt">길게 눌러도 저장이 안 되면 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b>로 다시 열어 주세요.</p>
   <button class="save-sheet-close" id="saveSheetClose" type="button">닫기</button>
 </div>
 
@@ -8887,9 +8887,6 @@
   function finishInAppSave(blob, studentName, via) {
     bumpUsage();
     window.__lastDownload = { name: fileName(), size: blob.size, via: via };
-    var left = Math.max(0, FREE_LIMIT - state.usage);
-    if (!isProActive() && left <= 0) toast('카드 PNG를 만들었어요 · 이번 달 무료 3장을 모두 썼어요');
-    else toast('카드 PNG를 만들었어요 · 1080×1350' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
   }
 
   /* 생성한 고화질 PNG를 모달에 그대로 띄워 롱프레스로 저장할 수 있게 한다 (data URL → blob URL 대체) */
