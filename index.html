@@ -6861,9 +6861,9 @@
      · TOSS_CLIENT_KEY : 개발자센터 > API 키 > API 개별 연동 키 (test_ck_… / live_ck_…)
      · TOSS_API_BASE   : serverless/confirm.js 를 배포한 주소 (예: https://lessoncard-api.xxxx.workers.dev)
      · 시크릿 키는 절대 이 파일에 넣지 않는다(서버 환경변수 TOSS_SECRET_KEY). */
-  var TOSS_LIVE_ENABLED = false;
-  var TOSS_CLIENT_KEY = '';
-  var TOSS_API_BASE = '';
+  var TOSS_LIVE_ENABLED = true;
+  var TOSS_CLIENT_KEY = 'test_ck_c19AIKeSJqAL68wiMYhj8BiNslNswYVgZX';
+  var TOSS_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
   var TOSS_SDK_URL = 'https://js.tosspayments.com/v2/standard';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';   // Pro 만료일(ISO). 값이 없으면 VIP 평생 Pro
   var LS_LICENSE = 'lessoncard.license.v1';        // 마지막으로 적용한 이용권 코드
