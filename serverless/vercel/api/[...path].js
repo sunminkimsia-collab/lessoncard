@@ -1,6 +1,7 @@
 /**
- * Vercel용 초경량 어댑터 — 같은 폴더의 `../../confirm.js`(Worker 본체)를 그대로 사용합니다.
+ * Vercel용 초경량 어댑터 — 같은 저장소의 `serverless/confirm.js`(Worker 본체)를 그대로 사용합니다.
  * Vercel 프로젝트 루트가 `serverless/vercel` 이면 이 파일이 /api/confirm · /api/license · /api/health 로 연결됩니다.
+ * confirm.js는 `/confirm` 기준으로 라우팅하므로, 여기서 앞의 `/api` 를 떼고 넘깁니다.
  *
  * 환경변수(Project Settings > Environment Variables):
  *   TOSS_SECRET_KEY (필수), LICENSE_SECRET (선택), ALLOWED_ORIGINS (선택)
@@ -9,7 +10,13 @@ import worker from '../../confirm.js';
 
 export default async function handler(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
-  const url = proto + '://' + (req.headers.host || 'localhost') + (req.url || '/');
+
+  // /api/confirm -> /confirm, /api -> /
+  let path = req.url || '/';
+  if (path.startsWith('/api/')) path = path.slice(4);
+  else if (path === '/api') path = '/';
+
+  const url = proto + '://' + (req.headers.host || 'localhost') + path;
 
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) {
