@@ -245,6 +245,24 @@
   }
   .field .hint{font-size:11.2px;color:var(--muted);font-weight:400}
   .field .req{color:var(--gold-deep);font-weight:700;margin-left:2px}
+  .field .opt{font-weight:400;color:var(--muted);font-size:11.4px;margin-left:2px}
+
+  /* ── 접어 두는 블럭 (녹음 타임스탬프 · 다음 레슨 한마디) ── */
+  .label-tools{display:inline-flex;align-items:center;gap:7px;flex:none}
+  .field-body{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .field.is-collapsed .field-body{display:none}
+  .fold-toggle{
+    display:inline-flex;align-items:center;gap:4px;flex:none;
+    height:23px;padding:0 9px;border-radius:999px;
+    border:1px solid var(--line-2);background:#fff;color:var(--ink-2);
+    font-family:inherit;font-size:10.9px;font-weight:600;letter-spacing:.01em;
+    cursor:pointer;white-space:nowrap;transition:.15s ease;
+  }
+  .fold-toggle:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFCF7}
+  .fold-toggle[aria-expanded="true"]{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold-deep)}
+  .fold-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .fold-caret{display:inline-block;font-size:9px;line-height:1;transition:transform .16s ease}
+  .fold-toggle[aria-expanded="true"] .fold-caret{transform:rotate(180deg)}
 
   .input,.textarea{
     width:100%;font-family:inherit;font-size:14.2px;line-height:1.5;color:var(--ink);
@@ -472,6 +490,16 @@
     display:inline-block;padding:0 4px;border-radius:4px;background:#fff;border:1px solid var(--gold-line);
     font-size:10.7px;font-weight:600;color:var(--gold-deep);white-space:nowrap;
   }
+  .rec-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .rec-block.is-collapsed{padding-bottom:11px;background:var(--surface-2)}
+  .rec-block.is-collapsed .rec-body{display:none}
+  .rec-actions{display:inline-flex;align-items:center;gap:7px;flex:none;margin-left:auto}
+  .rec-summary{
+    font-size:10.9px;font-weight:600;color:var(--gold-deep);
+    background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;
+    padding:2px 8px;white-space:nowrap;
+  }
+  .rec-summary[hidden]{display:none}
   .rec-panel{display:flex;flex-direction:column;gap:9px}
 
   .rec-drop{
@@ -1112,8 +1140,9 @@
     .logo-thumb{width:42px;height:42px}
     .logo-info p{font-size:11.1px}
     .rec-block{padding:11px;gap:9px}
+    .rec-block.is-collapsed{padding:9px 11px}
     .rec-head .hint{display:none}
-    .rec-head{gap:6px;flex-wrap:nowrap}
+    .rec-head{gap:6px;row-gap:7px;flex-wrap:wrap}
     .rec-head .rec-title{gap:6px;min-width:0}
     .rec-head .label{font-size:11.9px}
     .rec-help-btn{height:19px;padding:0 7px;font-size:10.1px}
@@ -1298,11 +1327,11 @@
 
         <div class="field" data-modes="lesson">
           <div class="label-row">
-            <span class="label" id="tagsLabel">잘한 점</span>
+            <span class="label" id="tagsLabel">피드백</span>
             <span class="hint" id="tagCount">0 / 4 선택</span>
           </div>
           <div class="tag-block">
-            <div class="tag-tabs" id="tagTabs" role="group" aria-label="과목·악기별 추천 태그"></div>
+            <div class="tag-tabs" id="tagTabs" role="group" aria-label="피드백 추천 — 긍정적 / 보완할 점"></div>
             <div class="chip-wrap" id="chipWrap" role="group" aria-labelledby="tagsLabel"></div>
             <div class="custom-tag">
               <input class="input" id="customTag" type="text" maxlength="20" placeholder="직접 입력 (예: 왼손 스타카토 정확)">
@@ -1312,14 +1341,18 @@
         </div>
 
         <!-- ── 녹음 들으며 시간 찍기 (연습 체크) ─────────────── -->
-        <div class="field rec-block" data-modes="lesson record" id="recBlock">
+        <div class="field rec-block is-collapsed" data-modes="lesson record" id="recBlock">
           <div class="rec-head">
             <span class="rec-title">
               <span class="label" id="recLabel">🎧 녹음 들으며 시간 찍기 <span class="opt">(선택)</span></span>
               <button class="rec-help-btn" id="recHelpBtn" type="button" aria-expanded="false" aria-controls="recHelp"><span class="q" aria-hidden="true">?</span> 사용법</button>
             </span>
-            <span class="hint">카톡으로 받은 녹음·연주 영상을 바로 재생</span>
+            <span class="rec-actions">
+              <span class="rec-summary" id="recSummary" hidden></span>
+              <button class="fold-toggle" id="recFoldBtn" type="button" aria-expanded="false" aria-controls="recBody"><span class="fold-caret" aria-hidden="true">▾</span><span id="recFoldLabel">펼치기</span></button>
+            </span>
           </div>
+          <div class="rec-body" id="recBody">
           <div class="rec-help" id="recHelp" hidden>
             <ol class="rec-help-steps">
               <li><span class="n" aria-hidden="true">1</span><span>카톡에서 받은 <b>학생 녹음·영상 파일</b>을 고르거나 끌어다 놓아요 — <em>서버에 저장되지 않고 내 기기에서만 재생돼요</em></span></li>
@@ -1381,6 +1414,7 @@
             <p class="rec-empty" id="stampEmpty">아직 찍은 시간이 없어요. 녹음을 들으며 틀린 곳에서 📍를 눌러 보세요.</p>
             <ol class="rec-list" id="stampList" aria-label="찍은 시간 목록"></ol>
           </div>
+          </div>
         </div>
 
         <div class="field" data-modes="lesson">
@@ -1399,8 +1433,15 @@
           </div>
         </div>
 
-        <div class="field" data-modes="lesson">
-          <div class="label-row"><label for="note">다음 레슨 안내 · 한마디</label><span class="hint" id="noteCount">0 / 110</span></div>
+        <div class="field is-collapsed" data-modes="lesson" id="noteBlock">
+          <div class="label-row">
+            <label for="note">다음 레슨 안내 · 한마디 <span class="opt">(선택)</span></label>
+            <span class="label-tools">
+              <span class="hint" id="noteCount">0 / 110</span>
+              <button class="fold-toggle" id="noteFoldBtn" type="button" aria-expanded="false" aria-controls="noteBody"><span class="fold-caret" aria-hidden="true">▾</span><span id="noteFoldLabel">펼치기</span></button>
+            </span>
+          </div>
+          <div class="field-body" id="noteBody">
           <div class="note-presets" id="notePresets" role="group" aria-label="상황별 한마디 문구"></div>
           <textarea class="textarea" id="note" name="note" rows="2" maxlength="110" placeholder="다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요."></textarea>
           <div class="mission-presets">
@@ -1413,6 +1454,7 @@
               <input class="input" id="noteNewPhrase" type="text" maxlength="40" placeholder="예: 이번 주도 즐거운 연주 되세요!" aria-label="추가할 한마디 문구">
               <button class="btn btn-sm" id="noteAddBtn" type="button">추가</button>
             </div>
+          </div>
           </div>
         </div>
 
@@ -2860,7 +2902,7 @@
       m.gap(46, 2);
       var hintSize = Math.round(27 * sc);
       ctx.font = '400 ' + hintSize + 'px ' + SANS;
-      var hint = wrapText(ctx, '오늘의 곡과 잘한 점을 적으면\n카드가 완성됩니다.', inW, 2);
+      var hint = wrapText(ctx, '오늘의 곡과 피드백을 적으면\n카드가 완성됩니다.', inW, 2);
       var hintLH = hintSize * 1.7;
       m.block(hint.lines.length * hintLH, function (y) {
         ctx.save();
@@ -2925,7 +2967,7 @@
       var tH = py * 2 + headH + headGap + blockH;
       m.block(tH, function (y) {
         cleanBox(ctx, t, cfg, bx, y, bw, tH, false, sc);
-        cleanBoxLabel(ctx, t, cfg, '잘한 점', gSeq, inX, y + py, sc, false);
+        cleanBoxLabel(ctx, t, cfg, '피드백', gSeq, inX, y + py, sc, false);
         var pyy = y + py + headH + headGap;
         ctx.save();
         ctx.textBaseline = 'middle';
@@ -3362,7 +3404,7 @@
       m.gap(30, 2);
       var hSize = Math.round(28 * sc);
       ctx.font = '400 ' + hSize + 'px ' + DODUM;
-      var hint = wrapText(ctx, '오늘의 곡과 잘한 점을 적으면\n카드가 완성됩니다.', inW, 2);
+      var hint = wrapText(ctx, '오늘의 곡과 피드백을 적으면\n카드가 완성됩니다.', inW, 2);
       var hLH = hSize * 1.7;
       m.block(hint.lines.length * hLH, function (y) {
         ctx.save();
@@ -3420,7 +3462,7 @@
       var tH = padY * 2 + blockH;
       m.block(tH, function (y) {
         cuteBox(ctx, t, bx, y, cw, tH, sc, '#FFFFFF', 2.4, t.frame);
-        cuteBoxPill(ctx, t, '잘한 점', inX, y - tabY, sc, t.accentSoft, t.accent);
+        cuteBoxPill(ctx, t, '피드백', inX, y - tabY, sc, t.accentSoft, t.accent);
         var pyy = y + padY;
         ctx.save();
         visible.forEach(function (row, ri) {
@@ -3939,7 +3981,7 @@
       m.gap(40, 2);
       var hSize = Math.round(26 * sc);
       ctx.font = '400 ' + hSize + 'px ' + SERIF;
-      var hint = wrapText(ctx, '오늘의 곡과 잘한 점을 적으면\n카드가 완성됩니다.', cw - 60 * sc, 2);
+      var hint = wrapText(ctx, '오늘의 곡과 피드백을 적으면\n카드가 완성됩니다.', cw - 60 * sc, 2);
       var hLH = hSize * 1.9;
       m.block(hint.lines.length * hLH, function (y) {
         ctx.save();
@@ -4010,7 +4052,7 @@
       var blockH = visible.length * pillH + (visible.length - 1) * gapY;
       var tBoxH = 18 * sc * 2 + blockH;
       m.block(labelH + 8 * sc + tBoxH, function (y) {
-        luxLabel(ctx, t, '잘한 점', y, sc);
+        luxLabel(ctx, t, '피드백', y, sc);
         var by = y + labelH + 8 * sc;
         luxBlock(ctx, t, LUX_M, by, cw, tBoxH, sc, false);
         var py = by + 18 * sc;
@@ -6782,37 +6824,25 @@
   /* ══════════════════════════════════════════════════════════
      2. 데이터 · 상태
      ══════════════════════════════════════════════════════════ */
+  /* 피드백 추천 — 악기와 상관없이 예체능·음악 레슨에 두루 쓰는 두 묶음.
+     '긍정적'과 '보완할 점'을 오가며 섞어서 최대 4개까지 고를 수 있다. */
   var SUBJECTS = [
     {
-      id: 'piano', label: '피아노',
+      id: 'positive', label: '긍정적',
       tags: [
-        '박자감이 좋아요', '손목 힘이 빠졌어요', '페달링이 안정됐어요', '표현력이 자랐어요',
-        '집중력이 좋아요', '악보 읽기가 빨라졌어요', '연습 습관이 잡혔어요', '음색이 맑아졌어요'
+        '박자감이 좋아요', '음정이 안정적이에요', '표현력이 자랐어요', '집중력이 좋아요',
+        '기본기가 탄탄해졌어요', '지난주보다 늘었어요', '성실하게 연습했어요', '자신감이 붙었어요'
       ]
     },
     {
-      id: 'vocal', label: '보컬·성악',
+      id: 'improve', label: '보완할 점',
       tags: [
-        '호흡 지지가 탄탄해요', '발성이 편해졌어요', '음정이 안정적이에요', '가사 전달이 좋아요',
-        '고음 연결이 부드러워요', '리듬감이 좋아요', '표현력이 깊어졌어요', '목 컨디션 관리가 좋아요'
-      ]
-    },
-    {
-      id: 'strings', label: '현악·관악',
-      tags: [
-        '활·호흡 컨트롤이 좋아요', '음정이 정확해졌어요', '자세가 안정적이에요', '박자감이 좋아요',
-        '톤이 따뜻해졌어요', '비브라토가 자연스러워요', '악보 읽기가 빨라졌어요', '집중력이 좋아요'
-      ]
-    },
-    {
-      id: 'common', label: '공통·예체능',
-      tags: [
-        '집중력이 좋아요', '기본기가 탄탄해졌어요', '표현력이 풍부해졌어요', '지난주보다 늘었어요',
-        '성실하게 연습했어요', '스스로 교정할 줄 알아요', '자신감이 붙었어요', '꾸준히 참여했어요'
+        '박자를 조금 더 일정하게', '힘을 빼고 편안하게', '음정·악보 다시 확인', '느린 템포로 정확히',
+        '프레이즈 연결 다듬기', '호흡·페달 타이밍 점검', '어려운 마디 반복 연습', '자세·손 모양 체크'
       ]
     }
   ];
-  var PRESET_TAGS = SUBJECTS[0].tags;   // 기본(피아노) 추천 태그
+  var PRESET_TAGS = SUBJECTS[0].tags;   // 기본(긍정적) 추천 피드백
   var NOTE_PRESETS = [
     { label: '잘했을 때', text: '이번 주 연습 정말 성실하게 해 왔어요! 다음 주에는 한 단계 더 깊이 다듬어 볼게요.' },
     { label: '조금 부족할 때', text: '바쁜 한 주였지만 끝까지 집중해 줘서 고마워요. 이번 주엔 하루 10분만 가볍게 잡아 봐요!' },
@@ -6925,7 +6955,7 @@
     student: '박하은',
     session: '12회차',
     piece: '쇼팽 왈츠 Op.64 No.2 — 오른손 프레이즈 다듬기',
-    tags: ['박자감이 좋아요', '페달링이 안정됐어요', '표현력이 자랐어요'],
+    tags: ['박자감이 좋아요', '표현력이 자랐어요', '집중력이 좋아요'],
     mission: '매일 15분, 오른손 8마디씩 메트로놈 60에 맞춰 연습하기. 왼손 페달은 한 박자 늦게 밟는 연습 3회.',
     note: '다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요. 이번 주 연습 정말 잘 해줬어요!'
   };
@@ -6974,7 +7004,7 @@
   var SEED_STUDENTS = [    {
       name: '박하은', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '12회차',
       piece: '쇼팽 왈츠 Op.64 No.2 — 오른손 프레이즈 다듬기',
-      tags: ['박자감이 좋아요', '페달링이 안정됐어요'],
+      tags: ['박자감이 좋아요', '표현력이 자랐어요'],
       mission: '매일 15분, 오른손 8마디씩 메트로놈 60에 맞춰 연습하기.',
       note: '다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요.',
       date: '', savedAt: 0
@@ -6982,7 +7012,7 @@
     {
       name: '한지우', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '4회차',
       piece: '부르크뮐러 목가 Op.100 No.1',
-      tags: ['집중력이 좋아요', '악보 읽기가 빨라졌어요'],
+      tags: ['집중력이 좋아요', '기본기가 탄탄해졌어요'],
       mission: '왼손 반주만 따로 3번 천천히, 오른손은 노래하듯이.',
       note: '다음 주에는 악보 없이 한 번 처 볼까요?',
       date: '', savedAt: 0
@@ -6995,7 +7025,7 @@
     set: 'clean',
     recitalStyle: DEFAULT_RECITAL_STYLE,
     themeBySet: { clean: 'linen', cute: 'blush', chic: 'sage' },
-    subject: 'piano',
+    subject: 'positive',
     tags: [],
     stamps: [],
     usage: 0,
@@ -7203,6 +7233,15 @@
     return (s || SUBJECTS[0]).tags;
   }
 
+  // 두 탭(긍정적·보완할 점)을 합친 추천 목록 — 반대 탭에서 고른 칩이 '직접 입력'으로 보이지 않게
+  function everyPresetTag() {
+    var out = [];
+    SUBJECTS.forEach(function (s) {
+      s.tags.forEach(function (t) { if (out.indexOf(t) === -1) out.push(t); });
+    });
+    return out;
+  }
+
   function renderSubjectTabs() {
     var wrap = els.tagTabs;
     if (!wrap) return;
@@ -7229,7 +7268,7 @@
     renderSubjectTabs();
     renderChips();
     if (changed && opts && opts.toast) {
-      toast(subjectById(id).label + ' 추천 태그로 바뀌었어요');
+      toast(subjectById(id).label + ' 추천 피드백으로 바뀌었어요');
     }
   }
 
@@ -7657,17 +7696,42 @@
     if (!els.bankHolder.value && a.bankHolder) els.bankHolder.value = a.bankHolder;
   }
 
+  /* ── 접어 두기 (녹음 타임스탬프 · 다음 레슨 안내) ───────────
+     바쁜 레슨 중에 폼이 한눈에 들어오도록 기본은 접힘.
+     이미 적어 둔 내용(녹음 파일·찍은 시간·한마디)이 있으면 펼쳐서 보여 준다. */
+  function setFold(blockEl, btnEl, labelEl, open) {
+    if (!blockEl || !btnEl) return;
+    var isOpen = !!open;
+    blockEl.classList.toggle('is-collapsed', !isOpen);
+    btnEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (labelEl) labelEl.textContent = isOpen ? '접기' : '펼치기';
+  }
+  function isFoldOpen(blockEl) {
+    return !!blockEl && !blockEl.classList.contains('is-collapsed');
+  }
+  function recFoldOpen(open) {
+    setFold(els.recBlock, els.recFoldBtn, els.recFoldLabel, open);
+    updateRecSummary();
+  }
+  function noteFoldOpen(open) {
+    setFold(els.noteBlock, els.noteFoldBtn, els.noteFoldLabel, open);
+  }
+  function syncNoteFoldFromValue() {
+    if (els.note && String(els.note.value || '').trim()) noteFoldOpen(true);
+  }
+
   function renderChips() {
     var wrap = els.chipWrap;
     wrap.innerHTML = '';
     var presets = currentPresets();
+    var every = everyPresetTag();
     var all = presets.slice();
     state.tags.forEach(function (tag) {
       if (all.indexOf(tag) === -1) all.push(tag);
     });
     all.forEach(function (tag) {
       var isOn = state.tags.indexOf(tag) !== -1;
-      var isPreset = presets.indexOf(tag) !== -1;
+      var isPreset = every.indexOf(tag) !== -1;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chip' + (isOn ? ' is-on' : '') + (isPreset ? '' : ' is-custom');
@@ -7689,7 +7753,7 @@
       state.tags.splice(idx, 1);
     } else {
       if (state.tags.length >= MAX_TAGS) {
-        toast('잘한 점은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
+        toast('피드백은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
         return;
       }
       state.tags.push(tag);
@@ -7708,7 +7772,7 @@
       return;
     }
     if (state.tags.length >= MAX_TAGS) {
-      toast('잘한 점은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
+      toast('피드백은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
       return;
     }
     state.tags.push(val);
@@ -7761,12 +7825,14 @@
     if (all || Object.prototype.hasOwnProperty.call(d, 'stamps')) {
       state.stamps = sanitizeStamps(d.stamps);
       renderStampList();
+      if (state.stamps.length) recFoldOpen(true);
     }
     renderChips();
     syncNotePresetState();
     syncPresetStates();
     syncCounters();
     updateDateHint();
+    syncNoteFoldFromValue();
     render();
     if (!opts.silent) saveDraft();
   }
@@ -7970,7 +8036,9 @@
     var wrap = els.studentChips;
     if (!wrap) return;
     wrap.innerHTML = '';
-    var list = state.students.slice().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+    var list = state.students.slice().sort(function (a, b) {
+      return studentKey(a.name).localeCompare(studentKey(b.name), 'ko', { numeric: true });
+    });
     if (!list.length) {
       var empty = document.createElement('span');
       empty.className = 'student-chip-empty';
@@ -8170,7 +8238,19 @@
     });
   }
 
+  function updateRecSummary() {
+    if (!els.recSummary || !els.recBlock) return;
+    var parts = [];
+    if (rec.hasMedia) parts.push('파일');
+    var n = state.stamps.length;
+    if (n) parts.push(n + '곳');
+    var txt = parts.join(' · ');
+    if (els.recSummary.textContent !== txt) els.recSummary.textContent = txt;
+    els.recSummary.hidden = !txt || isFoldOpen(els.recBlock);
+  }
+
   function syncStampUI() {
+    updateRecSummary();
     if (!els.stampCount) return;
     var n = state.stamps.length;
     els.stampCount.textContent = n + '곳';
@@ -8435,6 +8515,14 @@
 
   function setupRecorder() {
     if (!els.recDrop) return;
+
+    // 헤더의 '펼치기/접기' — 바쁜 레슨 중에는 접어 두고 필요할 때만 연다
+    if (els.recFoldBtn) {
+      els.recFoldBtn.addEventListener('click', function () {
+        recFoldOpen(!isFoldOpen(els.recBlock));
+        if (isFoldOpen(els.recBlock) && !rec.hasMedia && !state.stamps.length) setStampInput(0);
+      });
+    }
 
     // 제목 옆 '? 사용법' — 눌렀을 때만 3단계 안내를 컴팩트하게 펼친다
     if (els.recHelpBtn && els.recHelp) {
@@ -9019,7 +9107,7 @@
     lines.push('');
     if (d.piece) { lines.push('▸ 오늘의 곡'); lines.push(d.piece); lines.push(''); }
     if (d.tags.length) {
-      lines.push('▸ 잘한 점');
+      lines.push('▸ 피드백');
       d.tags.forEach(function (t) { lines.push('· ' + t); });
       lines.push('');
     }
@@ -9491,7 +9579,8 @@
      'recPlayer', 'recMedia', 'recMediaWrap', 'recNow', 'recDur', 'recSeek', 'recPlay', 'recPlayLabel',
      'recBack5', 'recFwd5', 'stampBtn', 'stampBtnLabel', 'stampBtnTime', 'stampTags',
      'stampTime', 'stampMemo', 'stampAddBtn', 'stampList', 'stampCount', 'stampEmpty',
-     'recHelpBtn', 'recHelp'].forEach(function (k) {
+     'recHelpBtn', 'recHelp', 'recBody', 'recFoldBtn', 'recFoldLabel', 'recSummary',
+     'noteBlock', 'noteBody', 'noteFoldBtn', 'noteFoldLabel'].forEach(function (k) {
       els[k] = document.getElementById(k);
     });
 
@@ -9532,6 +9621,20 @@
         els[k]._saveT = setTimeout(saveDraft, 500);
       });
     });
+
+    // 다음 레슨 안내 · 한마디 — 기본은 접힘, 적어 둔 내용이 있으면 펼친다
+    if (els.noteFoldBtn) {
+      els.noteFoldBtn.addEventListener('click', function () {
+        noteFoldOpen(!isFoldOpen(els.noteBlock));
+      });
+      var noteRow = els.noteBlock ? els.noteBlock.querySelector('.label-row') : null;
+      if (noteRow) {
+        noteRow.addEventListener('click', function (ev) {
+          if (ev.target === els.noteFoldBtn || els.noteFoldBtn.contains(ev.target)) return;
+          if (!isFoldOpen(els.noteBlock)) { ev.preventDefault(); noteFoldOpen(true); }
+        });
+      }
+    }
 
     // 카드 종류 탭
     Array.prototype.forEach.call(document.querySelectorAll('.mode-tab'), function (btn) {
@@ -9615,6 +9718,8 @@
     els.resetBtn.addEventListener('click', function () {
       if (rec.hasMedia) clearRecFile(true);
       applyData({ date: todayISO() }, { reset: true });
+      noteFoldOpen(false);
+      recFoldOpen(false);
       els.autosaveText.textContent = '새 카드로 비웠어요';
       toast('입력을 비웠어요');
     });
