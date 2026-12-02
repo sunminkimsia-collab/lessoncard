@@ -500,7 +500,7 @@
     padding:2px 8px;white-space:nowrap;
   }
   .rec-summary[hidden]{display:none}
-  .rec-panel{display:flex;flex-direction:column;gap:9px}
+  .rec-panel{display:flex;flex-direction:column;gap:9px;min-width:0;max-width:100%}
 
   .rec-drop{
     display:flex;align-items:center;gap:10px;
@@ -586,9 +586,9 @@
   .rec-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .rec-list-head .rec-count{font-size:11.4px;font-weight:700;color:var(--gold-deep);font-variant-numeric:tabular-nums}
   .rec-list-head .rec-hint{font-size:11px;color:var(--muted)}
-  .rec-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rec-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
   .rec-empty{margin:0;font-size:11.6px;color:var(--muted)}
-  .rec-item{display:flex;align-items:center;gap:7px;padding:6px 7px 6px 6px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
+  .rec-item{display:flex;align-items:center;gap:7px;padding:6px 8px 6px 6px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;min-width:0;max-width:100%;box-sizing:border-box}
   .rec-item:hover{border-color:var(--line-2)}
   .rec-jump{
     display:inline-flex;align-items:center;gap:4px;flex:none;height:28px;padding:0 9px;border-radius:8px;
@@ -605,10 +605,16 @@
   }
   .rec-item-txt:hover{color:var(--ink)}
   .rec-item-txt.is-empty{color:#B0A79A;font-style:italic}
-  .rec-item.edit{flex-wrap:wrap;gap:6px}
-  .rec-item.edit .rec-time-input{width:62px;flex:none;text-align:center;padding:7px 5px;font-size:12.4px;font-variant-numeric:tabular-nums}
-  .rec-item.edit .rec-memo{flex:1 1 120px;min-width:100px;padding:7px 10px;font-size:12.4px}
-  .rec-item.edit .rec-btn{height:32px;padding:0 9px;font-size:11.6px}
+  /* 수정 모드: 1줄 = 시간+메모, 2줄 = 저장·취소 (360px 모바일에서도 잘리지 않게) */
+  .rec-item.edit{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:7px;padding:8px;box-sizing:border-box}
+  .rec-edit-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+  .rec-item.edit .rec-time-input{
+    width:60px;min-width:60px;flex:none;text-align:center;padding:8px 4px;font-size:12.6px;
+    font-variant-numeric:tabular-nums;box-sizing:border-box;
+  }
+  .rec-item.edit .rec-memo{flex:1 1 auto;width:100%;min-width:0;padding:8px 10px;font-size:12.6px;box-sizing:border-box}
+  .rec-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:100%}
+  .rec-item.edit .rec-btn{height:34px;min-width:56px;flex:none;padding:0 12px;font-size:12px}
   .rec-mini{
     flex:none;width:26px;height:26px;display:grid;place-items:center;
     border:0;border-radius:7px;background:transparent;color:var(--muted);
@@ -8394,6 +8400,25 @@
     cancel.className = 'rec-btn';
     cancel.textContent = '취소';
 
+    // 수정 모드 2줄 구조: 1줄(시간·메모) / 2줄(저장·취소 오른쪽 정렬)
+    var row = document.createElement('div');
+    row.className = 'rec-edit-row';
+    var actions = document.createElement('div');
+    actions.className = 'rec-edit-actions';
+
+    // 메모 칸에 바로 포커스 (커서는 글자 끝으로) — 누르자마자 의견을 덧붙일 수 있게
+    function focusMemo() {
+      memo.focus();
+      var len = memo.value.length;
+      try { memo.setSelectionRange(len, len); } catch (e) {}
+      if (memo.scrollIntoView) memo.scrollIntoView({ block: 'nearest' });
+      setTimeout(function () {
+        if (document.activeElement === memo && memo.scrollIntoView) {
+          memo.scrollIntoView({ block: 'nearest' });
+        }
+      }, 280);
+    }
+
     function commit() {
       var sec = parseStampTime(time.value);
       if (sec == null) {
@@ -8412,7 +8437,7 @@
     save.addEventListener('click', commit);
     cancel.addEventListener('click', function () { renderStampList(); });
     time.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') { ev.preventDefault(); memo.focus(); }
+      if (ev.key === 'Enter') { ev.preventDefault(); focusMemo(); }
       if (ev.key === 'Escape') renderStampList();
     });
     memo.addEventListener('keydown', function (ev) {
@@ -8420,12 +8445,13 @@
       if (ev.key === 'Escape') renderStampList();
     });
 
-    li.appendChild(time);
-    li.appendChild(memo);
-    li.appendChild(save);
-    li.appendChild(cancel);
-    time.focus();
-    time.select && time.select();
+    row.appendChild(time);
+    row.appendChild(memo);
+    actions.appendChild(save);
+    actions.appendChild(cancel);
+    li.appendChild(row);
+    li.appendChild(actions);
+    focusMemo();
   }
 
   function removeStamp(i) {
