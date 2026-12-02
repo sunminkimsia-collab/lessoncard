@@ -1167,7 +1167,7 @@
     </button>
     <button class="plan-badge" id="planBadge" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">
       <span class="dot" aria-hidden="true"></span>
-      <span id="planText">베타 · Pro 무료</span>
+      <span id="planText">오픈 특가 · Pro</span>
     </button>
     <button class="btn btn-upgrade" id="upgradeBtn" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">Pro 요금제</button>
   </div>
@@ -8805,7 +8805,7 @@
       if (exp) return 'Pro · ' + Math.max(0, Math.ceil((exp - Date.now()) / 86400000)) + '일 남음';
       return 'Pro · 평생 무료';
     }
-    if (state.plan === PLAN_BETA) return '베타 · Pro 무료';
+    if (state.plan === PLAN_BETA) return '오픈 특가 · Pro';
     var left = Math.max(0, FREE_LIMIT - state.usage);
     return left > 0 ? ('무료 · ' + left + '장 남음') : '무료 · 3장 다 씀';
   }
@@ -8819,7 +8819,7 @@
         ? ('Pro 이용권이 ' + proDateText(new Date(exp).toISOString()) + '까지 적용되어 있어요. 기간이 끝나면 자동 결제 없이 무료 플랜으로 돌아갑니다.')
         : 'VIP 코드가 적용되어 있어요. Pro 기능을 평생 무료로 쓸 수 있습니다.';
     } else if (state.plan === PLAN_BETA) {
-      el.textContent = '지금은 베타 기간이에요. Pro 기능을 모두 무료로 쓰고 있고, 무료 3장 제한도 아직 걸리지 않아요.';
+      el.textContent = '2026년 12월 31일까지 오픈 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
     } else {
       var left = Math.max(0, FREE_LIMIT - state.usage);
       el.textContent = left > 0
