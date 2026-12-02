@@ -8997,7 +8997,8 @@
     var done = function (blob) {
       if (!blob) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요'); return; }
       // 카카오톡·네이버·인스타그램 인앱 웹뷰는 <a download> 를 막아 "지원하지 않는 파일 형식입니다" 토스트만 띄운다
-      if (isInAppBrowser()) { saveInApp(blob, studentName); return; }
+      // iOS Safari·SFSafariViewController 는 <a download> 가 '미리보기에서 열기' 파일 화면을 띄운다 → 공유 시트로 저장
+      if (isInAppBrowser() || isIOS()) { saveInApp(blob, studentName); return; }
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -9024,6 +9025,13 @@
       || /\bFBAN\b|\bFBAV\b/i.test(ua) || /\bLine\//i.test(ua);
   }
 
+  /* iOS 판별 — 아이폰·아이패드(iPadOS 데스크톱 모드 포함). 여기서는 <a download> 대신 공유 시트를 쓴다 */
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+
   /* 인앱 저장 처리: 파일 공유 시트가 열리는 웹뷰면 먼저 시도하고, 아니면 길게 눌러 저장 안내를 띄운다 */
   function saveInApp(blob, studentName) {
     var file = null;
@@ -9034,7 +9042,7 @@
       try {
         navigator.share({ files: [file] }).then(function () {
           finishInAppSave(blob, studentName, 'share');
-          toast('공유 시트를 열었어요 · 저장할 앱을 선택하세요');
+          toast(isIOS() ? '공유 창에서 이미지 저장이나 카톡 전송을 눌러 보세요' : '공유 시트를 열었어요 · 저장할 앱을 선택하세요');
         }).catch(function (err) {
           if (err && err.name === 'AbortError') return;   // 사용자가 취소한 경우
           openSaveSheet(blob, studentName);
