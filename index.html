@@ -9062,10 +9062,12 @@
   function openSaveSheet(blob, studentName) {
     var sheet = els.saveSheet, img = els.saveSheetImg;
     if (!sheet || !img) { toast('이미지 생성에 실패했어요. 다시 시도해 주세요'); return; }
-    // iOS Safari(인앱 아님)로 떨어진 경우에는 '앱 안 브라우저' 안내가 맞지 않으므로 문구를 바꿔 준다
+    // iOS Safari(인앱 아님)로 떨어진 경우에는 '앱 안 브라우저' 안내·⋯ 다른 브라우저 안내가 맞지 않으므로 아이폰용 문구로 바꾸고 보조 줄은 숨긴다
     if (isIOS() && !isInAppBrowser()) {
       var sub = sheet.querySelector('.save-sheet-sub');
+      var alt = sheet.querySelector('.save-sheet-alt');
       if (sub) sub.innerHTML = '아이폰에서는 아래 카드를 1~2초 길게 누르면 <b>이미지 저장</b> 메뉴가 나옵니다.';
+      if (alt) alt.style.display = 'none';
     }
     var show = function (src) {
       img.src = src;
