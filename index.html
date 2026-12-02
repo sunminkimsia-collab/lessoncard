@@ -1334,10 +1334,10 @@
         <div class="field" data-modes="lesson">
           <div class="label-row">
             <span class="label" id="tagsLabel">피드백</span>
-            <span class="hint" id="tagCount">0 / 4 선택</span>
+            <span class="hint" id="tagCount">잘하고 있는 0/5 · 함께 연습 0/5</span>
           </div>
           <div class="tag-block">
-            <div class="tag-tabs" id="tagTabs" role="group" aria-label="피드백 추천 — 긍정적 / 보완할 점"></div>
+            <div class="tag-tabs" id="tagTabs" role="group" aria-label="피드백 추천 — 잘하고 있는 부분 / 함께 연습해 갈 부분"></div>
             <div class="chip-wrap" id="chipWrap" role="group" aria-labelledby="tagsLabel"></div>
             <div class="custom-tag">
               <input class="input" id="customTag" type="text" maxlength="20" placeholder="직접 입력 (예: 왼손 스타카토 정확)">
@@ -2902,7 +2902,7 @@
       ctx.restore();
     });
 
-    var hasBody = !!(d.piece || (d.tags && d.tags.length) || d.mission || d.note);
+    var hasBody = !!(d.piece || (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) || d.mission || d.note);
 
     if (!hasBody) {
       m.gap(46, 2);
@@ -2947,10 +2947,14 @@
       });
     }
 
-    // ── 02 잘한 점 ──
-    var tags = (d.tags || []).slice(0, 4);
-    if (tags.length) {
-      m.gap(cfg.gapBox, 1);
+    // ── 피드백 — 잘하고 있는 부분 · 함께 연습해 갈 부분 ──
+    // 두 묶음을 각각 박스로 세운다. 한쪽만 골랐으면 그 박스만 나온다.
+    var fbFirst = true;
+    FEEDBACK_SECTIONS.forEach(function (sec) {
+      var tags = (d[sec.key] || []).filter(Boolean).slice(0, MAX_TAGS);
+      if (!tags.length) return;
+      m.gap(fbFirst ? cfg.gapBox : 14, 1);
+      fbFirst = false;
       var gSeq = nextSeq();
       var chipFont = (t.mode === 'slate' ? '600 ' : '500 ') + Math.round(cfg.chipFont * sc) + 'px ' + SANS;
       ctx.font = chipFont;
@@ -2968,12 +2972,13 @@
           row.forEach(function (it) { it.w = Math.min(it.w, inW); });
         });
       }
-      var visible = rows.slice(0, 2);
+      var visible = rows.slice(0, 3);
+      if (rows.length > visible.length) m.clip = true;
       var blockH = visible.length * pillH + (visible.length - 1) * gapY;
       var tH = py * 2 + headH + headGap + blockH;
       m.block(tH, function (y) {
         cleanBox(ctx, t, cfg, bx, y, bw, tH, false, sc);
-        cleanBoxLabel(ctx, t, cfg, '피드백', gSeq, inX, y + py, sc, false);
+        cleanBoxLabel(ctx, t, cfg, sec.label, gSeq, inX, y + py, sc, false);
         var pyy = y + py + headH + headGap;
         ctx.save();
         ctx.textBaseline = 'middle';
@@ -3007,7 +3012,7 @@
         });
         ctx.restore();
       });
-    }
+    });
 
     // ── 연습 체크 (녹음 타임스탬프) ──
     var st = stampSet(d);
@@ -3404,7 +3409,7 @@
       ctx.restore();
     });
 
-    var hasBody = !!(d.piece || (d.tags && d.tags.length) || d.mission || d.note);
+    var hasBody = !!(d.piece || (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) || d.mission || d.note);
 
     if (!hasBody) {
       m.gap(30, 2);
@@ -3448,10 +3453,13 @@
       });
     }
 
-    // ── 잘한 점 (점선 블럭 안 스티커 태그) ──
-    var tags = (d.tags || []).slice(0, 4);
-    if (tags.length) {
-      m.gap(22, 1);
+    // ── 피드백 — 잘하고 있는 부분 · 함께 연습해 갈 부분 (점선 블럭 안 스티커 태그) ──
+    var fbFirst = true;
+    FEEDBACK_SECTIONS.forEach(function (sec) {
+      var tags = (d[sec.key] || []).filter(Boolean).slice(0, MAX_TAGS);
+      if (!tags.length) return;
+      m.gap(fbFirst ? 22 : 24, 1);
+      fbFirst = false;
       var chipFont = '400 ' + Math.round(23 * sc) + 'px ' + JUA;
       ctx.font = chipFont;
       var chipPad = 20 * sc, pillH = 52 * sc, gapX = 10 * sc, gapY = 12 * sc;
@@ -3463,12 +3471,13 @@
         if (row.length && used + w > inW) rows.push([{ tag: tag, w: w }]);
         else row.push({ tag: tag, w: w });
       });
-      var visible = rows.slice(0, 2);
+      var visible = rows.slice(0, 3);
+      if (rows.length > visible.length) m.clip = true;
       var blockH = visible.length * pillH + (visible.length - 1) * gapY;
       var tH = padY * 2 + blockH;
       m.block(tH, function (y) {
         cuteBox(ctx, t, bx, y, cw, tH, sc, '#FFFFFF', 2.4, t.frame);
-        cuteBoxPill(ctx, t, '피드백', inX, y - tabY, sc, t.accentSoft, t.accent);
+        cuteBoxPill(ctx, t, sec.label, inX, y - tabY, sc, t.accentSoft, t.accent);
         var pyy = y + padY;
         ctx.save();
         visible.forEach(function (row, ri) {
@@ -3497,7 +3506,7 @@
         });
         ctx.restore();
       });
-    }
+    });
 
     // ── 연습 체크 (녹음 타임스탬프) ──
     var st = stampSet(d);
@@ -3981,7 +3990,7 @@
       ctx.restore();
     });
 
-    var hasBody = !!(d.piece || (d.tags && d.tags.length) || d.mission || d.note);
+    var hasBody = !!(d.piece || (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) || d.mission || d.note);
 
     if (!hasBody) {
       m.gap(40, 2);
@@ -4028,10 +4037,13 @@
       });
     }
 
-    // ── 잘한 점 (블럭 안 헤어라인 칩) ──
-    var tags = (d.tags || []).slice(0, 4);
-    if (tags.length) {
-      m.gap(22, 1);
+    // ── 피드백 — 잘하고 있는 부분 · 함께 연습해 갈 부분 (블럭 안 헤어라인 칩) ──
+    var fbFirst = true;
+    FEEDBACK_SECTIONS.forEach(function (sec) {
+      var tags = (d[sec.key] || []).filter(Boolean).slice(0, MAX_TAGS);
+      if (!tags.length) return;
+      m.gap(fbFirst ? 22 : 16, 1);
+      fbFirst = false;
       var chipFontBase = function (size) { return '500 ' + Math.round(size) + 'px ' + SERIF; };
       var padX = 22 * sc, pillH = 46 * sc, gapX = 12 * sc, gapY = 12 * sc;
       var rows = [[]];
@@ -4054,11 +4066,12 @@
         if (row.length && used + item.w > cw - boxPadX * 2) rows.push([item]);
         else row.push(item);
       });
-      var visible = rows.slice(0, 2);
+      var visible = rows.slice(0, 3);
+      if (rows.length > visible.length) m.clip = true;
       var blockH = visible.length * pillH + (visible.length - 1) * gapY;
       var tBoxH = 18 * sc * 2 + blockH;
       m.block(labelH + 8 * sc + tBoxH, function (y) {
-        luxLabel(ctx, t, '피드백', y, sc);
+        luxLabel(ctx, t, sec.label, y, sc);
         var by = y + labelH + 8 * sc;
         luxBlock(ctx, t, LUX_M, by, cw, tBoxH, sc, false);
         var py = by + 18 * sc;
@@ -4083,7 +4096,7 @@
         });
         ctx.restore();
       });
-    }
+    });
 
     // ── 연습 체크 (녹음 타임스탬프) ──
     var st = stampSet(d);
@@ -6831,22 +6844,30 @@
      2. 데이터 · 상태
      ══════════════════════════════════════════════════════════ */
   /* 피드백 추천 — 악기와 상관없이 예체능·음악 레슨에 두루 쓰는 두 묶음.
-     '긍정적'과 '보완할 점'을 오가며 섞어서 최대 4개까지 고를 수 있다. */
+     카드에는 '잘하고 있는 부분'(긍정)과 '함께 연습해 갈 부분'(보완)으로 나뉘어 찍히고,
+     각 묶음에서 최대 5개까지 고를 수 있다. */
+  var FB_POS_LABEL = '잘하고 있는 부분';
+  var FB_IMP_LABEL = '함께 연습해 갈 부분';
   var SUBJECTS = [
     {
-      id: 'positive', label: '긍정적',
+      id: 'positive', label: FB_POS_LABEL,
       tags: [
         '박자감이 좋아요', '음정이 안정적이에요', '표현력이 자랐어요', '집중력이 좋아요',
         '기본기가 탄탄해졌어요', '지난주보다 늘었어요', '성실하게 연습했어요', '자신감이 붙었어요'
       ]
     },
     {
-      id: 'improve', label: '보완할 점',
+      id: 'improve', label: FB_IMP_LABEL,
       tags: [
         '박자를 조금 더 일정하게', '힘을 빼고 편안하게', '음정·악보 다시 확인', '느린 템포로 정확히',
         '프레이즈 연결 다듬기', '호흡·페달 타이밍 점검', '어려운 마디 반복 연습', '자세·손 모양 체크'
       ]
     }
+  ];
+  /* 카드에 찍히는 두 묶음 — 데이터 키. 옛 데이터(tags 하나)는 그대로 '잘하고 있는 부분'으로 읽힌다. */
+  var FEEDBACK_SECTIONS = [
+    { key: 'tags', label: FB_POS_LABEL },
+    { key: 'improveTags', label: FB_IMP_LABEL }
   ];
   var PRESET_TAGS = SUBJECTS[0].tags;   // 기본(긍정적) 추천 피드백
   var NOTE_PRESETS = [
@@ -6856,7 +6877,7 @@
     { label: '첫 달·초보 응원', text: '처음 배우는데도 소리를 아주 잘 듣고 있어요. 즐겁게 한 걸음씩 익혀 가 봅시다!' },
     { label: '일정·보강 안내', text: '다음 레슨은 일정 변동 없이 같은 시간에 뵐게요. 궁금한 점은 편하게 카톡 주세요!' }
   ];
-  var MAX_TAGS = 4;
+  var MAX_TAGS = 5;        // 잘하고 있는 부분 · 함께 연습해 갈 부분 각각 최대 5개
   var FREE_LIMIT = 3;
   var LS_DRAFT = 'lessoncard.draft.v1';
   var LS_MISSION_PHRASES = 'lessoncard.missionPhrases.v1';
@@ -6962,6 +6983,7 @@
     session: '12회차',
     piece: '쇼팽 왈츠 Op.64 No.2 — 오른손 프레이즈 다듬기',
     tags: ['박자감이 좋아요', '표현력이 자랐어요', '집중력이 좋아요'],
+    improveTags: ['박자를 조금 더 일정하게', '힘을 빼고 편안하게'],
     mission: '매일 15분, 오른손 8마디씩 메트로놈 60에 맞춰 연습하기. 왼손 페달은 한 박자 늦게 밟는 연습 3회.',
     note: '다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요. 이번 주 연습 정말 잘 해줬어요!'
   };
@@ -7032,7 +7054,8 @@
     recitalStyle: DEFAULT_RECITAL_STYLE,
     themeBySet: { clean: 'linen', cute: 'blush', chic: 'sage' },
     subject: 'positive',
-    tags: [],
+    tags: [],            // 잘하고 있는 부분
+    improveTags: [],     // 함께 연습해 갈 부분
     stamps: [],
     usage: 0,
     plan: PLAN_BETA,
@@ -7081,6 +7104,7 @@
       session: v('session'),
       piece: v('piece'),
       tags: state.tags.slice(0, MAX_TAGS),
+      improveTags: state.improveTags.slice(0, MAX_TAGS),
       stamps: state.stamps.map(function (s) { return { sec: s.sec, text: s.text }; }),
       mission: v('mission'),
       note: v('note'),
@@ -7213,7 +7237,10 @@
   }
 
   function syncCounters() {
-    els.tagCount.textContent = state.tags.length + ' / ' + MAX_TAGS + ' 선택';
+    if (els.tagCount) {
+      els.tagCount.textContent = '잘하고 있는 ' + state.tags.length + '/' + MAX_TAGS +
+        ' · 함께 연습 ' + state.improveTags.length + '/' + MAX_TAGS;
+    }
     els.missionCount.textContent = els.mission.value.length + ' / 120';
     els.noteCount.textContent = els.note.value.length + ' / 110';
     if (els.coachNoteCount && els.coachNote) els.coachNoteCount.textContent = els.coachNote.value.length + ' / 160';
@@ -7233,6 +7260,10 @@
     }
     return null;
   }
+
+  // 지금 열린 탭의 선택 목록 — 긍정(잘하고 있는 부분)은 state.tags, 보완(함께 연습)은 state.improveTags
+  function tagListOf(id) { return id === 'improve' ? state.improveTags : state.tags; }
+  function activeTags() { return tagListOf(state.subject); }
 
   function currentPresets() {
     var s = subjectById(state.subject);
@@ -7272,9 +7303,14 @@
     state.subject = id;
     safeSet(LS_SUBJECT, id);
     renderSubjectTabs();
+    if (els.customTag) {
+      els.customTag.placeholder = id === 'improve'
+        ? '직접 입력 (예: 페달 소리 깔끔하게)'
+        : '직접 입력 (예: 왼손 스타카토 정확)';
+    }
     renderChips();
     if (changed && opts && opts.toast) {
-      toast(subjectById(id).label + ' 추천 피드백으로 바뀌었어요');
+      toast(subjectById(id).label + ' 추천으로 바뀌었어요');
     }
   }
 
@@ -7731,12 +7767,13 @@
     wrap.innerHTML = '';
     var presets = currentPresets();
     var every = everyPresetTag();
+    var list = activeTags();
     var all = presets.slice();
-    state.tags.forEach(function (tag) {
+    list.forEach(function (tag) {
       if (all.indexOf(tag) === -1) all.push(tag);
     });
     all.forEach(function (tag) {
-      var isOn = state.tags.indexOf(tag) !== -1;
+      var isOn = list.indexOf(tag) !== -1;
       var isPreset = every.indexOf(tag) !== -1;
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -7747,22 +7784,23 @@
         '<span></span>' +
         '<span class="x" aria-hidden="true">×</span>';
       btn.querySelector('span:not(.x)').textContent = tag;
-      if (!isOn && state.tags.length >= MAX_TAGS) btn.disabled = true;
+      if (!isOn && list.length >= MAX_TAGS) btn.disabled = true;
       btn.addEventListener('click', function () { toggleTag(tag); });
       wrap.appendChild(btn);
     });
   }
 
   function toggleTag(tag) {
-    var idx = state.tags.indexOf(tag);
+    var list = activeTags();
+    var idx = list.indexOf(tag);
     if (idx > -1) {
-      state.tags.splice(idx, 1);
+      list.splice(idx, 1);
     } else {
-      if (state.tags.length >= MAX_TAGS) {
-        toast('피드백은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
+      if (list.length >= MAX_TAGS) {
+        toast(subjectById(state.subject).label + '은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
         return;
       }
-      state.tags.push(tag);
+      list.push(tag);
     }
     renderChips();
     syncCounters();
@@ -7773,15 +7811,16 @@
   function addCustomTag() {
     var val = (els.customTag.value || '').trim().replace(/\s+/g, ' ');
     if (!val) return;
-    if (state.tags.indexOf(val) !== -1) {
+    var list = activeTags();
+    if (list.indexOf(val) !== -1) {
       els.customTag.value = '';
       return;
     }
-    if (state.tags.length >= MAX_TAGS) {
-      toast('피드백은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
+    if (list.length >= MAX_TAGS) {
+      toast(subjectById(state.subject).label + '은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
       return;
     }
-    state.tags.push(val);
+    list.push(val);
     els.customTag.value = '';
     renderChips();
     syncCounters();
@@ -7827,6 +7866,9 @@
     set('recitalNote', d.recitalNote);
     if (all || Object.prototype.hasOwnProperty.call(d, 'tags')) {
       state.tags = (d.tags || []).slice(0, MAX_TAGS);
+    }
+    if (all || Object.prototype.hasOwnProperty.call(d, 'improveTags')) {
+      state.improveTags = (d.improveTags || []).slice(0, MAX_TAGS);
     }
     if (all || Object.prototype.hasOwnProperty.call(d, 'stamps')) {
       state.stamps = sanitizeStamps(d.stamps);
@@ -7892,6 +7934,18 @@
   function studentKey(name) { return String(name == null ? '' : name).replace(/\s+/g, ' ').trim(); }
   function sameStudent(a, b) { return studentKey(a).toLowerCase() === studentKey(b).toLowerCase() && studentKey(a) !== ''; }
 
+  // 저장된 태그 목록 정리 — 문자열만, 중복 없이, 묶음당 최대 MAX_TAGS개
+  function cleanTagList(v) {
+    var out = [];
+    if (!Array.isArray(v)) return out;
+    v.forEach(function (t) {
+      if (typeof t !== 'string') return;
+      var s = t.replace(/\s+/g, ' ').trim();
+      if (s && out.indexOf(s) === -1 && out.length < MAX_TAGS) out.push(s);
+    });
+    return out;
+  }
+
   function normalizeStudent(o) {
     var src = (o && typeof o === 'object') ? o : {};
     return {
@@ -7900,7 +7954,8 @@
       teacher: String(src.teacher || ''),
       session: String(src.session || ''),
       piece: String(src.piece || ''),
-      tags: Array.isArray(src.tags) ? src.tags.filter(function (t) { return typeof t === 'string' && t; }).slice(0, MAX_TAGS) : [],
+      tags: cleanTagList(src.tags),                 // 옛 데이터는 여기(잘하고 있는 부분)로 읽힌다
+      improveTags: cleanTagList(src.improveTags),
       mission: String(src.mission || ''),
       note: String(src.note || ''),
       date: String(src.date || ''),
@@ -7952,7 +8007,7 @@
     if (!d.student) return false;
     var rec = normalizeStudent({
       name: d.student, studio: d.studio, teacher: d.teacher, session: d.session,
-      piece: d.piece, tags: d.tags, mission: d.mission, note: d.note,
+      piece: d.piece, tags: d.tags, improveTags: d.improveTags, mission: d.mission, note: d.note,
       date: d.date, savedAt: Date.now()
     });
     var i = studentIndex(rec.name);
@@ -7993,6 +8048,7 @@
       session: nextSession,
       piece: rec.piece,
       tags: rec.tags.slice(),
+      improveTags: (rec.improveTags || []).slice(),
       stamps: [],
       mission: rec.mission,
       note: rec.note
@@ -8031,7 +8087,7 @@
     if (rec.hasMedia) clearRecFile(true);
     applyData({
       studio: els.studio.value, teacher: els.teacher.value,
-      date: todayISO(), student: '', session: '', piece: '', tags: [], stamps: [], mission: '', note: ''
+      date: todayISO(), student: '', session: '', piece: '', tags: [], improveTags: [], stamps: [], mission: '', note: ''
     });
     renderStudentChips();
     if (els.student.focus) els.student.focus();
@@ -9148,8 +9204,13 @@
     lines.push('');
     if (d.piece) { lines.push('▸ 오늘의 곡'); lines.push(d.piece); lines.push(''); }
     if (d.tags.length) {
-      lines.push('▸ 피드백');
+      lines.push('▸ ' + FB_POS_LABEL);
       d.tags.forEach(function (t) { lines.push('· ' + t); });
+      lines.push('');
+    }
+    if (d.improveTags && d.improveTags.length) {
+      lines.push('▸ ' + FB_IMP_LABEL);
+      d.improveTags.forEach(function (t) { lines.push('· ' + t); });
       lines.push('');
     }
     if (d.mission) { lines.push('▸ 이번 주 연습 미션'); lines.push(d.mission); lines.push(''); }
