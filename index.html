@@ -293,7 +293,17 @@
   .chip.is-on{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-deep);font-weight:700}
   .chip.is-on .tick{display:block}
   .chip .x{display:none;font-size:13px;line-height:1;color:var(--gold-deep);opacity:.7}
-  .chip.is-custom.is-on .x{display:inline}
+  /* 직접 입력한 칩의 × — 본문을 눌러도 지워지지 않고, × 로만 목록에서 지운다.
+     손가락으로 누르기 편하도록 칩 안에서 넉넉한 원형 영역을 준다. */
+  .chip.is-custom .x{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;margin:-3px -8px -3px 0;
+    border-radius:999px;font-size:14px;line-height:1;opacity:.55;cursor:pointer;
+    transition:background .15s ease,color .15s ease,opacity .15s ease;
+  }
+  .chip.is-custom .x:hover{background:rgba(29,26,22,.09);color:var(--ink);opacity:1}
+  .chip.is-custom .x:active{background:rgba(29,26,22,.15);opacity:1}
+  .chip.is-custom .x:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   .chip:disabled{opacity:.42;cursor:not-allowed}
   .chip:disabled:hover{border-color:var(--line-2);color:var(--ink-2);background:#fff}
 
@@ -1130,6 +1140,7 @@
     .canvas-wrap{max-width:268px}
     .form-body{gap:16px}
     .chip{font-size:11.8px;padding:5px 10px}
+    .chip.is-custom .x{width:24px;height:24px;margin:-4px -9px -4px 0;font-size:15px}
     .tag-block{padding:11px;gap:8px}
     .tag-tab{font-size:11.1px;padding:5px 3px}
     .note-chip{font-size:11.2px;padding:4px 9px}
@@ -6871,6 +6882,9 @@
   var MAX_TAGS = 5;        // 잘하고 있는 부분 · 함께 연습해 갈 부분 각각 최대 5개
   var FREE_LIMIT = 3;
   var LS_DRAFT = 'lessoncard.draft.v1';
+  var LS_CUSTOM_TAGS = 'lessoncard.customTags.v1';   // 직접 입력한 피드백 태그 — 탭별로 기억
+  var CUSTOM_TAG_MAX = 20;                           // 탭별 저장해 두는 직접 입력 태그 수
+  var CUSTOM_TAG_MAX_CHARS = 20;                     // 입력창 maxlength와 같다
   var LS_MISSION_PHRASES = 'lessoncard.missionPhrases.v1';
   var MISSION_MAX_CHARS = 120;
   var MISSION_MAX_PHRASES = 20;
@@ -7753,13 +7767,80 @@
     if (els.note && String(els.note.value || '').trim()) noteFoldOpen(true);
   }
 
+  /* ── 직접 입력한 피드백 태그 — 탭별로 기억 (localStorage) ──────
+     한 번 만든 칩은 껐다 켜도, 다른 학생 카드로 갔다 와도, 새로고침해도 남아 있고
+     칩 안의 × 를 눌러야 목록에서 지워진다. */
+  var customTagMap = null;
+
+  function cleanCustomTags(v) {
+    var out = [];
+    if (!Array.isArray(v)) return out;
+    v.forEach(function (t) {
+      if (typeof t !== 'string') return;
+      var s = t.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_TAG_MAX_CHARS);
+      if (s && out.indexOf(s) === -1 && out.length < CUSTOM_TAG_MAX) out.push(s);
+    });
+    return out;
+  }
+
+  function customTagMapLoad() {
+    if (customTagMap) return customTagMap;
+    var out = {};
+    var raw = safeGet(LS_CUSTOM_TAGS);
+    if (raw) {
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object' && !Array.isArray(o)) {
+          SUBJECTS.forEach(function (s) { out[s.id] = cleanCustomTags(o[s.id]); });
+        }
+      } catch (e) {}
+    }
+    SUBJECTS.forEach(function (s) { if (!out[s.id]) out[s.id] = []; });
+    customTagMap = out;
+    return out;
+  }
+
+  function customTagsOf(id) {
+    var map = customTagMapLoad();
+    if (!map[id]) map[id] = [];
+    return map[id];
+  }
+
+  function storeCustomTag(id, tag, silent) {
+    var list = customTagsOf(id);
+    if (list.indexOf(tag) !== -1) return true;
+    if (list.length >= CUSTOM_TAG_MAX) {
+      if (!silent) toast('직접 입력 태그는 ' + CUSTOM_TAG_MAX + '개까지 기억할 수 있어요');
+      return false;
+    }
+    list.push(tag);
+    safeSet(LS_CUSTOM_TAGS, JSON.stringify(customTagMapLoad()));
+    return true;
+  }
+
+  function dropCustomTag(id, tag) {
+    var list = customTagsOf(id);
+    var i = list.indexOf(tag);
+    if (i === -1) return;
+    list.splice(i, 1);
+    safeSet(LS_CUSTOM_TAGS, JSON.stringify(customTagMapLoad()));
+  }
+
   function renderChips() {
     var wrap = els.chipWrap;
     wrap.innerHTML = '';
     var presets = currentPresets();
     var every = everyPresetTag();
     var list = activeTags();
+    var subject = state.subject;
+    // 예전에 골라 둔 커스텀 태그(저장 목록에 없던 것)도 × 로 지울 수 있게 저장 목록으로 옮겨 담는다
+    list.forEach(function (tag) {
+      if (every.indexOf(tag) === -1) storeCustomTag(subject, tag, true);
+    });
     var all = presets.slice();
+    customTagsOf(subject).forEach(function (tag) {
+      if (all.indexOf(tag) === -1) all.push(tag);
+    });
     list.forEach(function (tag) {
       if (all.indexOf(tag) === -1) all.push(tag);
     });
@@ -7773,11 +7854,58 @@
       btn.innerHTML =
         '<svg class="tick" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m1.6 6.2 3 3 5.8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '<span></span>' +
-        '<span class="x" aria-hidden="true">×</span>';
+        (isPreset ? '' : '<span class="x" role="button" tabindex="0" aria-label="이 태그 목록에서 지우기" title="목록에서 지우기">×</span>');
       btn.querySelector('span:not(.x)').textContent = tag;
-      if (!isOn && list.length >= MAX_TAGS) btn.disabled = true;
+      // 기본 추천 태그는 5개가 차면 예전처럼 막고, 내가 만든 칩은 눌러도 안내만 (× 는 늘 눌린다)
+      if (!isOn && list.length >= MAX_TAGS && isPreset) btn.disabled = true;
       btn.addEventListener('click', function () { toggleTag(tag); });
+      var xBtn = btn.querySelector('.x');
+      if (xBtn) {
+        xBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          removeCustomTag(tag);
+        });
+        xBtn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            e.stopPropagation();
+            removeCustomTag(tag);
+          }
+        });
+      }
       wrap.appendChild(btn);
+    });
+  }
+
+  // × 로 내 커스텀 태그를 목록에서 지운다 — 지금 카드에서 고른 상태면 선택도 함께 해제
+  function removeCustomTag(tag) {
+    var subject = state.subject;
+    var list = activeTags();
+    var idx = list.indexOf(tag);
+    var wasOn = idx > -1;
+    if (wasOn) list.splice(idx, 1);
+    var store = customTagsOf(subject).slice();
+    var back = store.indexOf(tag);
+    dropCustomTag(subject, tag);
+    renderChips();
+    syncCounters();
+    scheduleRender(true);
+    saveDraft();
+    toast('\'' + tag + '\' 지웠어요', {
+      label: '되돌리기',
+      run: function () {
+        var now = customTagsOf(subject);
+        if (now.indexOf(tag) === -1) {
+          now.splice(back > -1 ? Math.min(back, now.length) : now.length, 0, tag);
+          safeSet(LS_CUSTOM_TAGS, JSON.stringify(customTagMapLoad()));
+        }
+        if (wasOn && tagListOf(subject).indexOf(tag) === -1) tagListOf(subject).push(tag);
+        renderChips();
+        syncCounters();
+        scheduleRender(true);
+        saveDraft();
+      }
     });
   }
 
@@ -7800,19 +7928,24 @@
   }
 
   function addCustomTag() {
-    var val = (els.customTag.value || '').trim().replace(/\s+/g, ' ');
+    var val = (els.customTag.value || '').trim().replace(/\s+/g, ' ').slice(0, CUSTOM_TAG_MAX_CHARS);
     if (!val) return;
+    var subject = state.subject;
+    var every = everyPresetTag();
     var list = activeTags();
+    // 직접 만든 태그는 이 탭의 저장 목록에 먼저 담아 둔다 — 다음에도 칩으로 남는다
+    if (every.indexOf(val) === -1) storeCustomTag(subject, val);
+    els.customTag.value = '';
     if (list.indexOf(val) !== -1) {
-      els.customTag.value = '';
+      renderChips();
       return;
     }
     if (list.length >= MAX_TAGS) {
-      toast(subjectById(state.subject).label + '은 최대 ' + MAX_TAGS + '개까지 담을 수 있어요');
+      renderChips();
+      toast('태그는 기억해 두었어요 · 이 탭은 ' + MAX_TAGS + '개가 가득 찼어요');
       return;
     }
     list.push(val);
-    els.customTag.value = '';
     renderChips();
     syncCounters();
     scheduleRender(true);
@@ -10104,7 +10237,7 @@
       saveStudentRecord: function () { return persistStudent(true); },
       bumpSession: bumpSession,
       removeLogo: removeLogo,
-      keys: { students: LS_STUDENTS, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, account: LS_ACCOUNT, draft: LS_DRAFT, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
+      keys: { students: LS_STUDENTS, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, account: LS_ACCOUNT, draft: LS_DRAFT, customTags: LS_CUSTOM_TAGS, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
       plan: function () { return state.plan; },
       applyVipCode: applyVipCode,
       applyLicenseCode: applyLicenseCode,
