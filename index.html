@@ -4393,9 +4393,37 @@
       var gap = Math.round(size * (o.paraGap || 0.6));
       var h = 0;
       blocks.forEach(function (b, i) { h += b.length * lh + (i ? gap : 0); });
-      out = { size: size, lh: lh, gap: gap, blocks: blocks, lines: lines, height: h, paras: blocks.length };
+      out = { size: size, lh: lh, gap: gap, blocks: blocks, lines: lines, height: h, paras: blocks.length, clipped: false };
       if ((h <= maxH && lines <= (o.maxLines || 16)) || size <= minSize) break;
       size -= 1;
+    }
+    // 아주 긴 글을 직접 붙여 넣은 경우 — 푸터를 침범하지 않도록 마지막 줄에서 자른다
+    var limitLines = o.maxLines || 16;
+    if (out.height > maxH || out.lines > limitLines) {
+      var keep = [], h2 = 0, stop = false, used = 0;
+      for (var bi = 0; bi < out.blocks.length && !stop; bi++) {
+        var b = out.blocks[bi];
+        if (bi) {
+          if (h2 + out.gap + out.lh > maxH || used >= limitLines) break;
+          h2 += out.gap;
+        }
+        var lines2 = [];
+        for (var li = 0; li < b.length; li++) {
+          if (h2 + out.lh > maxH || used >= limitLines) break;
+          lines2.push(b[li]); h2 += out.lh; used++;
+        }
+        if (!lines2.length) break;
+        keep.push(lines2);
+        if (lines2.length < b.length) stop = true;
+      }
+      if (keep.length) {
+        var lastLines = keep[keep.length - 1];
+        lastLines[lastLines.length - 1] = lastLines[lastLines.length - 1].replace(/[\s,·.]+$/, '') + '…';
+        out.blocks = keep;
+        out.lines = keep.reduce(function (a, bb) { return a + bb.length; }, 0);
+        out.height = h2;
+        out.clipped = true;
+      }
     }
     ctx.font = '400 ' + out.size + 'px ' + o.family;
     return out;
@@ -4453,6 +4481,7 @@
       lead: 1.86, paraGap: 0.62, maxLines: 16
     });
     m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+    if (fit.clipped) { m.clip = true; m.letter.clipped = true; }
 
     // 짧은 편지는 카드 가운데에 앉는다 — 위아래 여백을 반씩 나누어 갖는다
     m.gap(0, 1);
@@ -4533,6 +4562,7 @@
       family: DODUM, size: 37 * sc, minSize: 20 * sc, lead: 1.9, paraGap: 0.6, maxLines: 16
     });
     m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+    if (fit.clipped) { m.clip = true; m.letter.clipped = true; }
     var boxH = fit.height + padY * 2;
 
     m.gap(0, 1);
@@ -4613,6 +4643,7 @@
       family: SERIF, size: 37 * sc, minSize: 20 * sc, lead: 1.95, paraGap: 0.66, maxLines: 16
     });
     m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+    if (fit.clipped) { m.clip = true; m.letter.clipped = true; }
 
     m.gap(0, 1);
     m.block(fit.height, function (y) { letterPaint(ctx, fit, CARD_W / 2, y, 'center', t.ink, SERIF); });
