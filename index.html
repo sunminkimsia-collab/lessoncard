@@ -9308,43 +9308,49 @@
     // 새로고침 뒤에도: 이 기능이 만든 문장(인사말로 시작)이 한마디에 들어 있으면 메모로 다시 쓰지 않는다
     if (memoRaw && (memoRaw.indexOf(who + ',') === 0 || memoRaw.indexOf('학부모님,') === 0)) memoRaw = '';
 
-    var out = [];
-    out.push(warmPick([
+    var intro = [];
+    intro.push(warmPick([
       who + ', 오늘 레슨 잘 마쳤어요.',
       who + ', 오늘도 즐겁게 레슨했어요.',
       who + ', 오늘 레슨 소식 짧게 전해드릴게요.'
     ]));
 
     if (piece) {
-      out.push(warmPick(['오늘은 ‘' + piece + '’를 함께 봤어요.', '오늘은 ‘' + piece + '’를 연습했어요.']));
+      intro.push(warmPick(['오늘은 ‘' + piece + '’를 함께 봤어요.', '오늘은 ‘' + piece + '’를 연습했어요.']));
     }
 
+    var body = [];
     if (pos.length) {
       var pf = pos.map(function (t) { return warmPhrase(t, true); });
-      out.push(pf.length > 1 ? ('특히 ' + pf[0] + '. 그리고 ' + pf[1] + '.') : ('특히 ' + pf[0] + '.'));
+      body.push(pf.length > 1 ? ('특히 ' + pf[0] + '. 그리고 ' + pf[1] + '.') : ('특히 ' + pf[0] + '.'));
     }
 
     if (imp.length) {
       var im = imp.map(function (t) { return warmPhrase(t, false); });
-      out.push('이번 주에는 ' + im.join(', ') + '에 조금 더 시간을 써 볼게요.');
+      body.push('이번 주에는 ' + im.join(', ') + '에 조금 더 시간을 써 볼게요.');
     }
 
+    var closing = [];
     if (mission) {
-      out.push('이번 주 숙제는 ‘' + mission + '’예요' + warmPick(['. 하루 10분만 함께 봐 주셔도 좋아요.', '. 조금씩이면 충분해요.']));
+      closing.push('이번 주 숙제는 ‘' + mission + '’예요' + warmPick(['. 하루 10분만 함께 봐 주셔도 좋아요.', '. 조금씩이면 충분해요.']));
     }
 
-    if (memoRaw) out.push(/[.!?。~]$/.test(memoRaw) ? memoRaw : memoRaw + '.');
+    if (memoRaw) closing.push(/[.!?。~]$/.test(memoRaw) ? memoRaw : memoRaw + '.');
 
-    out.push(warmPick([
+    closing.push(warmPick([
       '궁금한 점은 언제든 편하게 말씀 주세요.',
       '집에서 연습하다가 궁금한 게 있으면 편하게 연락 주세요.',
       '늘 응원해 주셔서 감사해요.'
     ]));
 
-    var text = out.join(' ').replace(/\s+/g, ' ').trim();
+    var paras = [intro.join(' ')];
+    if (body.length) paras.push(body.join(' '));
+    if (closing.length) paras.push(closing.join(' '));
+
+    var text = paras.join('\n\n').trim();
     if (text.length > WARM_MAX_LEN) {
       var cut = text.slice(0, WARM_MAX_LEN);
-      var lastDot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      var lastDot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
       text = lastDot > 60 ? cut.slice(0, lastDot + 1) : (cut.replace(/\s+\S*$/, '') + '…');
     }
     return text;
