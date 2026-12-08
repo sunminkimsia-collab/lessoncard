@@ -471,6 +471,13 @@
   .warm-btn{width:100%;justify-content:center;gap:6px}
   .warm-out{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border:1px solid var(--gold-line);border-radius:var(--r-md);background:#FFFCF7}
   .warm-out p{margin:0;font-size:12.6px;line-height:1.72;color:var(--ink-2);white-space:pre-wrap;word-break:keep-all}
+  /* 만든 문장은 그 자리에서 고칠 수 있게 — 글처럼 보이는 입력칸 */
+  .warm-out textarea#warmText{
+    display:block;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;resize:none;overflow:hidden;
+    font-family:inherit;font-size:12.6px;line-height:1.72;color:var(--ink-2);white-space:pre-wrap;word-break:keep-all;
+  }
+  .warm-out textarea#warmText:focus{outline:none}
+  .warm-out textarea#warmText::placeholder{color:var(--muted)}
   .warm-actions{display:flex;gap:6px;flex-wrap:wrap}
   #warmOut[hidden]{display:none}
 
@@ -726,6 +733,33 @@
   }
   .theme-set:hover{color:var(--ink-2)}
   .theme-set.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(29,26,22,.10), 0 0 0 1px rgba(29,26,22,.05)}
+
+  /* 카드 스타일 — 요약 카드 · 편지 카드 */
+  .cardstyle-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .cardstyle-btn{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+    font-family:inherit;text-align:left;cursor:pointer;
+    background:#fff;border:1px solid var(--line);border-radius:11px;
+    padding:8px 10px 7px;color:var(--ink-2);transition:.16s ease;line-height:1.25;
+  }
+  .cardstyle-btn:hover{border-color:var(--gold-line);background:#FFFDF9}
+  .cardstyle-btn.is-on{border-color:var(--gold);background:#FFFCF6;box-shadow:0 0 0 2.5px rgba(169,131,90,.12)}
+  .cardstyle-btn b{display:inline-flex;align-items:center;gap:5px;font-size:12.3px;font-weight:700;letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+  .cardstyle-btn small{font-size:10.4px;color:var(--muted);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cardstyle-btn.is-on b{color:var(--gold-deep)}
+  .cardstyle-btn.is-on small{color:var(--gold-deep);opacity:.75}
+  .cardstyle-btn:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .cardstyle-hint{
+    margin:-4px 0 0;font-size:11px;line-height:1.5;color:var(--muted);
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .cardstyle-hint button{
+    font-family:inherit;font-size:11px;font-weight:600;color:var(--gold-deep);
+    background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;
+    padding:3px 9px;cursor:pointer;white-space:nowrap;
+  }
+  .cardstyle-hint button:hover{background:#EFE1CA}
+  .cardstyle-hint button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 
   .canvas-wrap{
     position:relative;border-radius:13px;overflow:hidden;
@@ -1373,7 +1407,7 @@
           <p class="warm-desc">위에서 고른 태그와 메모를 학부모님께 보내기 좋은 따뜻한 문장으로 다듬어 드려요. (서버로 보내지 않고 기기 안에서만 만들어요)</p>
           <button class="btn warm-btn" id="warmBtn" type="button">태그·메모로 문장 만들기</button>
           <div class="warm-out" id="warmOut" hidden>
-            <p id="warmText"></p>
+            <textarea id="warmText" rows="4" aria-label="만들어진 학부모님 문장 — 그 자리에서 고칠 수 있어요" spellcheck="false" placeholder="위에서 태그·미션을 고르고 [태그·메모로 문장 만들기]를 누르면 여기에 편지가 쓰여요"></textarea>
             <div class="warm-actions">
               <button class="btn btn-sm" id="warmCopy" type="button">복사</button>
               <button class="btn btn-sm btn-outline" id="warmToNote" type="button">한마디 칸에 넣기</button>
@@ -1479,13 +1513,14 @@
           <div class="label-row">
             <label for="note">다음 레슨 안내 · 한마디 <span class="opt">(선택)</span></label>
             <span class="label-tools">
-              <span class="hint" id="noteCount">0 / 110</span>
+              <span class="hint" id="noteCount">0 / 260</span>
+              <span class="hint" id="noteLetterHint" hidden>편지 카드에선 빠져요</span>
               <button class="fold-toggle" id="noteFoldBtn" type="button" aria-expanded="false" aria-controls="noteBody"><span class="fold-caret" aria-hidden="true">▾</span><span id="noteFoldLabel">펼치기</span></button>
             </span>
           </div>
           <div class="field-body" id="noteBody">
           <div class="note-presets" id="notePresets" role="group" aria-label="상황별 한마디 문구"></div>
-          <textarea class="textarea" id="note" name="note" rows="2" maxlength="110" placeholder="다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요."></textarea>
+          <textarea class="textarea" id="note" name="note" rows="3" maxlength="260" placeholder="다음 주에는 처음부터 끝까지 천천히 이어서 들어볼게요."></textarea>
           <div class="mission-presets">
             <div class="mp-head">
               <span class="mp-title">내 한마디 문구 <em>누르면 바로 입력</em></span>
@@ -1629,6 +1664,20 @@
         <h3><span class="live-dot" aria-hidden="true"></span>실시간 미리보기</h3>
         <span class="preview-meta">1080 × 1350 px</span>
       </div>
+
+      <!-- ── 카드 스타일: 요약 카드 · 편지 카드 (레슨 노트 전용) ── -->
+      <div class="cardstyle-switch" id="cardStyleSwitch" role="group" aria-label="카드 스타일 — 요약 카드 또는 편지 카드" data-modes="lesson">
+        <button class="cardstyle-btn is-on" type="button" data-cardstyle="summary" aria-pressed="true">
+          <b><span aria-hidden="true">▤</span>요약 카드</b><small>태그·미션·한마디</small>
+        </button>
+        <button class="cardstyle-btn" type="button" data-cardstyle="letter" aria-pressed="false">
+          <b><span aria-hidden="true">✉</span>편지 카드</b><small>3문단 편지</small>
+        </button>
+      </div>
+      <p class="cardstyle-hint" id="cardStyleHint" hidden>
+        <button type="button" id="letterEditBtn">✏️ 편지 문장 고치기</button>
+        <span>고른 태그·미션으로 쓴 3문단을 그대로 다듬을 수 있어요</span>
+      </p>
 
       <div class="theme-picker">
         <div class="theme-sets" id="themeSets" role="tablist" aria-label="카드 테마 분위기">
@@ -3148,7 +3197,7 @@
       var nSeq = nextSeq();
       var nSize = Math.round((t.mode === 'slate' ? 27 : 26) * sc);
       ctx.font = '400 ' + nSize + 'px ' + SANS;
-      var nWrap = wrapText(ctx, d.note, inW - 22 * sc, 3);
+      var nWrap = wrapText(ctx, d.note, inW - 22 * sc, 8);
       if (nWrap.truncated) m.clip = true;
       var nLH = nSize * 1.64;
       var signName = d.teacher || d.studio || '';
@@ -3201,6 +3250,7 @@
   }
 
   function drawCleanCard(ctx, t, d, themeId) {
+    if (state.mode === 'lesson' && state.cardStyle === 'letter') return drawCleanLetterCard(ctx, t, d, themeId);
     var cfg = cleanCfg(t);
     var sc = 1, m = null, tries = 0;
     for (;;) {
@@ -3705,7 +3755,7 @@
       var nSize = Math.round(26 * sc);
       var nPadY = 28 * sc;
       ctx.font = '400 ' + nSize + 'px ' + DODUM;
-      var nWrap = wrapText(ctx, d.note, inW - 22 * sc, 3);
+      var nWrap = wrapText(ctx, d.note, inW - 22 * sc, 8);
       if (nWrap.truncated) m.clip = true;
       var nLH = nSize * 1.66;
       var signName = d.teacher || d.studio || '';
@@ -3761,6 +3811,7 @@
   }
 
   function drawCuteCard(ctx, t, d, themeId) {
+    if (state.mode === 'lesson' && state.cardStyle === 'letter') return drawCuteLetterCard(ctx, t, d, themeId);
     var sc = 1, m = null, tries = 0;
     var lg = headerLogo(CARD_W - CUTE_M * 2 - 220, 46);
     for (;;) {
@@ -4234,7 +4285,7 @@
       var nSize = Math.round(28 * sc);
       var nPadY = 26 * sc;
       ctx.font = '400 ' + nSize + 'px ' + SERIF;
-      var nWrap = wrapText(ctx, d.note, cw - boxPadX * 2, 3);
+      var nWrap = wrapText(ctx, d.note, cw - boxPadX * 2, 8);
       if (nWrap.truncated) m.clip = true;
       var nLH = nSize * 1.72;
       var signName = d.teacher || d.studio || '';
@@ -4288,6 +4339,7 @@
   }
 
   function drawLuxCard(ctx, t, d, themeId) {
+    if (state.mode === 'lesson' && state.cardStyle === 'letter') return drawLuxLetterCard(ctx, t, d, themeId);
     var sc = 1, m = null, tries = 0;
     for (;;) {
       ctx.clearRect(0, 0, CARD_W, CARD_H);
@@ -4303,6 +4355,307 @@
       scale: sc, contentHeight: m.total, available: m.avail,
       overflow: m.total > m.avail + 0.5, bottom: y, top: m.top,
       theme: themeId, set: 'chic', mode: t.mode, card: 'lesson', clip: !!m.clip, chips: m.chips || []
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     편지 카드 — 곡·태그·미션 박스 없이 다정한 3문단 편지만
+     요약 카드와 같은 배경·헤더·푸터 위에 편지 본문을 앉힌다.
+     ══════════════════════════════════════════════════════════ */
+
+  /* 편지 본문 — 💌 다정한 학부모님 문장(state.warmText)을 그대로 쓴다 */
+  function letterSource() {
+    var t = String(state.warmText || '').replace(/\r/g, '');
+    t = t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/[ \t]{2,}/g, ' ').trim();
+    return t;
+  }
+
+  function letterParas(text) {
+    return String(text || '').split(/\n\s*\n/)
+      .map(function (s) { return s.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(); })
+      .filter(Boolean);
+  }
+
+  /* 잘림 없이 가장 큰 글자로 — 남은 높이에 맞춰 크기를 줄여 가며 앉힌다 */
+  function letterFit(ctx, text, maxW, maxH, o) {
+    var paras = letterParas(text);
+    var size = Math.round(o.size), minSize = Math.round(o.minSize || 20);
+    var out = null;
+    for (;;) {
+      ctx.font = '400 ' + size + 'px ' + o.family;
+      var blocks = [], lines = 0;
+      paras.forEach(function (p) {
+        var w = wrapText(ctx, p, maxW, 0);
+        blocks.push(w.lines);
+        lines += w.lines.length;
+      });
+      var lh = Math.round(size * o.lead);
+      var gap = Math.round(size * (o.paraGap || 0.6));
+      var h = 0;
+      blocks.forEach(function (b, i) { h += b.length * lh + (i ? gap : 0); });
+      out = { size: size, lh: lh, gap: gap, blocks: blocks, lines: lines, height: h, paras: blocks.length };
+      if ((h <= maxH && lines <= (o.maxLines || 16)) || size <= minSize) break;
+      size -= 1;
+    }
+    ctx.font = '400 ' + out.size + 'px ' + o.family;
+    return out;
+  }
+
+  function letterPaint(ctx, fit, x, y, align, color, family) {
+    ctx.save();
+    ctx.textBaseline = 'top';
+    ctx.textAlign = align || 'left';
+    ctx.fillStyle = color;
+    ctx.font = '400 ' + fit.size + 'px ' + family;
+    var cy = y;
+    fit.blocks.forEach(function (b, i) {
+      if (i) cy += fit.gap;
+      b.forEach(function (line, j) { ctx.fillText(line, x, cy + j * fit.lh); });
+      cy += b.length * fit.lh;
+    });
+    ctx.restore();
+    return cy;
+  }
+
+  /* 편지 본문이 아직 없을 때 — 빈 카드 대신 무엇을 하면 되는지 */
+  function letterHint(ctx, maxW, sc, family, size) {
+    ctx.font = '400 ' + Math.round(size) + 'px ' + family;
+    var w = wrapText(ctx, '편지 본문이 아직 없어요.\n💌 다정한 학부모님 문장에서 [태그·메모로 문장 만들기]를 누르면 여기에 편지가 쓰여요.', maxW, 3);
+    return { lines: w.lines, lh: Math.round(size * 1.9) };
+  }
+
+  function cleanLetterMeasure(ctx, t, d, sc) {
+    var cfg = cleanCfg(t);
+    var m = newModel(cfg.top, sc, CARD_H - 96 - 54 * sc);
+    var bw = CARD_W - cfg.mx * 2;
+    var signName = d.teacher || d.studio || '';
+    var signH = signName ? 62 * sc : 0;
+    var text = d.letterText != null ? d.letterText : letterSource();
+    m.letter = { chars: text.length };
+
+    if (!text) {
+      var hint = letterHint(ctx, bw, sc, SANS, 25 * sc);
+      m.gap(0, 1);
+      m.block(hint.lines.length * hint.lh, function (y) {
+        ctx.save();
+        ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = t.soft;
+        ctx.font = '400 ' + Math.round(25 * sc) + 'px ' + SANS;
+        hint.lines.forEach(function (line, i) { ctx.fillText(line, cfg.mx, y + i * hint.lh); });
+        ctx.restore();
+      });
+      m.gap(0, 1);
+      m.flexMax = 600 * sc;
+      return m.done();
+    }
+
+    var fit = letterFit(ctx, text, bw - 6 * sc, m.avail - signH - 26 * sc, {
+      family: SANS, size: (t.mode === 'airy' ? 38 : 37) * sc, minSize: 20 * sc,
+      lead: 1.86, paraGap: 0.62, maxLines: 16
+    });
+    m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+
+    // 짧은 편지는 카드 가운데에 앉는다 — 위아래 여백을 반씩 나누어 갖는다
+    m.gap(0, 1);
+    m.block(fit.height, function (y) { letterPaint(ctx, fit, cfg.mx, y, 'left', t.ink, SANS); });
+
+    if (signName) {
+      m.gap(22 * sc, 0);
+      m.block(signH, function (y) {
+        ctx.save();
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'right';
+        var rx = CARD_W - cfg.mx;
+        ctx.fillStyle = t.line;
+        ctx.fillRect(rx - 46 * sc, y + 3 * sc, 46 * sc, Math.max(1, 1 * sc));
+        ctx.fillStyle = t.ink;
+        ctx.font = '600 ' + Math.round(24 * sc) + 'px ' + SANS;
+        ctx.fillText('— ' + signName, rx, y + 15 * sc);
+        if (d.studio && d.teacher) {
+          ctx.fillStyle = t.soft;
+          ctx.font = '400 ' + Math.round(16 * sc) + 'px ' + SANS;
+          ctx.fillText(d.studio, rx, y + 45 * sc);
+        }
+        ctx.restore();
+      });
+    }
+    m.gap(0, 1);
+    m.flexMax = 600 * sc;
+    return m.done();
+  }
+
+  function drawCleanLetterCard(ctx, t, d, themeId) {
+    var cfg = cleanCfg(t);
+    var sc = 1, m = null, tries = 0;
+    for (;;) {
+      ctx.clearRect(0, 0, CARD_W, CARD_H);
+      paintCleanBg(ctx, t, cfg);
+      paintCleanHeader(ctx, t, d, cfg);
+      m = cleanLetterMeasure(ctx, t, d, sc);
+      if (!m.overflow || tries >= 14 || sc <= 0.62) break;
+      sc -= 0.04; tries++;
+    }
+    var y = flowItems(ctx, m);
+    paintCleanFooter(ctx, t, cfg, d, sc);
+    return {
+      scale: sc, contentHeight: m.total, available: m.avail,
+      overflow: m.total > m.avail + 0.5, bottom: y, top: m.top,
+      theme: themeId, set: 'clean', mode: t.mode, card: 'letter', clip: !!m.clip, letter: m.letter || null
+    };
+  }
+
+  function cuteLetterMeasure(ctx, t, d, sc) {
+    var m = newModel(CUTE_TOP, sc, CARD_H - 104 - 60 * sc);
+    var cw = CARD_W - CUTE_M * 2;
+    var padX = 34 * sc, padY = 34 * sc;
+    var signName = d.teacher || d.studio || '';
+    var signH = signName ? 54 * sc : 0;
+    var text = d.letterText != null ? d.letterText : letterSource();
+    m.letter = { chars: text.length };
+
+    if (!text) {
+      var hint = letterHint(ctx, cw - padX * 2, sc, DODUM, 25 * sc);
+      var hBox = hint.lines.length * hint.lh + padY * 2;
+      m.gap(0, 1);
+      m.block(hBox, function (y) {
+        cuteBox(ctx, t, CUTE_M, y, cw, hBox, sc, '#FFFFFF', 2.6, t.frame);
+        ctx.save();
+        ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = t.soft;
+        ctx.font = '400 ' + Math.round(25 * sc) + 'px ' + DODUM;
+        hint.lines.forEach(function (line, i) { ctx.fillText(line, CUTE_M + padX, y + padY + i * hint.lh); });
+        ctx.restore();
+      });
+      m.gap(0, 1);
+      m.flexMax = 600 * sc;
+      return m.done();
+    }
+
+    var fit = letterFit(ctx, text, cw - padX * 2, m.avail - signH - padY * 2 - 22 * sc, {
+      family: DODUM, size: 37 * sc, minSize: 20 * sc, lead: 1.9, paraGap: 0.6, maxLines: 16
+    });
+    m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+    var boxH = fit.height + padY * 2;
+
+    m.gap(0, 1);
+    m.block(boxH, function (y) {
+      cuteBox(ctx, t, CUTE_M, y, cw, boxH, sc, '#FFFFFF', 2.6, t.frame);
+      letterPaint(ctx, fit, CUTE_M + padX, y + padY, 'left', t.ink, DODUM);
+    });
+
+    if (signName) {
+      m.gap(20 * sc, 0);
+      m.block(signH, function (y) {
+        ctx.save();
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'right';
+        var rx = CARD_W - CUTE_M;
+        ctx.fillStyle = t.ink;
+        ctx.font = '400 ' + Math.round(26 * sc) + 'px ' + JUA;
+        ctx.fillText('— ' + signName + ' 선생님', rx, y + 12 * sc);
+        drawHeart(ctx, rx - ctx.measureText('— ' + signName + ' 선생님').width - 14 * sc, y + 26 * sc, 8 * sc, t.frame2, -0.14);
+        if (d.studio && d.teacher) {
+          ctx.fillStyle = t.soft;
+          ctx.font = '400 ' + Math.round(18 * sc) + 'px ' + DODUM;
+          ctx.fillText(d.studio, rx, y + 46 * sc);
+        }
+        ctx.restore();
+      });
+    }
+    m.gap(0, 1);
+    m.flexMax = 600 * sc;
+    return m.done();
+  }
+
+  function drawCuteLetterCard(ctx, t, d, themeId) {
+    var sc = 1, m = null, tries = 0;
+    var lg = headerLogo(CARD_W - CUTE_M * 2 - 220, 46);
+    for (;;) {
+      ctx.clearRect(0, 0, CARD_W, CARD_H);
+      paintCuteBase(ctx, t, d, lg);
+      paintCuteHeader(ctx, t, d, lg, '선생님 편지');
+      m = cuteLetterMeasure(ctx, t, d, sc);
+      if (!m.overflow || tries >= 14 || sc <= 0.62) break;
+      sc -= 0.04; tries++;
+    }
+    var y = flowItems(ctx, m);
+    paintCuteFooter(ctx, t, sc);
+    return {
+      scale: sc, contentHeight: m.total, available: m.avail,
+      overflow: m.total > m.avail + 0.5, bottom: y, top: m.top,
+      theme: themeId, set: 'cute', mode: t.mode, card: 'letter', clip: !!m.clip, letter: m.letter || null
+    };
+  }
+
+  function luxLetterMeasure(ctx, t, d, sc) {
+    var h = luxHeaderMetrics(d);
+    var m = newModel(h.top, sc, CARD_H - 172);
+    var cw = CARD_W - LUX_M * 2;
+    var signName = d.teacher || d.studio || '';
+    var signH = signName ? 84 * sc : 0;
+    var text = d.letterText != null ? d.letterText : letterSource();
+    m.letter = { chars: text.length };
+
+    if (!text) {
+      var hint = letterHint(ctx, cw - 20 * sc, sc, SERIF, 25 * sc);
+      m.gap(0, 1);
+      m.block(hint.lines.length * hint.lh, function (y) {
+        ctx.save();
+        ctx.textBaseline = 'top'; ctx.textAlign = 'center'; ctx.fillStyle = t.soft;
+        ctx.font = '400 ' + Math.round(25 * sc) + 'px ' + SERIF;
+        hint.lines.forEach(function (line, i) { ctx.fillText(line, CARD_W / 2, y + i * hint.lh); });
+        ctx.restore();
+      });
+      m.gap(0, 1);
+      m.flexMax = 600 * sc;
+      return m.done();
+    }
+
+    var fit = letterFit(ctx, text, cw - 20 * sc, m.avail - signH - 26 * sc, {
+      family: SERIF, size: 37 * sc, minSize: 20 * sc, lead: 1.95, paraGap: 0.66, maxLines: 16
+    });
+    m.letter.size = fit.size; m.letter.lines = fit.lines; m.letter.paras = fit.paras;
+
+    m.gap(0, 1);
+    m.block(fit.height, function (y) { letterPaint(ctx, fit, CARD_W / 2, y, 'center', t.ink, SERIF); });
+
+    if (signName) {
+      m.gap(26 * sc, 0);
+      m.block(signH, function (y) {
+        luxOrnament(ctx, CARD_W / 2, y + 4 * sc, 58, t, sc, 3.4);
+        ctx.save();
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = t.ink;
+        ctx.font = '500 ' + Math.round(24 * sc) + 'px ' + SERIF;
+        drawTracked(ctx, '— ' + signName, CARD_W / 2, y + 26 * sc, 1.4 * sc, 'center');
+        if (d.studio && d.teacher) {
+          ctx.fillStyle = t.soft;
+          ctx.font = '400 ' + Math.round(17 * sc) + 'px ' + SERIF;
+          ctx.fillText(d.studio, CARD_W / 2, y + 62 * sc);
+        }
+        ctx.restore();
+      });
+    }
+    m.gap(0, 1);
+    m.flexMax = 600 * sc;
+    return m.done();
+  }
+
+  function drawLuxLetterCard(ctx, t, d, themeId) {
+    var sc = 1, m = null, tries = 0;
+    for (;;) {
+      ctx.clearRect(0, 0, CARD_W, CARD_H);
+      paintLuxBg(ctx, t);
+      paintLuxHeader(ctx, t, d);
+      m = luxLetterMeasure(ctx, t, d, sc);
+      if (!m.overflow || tries >= 14 || sc <= 0.62) break;
+      sc -= 0.04; tries++;
+    }
+    var y = flowItems(ctx, m);
+    paintLuxFooter(ctx, t, sc);
+    return {
+      scale: sc, contentHeight: m.total, available: m.avail,
+      overflow: m.total > m.avail + 0.5, bottom: y, top: m.top,
+      theme: themeId, set: 'chic', mode: t.mode, card: 'letter', clip: !!m.clip, letter: m.letter || null
     };
   }
 
@@ -4598,7 +4951,7 @@
       ctx.save();
       ctx.font = '400 ' + nSize + 'px ' + body;
       var nPadX = Math.round((cute ? 26 : 24) * whole);
-      var nw = wrapText(ctx, d.note, cw - nPadX * 2, 5);
+      var nw = wrapText(ctx, d.note, cw - nPadX * 2, 8);
       var nlh = nSize * 1.58;
       var padY = Math.round(22 * whole);
       var headH = Math.round(26 * whole);
@@ -4942,7 +5295,7 @@
       section();
       var nSize = Math.round((t.mode === 'slate' ? 27 : 26) * sc);
       ctx.font = '400 ' + nSize + 'px ' + SANS;
-      var nWrap = wrapText(ctx, d.note, cw - 26 * sc, 3);
+      var nWrap = wrapText(ctx, d.note, cw - 26 * sc, 8);
       var nLH = nSize * 1.66;
       var signName = d.teacher || d.studio || '';
       m.block(labelH + 10 * sc + nWrap.lines.length * nLH + (signName ? 34 * sc : 0), function (y) {
@@ -5162,7 +5515,7 @@
       var nSize = Math.round(26 * sc);
       var nPadX = 32 * sc, nPadY = 24 * sc;
       ctx.font = '400 ' + nSize + 'px ' + DODUM;
-      var nWrap = wrapText(ctx, d.note, cw - nPadX * 2 - 26 * sc, 3);
+      var nWrap = wrapText(ctx, d.note, cw - nPadX * 2 - 26 * sc, 8);
       var nLH = nSize * 1.66;
       var signName = d.teacher || d.studio || '';
       var nBoxH = nPadY * 2 + nWrap.lines.length * nLH + (signName ? 32 * sc : 0);
@@ -5378,7 +5731,7 @@
       m.gap(28, 1);
       var nSize = Math.round(25 * sc);
       ctx.font = '400 ' + nSize + 'px ' + SERIF;
-      var nWrap = wrapText(ctx, d.note, cw - 60 * sc, 3);
+      var nWrap = wrapText(ctx, d.note, cw - 60 * sc, 8);
       var nLH = nSize * 1.72;
       var signName = d.teacher || d.studio || '';
       m.block(nWrap.lines.length * nLH + (signName ? 38 * sc : 0), function (y) {
@@ -6932,7 +7285,7 @@
     '어려운 마디 5번 반복'
   ];
   var LS_NOTE_PHRASES = 'lessoncard.notePhrases.v1';
-  var NOTE_MAX_CHARS = 110;        // textarea maxlength와 같다
+  var NOTE_MAX_CHARS = 260;        // textarea maxlength와 같다
   var NOTE_MAX_PHRASES = 20;
   var NOTE_PHRASE_MAX = 40;        // 저장 문구 한 개 길이
   var LS_USAGE = 'lessoncard.usage.v1';
@@ -6942,6 +7295,7 @@
   var LS_STUDENTS = 'lessoncard.students.v1';
   var LS_LOGO = 'lessoncard.logo.v1';
   var LS_MODE = 'lessoncard.mode.v1';
+  var LS_CARD_STYLE = 'lessoncard.cardStyle.v1';
   var LS_RECITAL_STYLE = 'lessoncard.recitalStyle.v1';
   var LS_ACCOUNT = 'lessoncard.account.v1';
   var LS_PLAN = 'lessoncard.plan.v1';
@@ -7090,6 +7444,8 @@
 
   var state = {
     mode: 'lesson',
+    cardStyle: 'summary',   // 레슨 노트 카드 스타일 — 'summary'(요약 카드) · 'letter'(편지 카드)
+    warmText: '',           // 편지 카드·카톡 문구로 쓰는 다정한 문장
     theme: DEFAULT_THEME,
     set: 'clean',
     recitalStyle: DEFAULT_RECITAL_STYLE,
@@ -7180,6 +7536,11 @@
     if (state.mode === 'billing') return Object.assign({}, d, { note: d.billNote });
     if (state.mode === 'recital') return Object.assign({}, d, { note: d.recitalNote });
     if (state.mode === 'record') return Object.assign({}, d, { coachNote: d.coachNote });
+    // 편지 카드는 곡·태그·미션 박스가 빠지는 대신, 헤더 오른쪽에 학생 이름까지 함께 보여 준다
+    if (state.cardStyle === 'letter') {
+      var parts = [d.student, formatDateDot(d.date), d.session].filter(Boolean);
+      return Object.assign({}, d, { headMeta: parts.join('  ·  '), letterText: letterSource(d) });
+    }
     return d;
   }
 
@@ -7214,6 +7575,7 @@
       el.hidden = el.getAttribute('data-modes').split(' ').indexOf(id) < 0;
     });
     if (els.saveRecordBtn) els.saveRecordBtn.hidden = id !== 'lesson';
+    renderCardStyleUI();
     // 미리보기 상단: 발표회 팜플렛 모드에서는 9종 테마 대신 팜플렛 전용 4종 스타일
     var isRecital = id === 'recital';
     if (els.themeSets) els.themeSets.hidden = isRecital;
@@ -7283,7 +7645,7 @@
         ' · 함께 연습 ' + state.improveTags.length + '/' + MAX_TAGS;
     }
     els.missionCount.textContent = els.mission.value.length + ' / 120';
-    els.noteCount.textContent = els.note.value.length + ' / 110';
+    els.noteCount.textContent = els.note.value.length + ' / 260';
     if (els.coachNoteCount && els.coachNote) els.coachNoteCount.textContent = els.coachNote.value.length + ' / 160';
     if (els.billDatesCount) els.billDatesCount.textContent = els.billDates.value.length + ' / 90';
     if (els.billNoteCount) els.billNoteCount.textContent = els.billNote.value.length + ' / 120';
@@ -8074,6 +8436,14 @@
         if (d && typeof d === 'object') {
           if (d.mode && MODES.indexOf(d.mode) >= 0) setMode(d.mode, { silent: true });
           applyData(d, { silent: true });
+          // 카드 스타일·편지 본문도 초안에 함께 저장된다 (편지 본문이 없으면 요약 카드로)
+          state.warmText = '';
+          state.warmInserted = '';
+          if (typeof d.warmText === 'string' && d.warmText.trim()) setWarmText(d.warmText, { render: false, save: false });
+          state.cardStyle = (d.cardStyle === 'letter' && state.warmText.trim()) ? 'letter' : 'summary';
+          safeSet(LS_CARD_STYLE, state.cardStyle);
+          renderCardStyleUI();
+          render();
           return true;
         }
       } catch (e) {}
@@ -8082,7 +8452,7 @@
   }
 
   function saveDraft() {
-    var d = readData();
+    var d = Object.assign({}, readData(), { cardStyle: state.cardStyle, warmText: state.warmText || '' });
     safeSet(LS_DRAFT, JSON.stringify(d));
     var t = new Date();
     els.autosaveText.textContent = '자동 저장됨 ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
@@ -9193,7 +9563,7 @@
      ══════════════════════════════════════════════════════════ */
   var LS_WARM_USAGE = 'lessoncard.warmUsage.v1';
   var WARM_FREE_DAILY = 3;        // 무료 하루 체험 횟수
-  var WARM_MAX_LEN = 320;         // 너무 길게 나오지 않도록 상한
+  var WARM_MAX_LEN = 450;         // 너무 길게 나오지 않도록 상한
 
   /* 잘하고 있는 부분 — 태그를 그대로 붙이지 않고 문장으로 이어 붙일 조각 */
   var WARM_POS_PHRASE = {
@@ -9374,11 +9744,95 @@
     var text = buildWarmText();
     if (!text) { toast('문장을 만들지 못했어요 · 태그를 골라 주세요'); return; }
     if (!isProActive()) bumpWarmUsage();
-    state.warmText = text;
+    setWarmText(text);
+  }
+
+  /* ── 만든 문장을 상태·입력칸·미리보기에 함께 반영 ─────────── */
+  function autoGrowWarm() {
+    if (!els.warmText) return;
+    if (!els.warmText.offsetParent && !els.warmText.getClientRects().length) return;   // 화면에 없을 때는 건드리지 않는다
+    els.warmText.style.height = 'auto';
+    els.warmText.style.height = Math.max(els.warmText.scrollHeight, 26) + 'px';
+  }
+
+  function setWarmText(text, opts) {
+    opts = opts || {};
+    state.warmText = String(text == null ? '' : text);
+    if (els.warmText) els.warmText.value = state.warmText;
     var out = document.getElementById('warmOut');
-    var p = document.getElementById('warmText');
-    if (p) p.textContent = text;
+    if (out) out.hidden = !state.warmText.trim();
+    autoGrowWarm();   // 숨김을 풀어 레이아웃이 생긴 뒤에 높이를 맞춘다
+    if (opts.render !== false) scheduleRender(true);
+    if (opts.save !== false) saveDraft();
+  }
+
+  /* ── 카드 스타일 (요약 카드 · 편지 카드) ─────────────────── */
+  function renderCardStyleUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('.cardstyle-btn'), function (b) {
+      var on = b.getAttribute('data-cardstyle') === state.cardStyle;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var letter = state.mode === 'lesson' && state.cardStyle === 'letter';
+    var hint = document.getElementById('cardStyleHint');
+    if (hint) hint.hidden = !letter;
+    if (els.noteLetterHint) els.noteLetterHint.hidden = !letter;
+    // 편지 카드에서는 '한마디 칸에 넣기'가 카드에 보이지 않으니 버튼도 감춘다
+    if (els.warmToNote) els.warmToNote.hidden = letter;
+  }
+
+  /* 편지 카드로 바꿀 때 본문이 비어 있으면 — 고른 태그·미션으로 한 편 써 준다.
+     이미 쓴 문장이 있으면 그대로 쓰고, 무료 3회를 다 썼으면 요금제 안내 뒤 요약 카드에 머문다. */
+  function ensureLetterText(opts) {
+    opts = opts || {};
+    if (String(state.warmText || '').trim()) return true;
+    var d = readData();
+    var hasInput = (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) ||
+      String(d.mission || '').trim() || String(d.note || '').trim() || String(d.piece || '').trim();
+    if (!hasInput) {
+      if (!opts.quiet) toast('태그나 연습 미션을 먼저 골라 주세요 · 그 내용으로 편지를 써 드려요');
+      return false;
+    }
+    if (!isProActive() && warmLeftToday() <= 0) {
+      requirePro('편지 카드');
+      toast('무료 체험 3회를 다 썼어요 · Pro에서는 편지 카드를 횟수 제한 없이 쓸 수 있어요');
+      return false;
+    }
+    var text = buildWarmText();
+    if (!text) { if (!opts.quiet) toast('편지를 만들지 못했어요 · 태그를 골라 주세요'); return false; }
+    if (!isProActive()) bumpWarmUsage();
+    setWarmText(text, { render: false, save: false });
+    if (!opts.quiet) toast('고른 내용으로 편지를 썼어요 · ✏️ 고치기로 다듬을 수 있어요');
+    return true;
+  }
+
+  function setCardStyle(style, opts) {
+    opts = opts || {};
+    if (style !== 'letter') style = 'summary';
+    if (style === 'letter' && state.cardStyle !== 'letter') {
+      if (!ensureLetterText(opts)) { renderCardStyleUI(); return false; }
+    }
+    state.cardStyle = style;
+    safeSet(LS_CARD_STYLE, style);
+    renderCardStyleUI();
+    render();
+    if (!opts.silent) saveDraft();
+    return true;
+  }
+
+  /* ✏️ 편지 문장 고치기 — 💌 칸을 열고 커서를 끝에 둔다 */
+  function focusLetterText() {
+    var out = document.getElementById('warmOut');
     if (out) out.hidden = false;
+    var ta = document.getElementById('warmText');
+    if (!ta) return;
+    try { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { ta.scrollIntoView(); }
+    setTimeout(function () {
+      ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+      autoGrowWarm();
+    }, 240);
   }
 
   function copyWarmText() {
@@ -9399,7 +9853,7 @@
       if (lastDot > 30) cut = cut.slice(0, lastDot + 1);
       fit = cut.trim();
       if (fit.length > NOTE_MAX_CHARS) fit = fit.slice(0, NOTE_MAX_CHARS - 1) + '…';
-      toast('한마디는 110자까지라 앞부분만 넣었어요 · 전체 문장은 복사해서 쓰세요');
+      toast('한마디는 ' + NOTE_MAX_CHARS + '자까지라 앞부분만 넣었어요 · 전체 문장은 복사해서 쓰세요');
     }
     els.note.value = fit;
     state.warmInserted = fit;
@@ -9586,9 +10040,13 @@
   }
 
   function clearWarmOut() {
-    state.warmText = '';
-    var out = document.getElementById('warmOut');
-    if (out) out.hidden = true;
+    setWarmText('', { render: false, save: false });
+    // 편지 카드는 문장이 있어야 그려지므로, 문장을 비우면 요약 카드로 돌아간다
+    if (state.cardStyle === 'letter') {
+      state.cardStyle = 'summary';
+      safeSet(LS_CARD_STYLE, 'summary');
+      renderCardStyleUI();
+    }
   }
 
   function buildShareText() {
@@ -10083,7 +10541,7 @@
      'recBack5', 'recFwd5', 'stampBtn', 'stampBtnLabel', 'stampBtnTime', 'stampTags',
      'stampTime', 'stampMemo', 'stampAddBtn', 'stampList', 'stampCount', 'stampEmpty',
      'recHelpBtn', 'recHelp', 'recBody', 'recFoldBtn', 'recFoldLabel', 'recSummary',
-     'noteBlock', 'noteBody', 'noteFoldBtn', 'noteFoldLabel'].forEach(function (k) {
+     'noteBlock', 'noteBody', 'noteFoldBtn', 'noteFoldLabel', 'noteLetterHint'].forEach(function (k) {
       els[k] = document.getElementById(k);
     });
 
@@ -10189,6 +10647,24 @@
     if (els.warmAgain) els.warmAgain.addEventListener('click', runWarmText);
     if (els.warmCopy) els.warmCopy.addEventListener('click', copyWarmText);
     if (els.warmToNote) els.warmToNote.addEventListener('click', warmToNote);
+    // 만든 문장은 그 자리에서 고칠 수 있다 — 카드도 바로 따라 그린다
+    if (els.warmText) {
+      els.warmText.addEventListener('input', function () {
+        state.warmText = els.warmText.value;
+        autoGrowWarm();
+        scheduleRender(true);
+        clearTimeout(els.warmText._saveT);
+        els.warmText._saveT = setTimeout(saveDraft, 600);
+      });
+    }
+    // 카드 스타일 — 요약 카드 · 편지 카드
+    Array.prototype.forEach.call(document.querySelectorAll('.cardstyle-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        setCardStyle(btn.getAttribute('data-cardstyle'));
+      });
+    });
+    var letterEditBtn = document.getElementById('letterEditBtn');
+    if (letterEditBtn) letterEditBtn.addEventListener('click', focusLetterText);
     var warmBadge = document.getElementById('warmBadge');
     if (warmBadge) warmBadge.addEventListener('click', function () { openModal(); });
     var logoProBadge = document.getElementById('logoProBadge');
@@ -10546,7 +11022,11 @@
       saveStudentRecord: function () { return persistStudent(true); },
       bumpSession: bumpSession,
       removeLogo: removeLogo,
-      keys: { students: LS_STUDENTS, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, account: LS_ACCOUNT, draft: LS_DRAFT, customTags: LS_CUSTOM_TAGS, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
+      keys: { students: LS_STUDENTS, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, cardStyle: LS_CARD_STYLE, account: LS_ACCOUNT, draft: LS_DRAFT, customTags: LS_CUSTOM_TAGS, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
+      letterText: function () { return state.warmText; },
+      setCardStyle: setCardStyle,
+      cardStyle: function () { return state.cardStyle; },
+      setWarmText: setWarmText,
       plan: function () { return state.plan; },
       applyVipCode: applyVipCode,
       applyLicenseCode: applyLicenseCode,
