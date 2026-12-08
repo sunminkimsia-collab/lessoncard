@@ -1117,7 +1117,8 @@
     .theme-row{max-width:340px;margin:0 auto;width:100%}
     .theme-picker{max-width:340px;margin:0 auto;width:100%}
     .mobile-bar{display:flex}
-    body{padding-bottom:72px}
+    body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+    .footer-badge{margin-bottom:14px}
     .actions{display:none}
     .preview-note{display:none}
     .hero{max-width:none}
