@@ -1335,7 +1335,7 @@
 
         <div class="grid-2" data-modes="lesson record">
           <div class="field">
-            <div class="label-row"><label for="date">레슨 날짜</label><span class="hint" id="dateHint">2026. 11. 21</span></div>
+            <div class="label-row"><label for="date">레슨 날짜</label><span class="hint" id="dateHint">오늘 날짜</span></div>
             <input class="input" id="date" name="date" type="date">
           </div>
           <div class="field">
@@ -8189,6 +8189,11 @@
       els.student.value = rec.name;
       if (rec.studio && !els.studio.value) els.studio.value = rec.studio;
       if (rec.teacher && !els.teacher.value) els.teacher.value = rec.teacher;
+      if (state.mode === 'record') {
+        els.date.value = todayISO();
+        if (rec.session) els.session.value = bumpSession(rec.session);
+        updateDateHint();
+      }
       state.activeStudent = rec.name;
       renderStudentChips();
       if (state.mode === 'billing' && !els.guardian.value.trim()) els.guardian.value = rec.name + ' 어머님';
@@ -9421,7 +9426,7 @@
     if (!allowSave()) return;
     render();
     var studentName = els.student.value.trim();
-    if (studentName && state.mode === 'lesson') persistStudent(true);
+    if (studentName && (state.mode === 'lesson' || state.mode === 'record')) persistStudent(true);
     var out = document.createElement('canvas');
     out.width = CARD_W;
     out.height = CARD_H;
@@ -9549,7 +9554,7 @@
     if (!allowSave()) return;
     render();
     var studentName = els.student.value.trim();
-    if (studentName && state.mode === 'lesson') persistStudent(true);
+    if (studentName && (state.mode === 'lesson' || state.mode === 'record')) persistStudent(true);
     if (!navigator.canShare) { downloadCard(); return; }
     var out = exportCanvas();
     out.toBlob(function (blob) {
@@ -9699,7 +9704,7 @@
 
   function copyShare() {
     var text = buildShareText();
-    var studentName = state.mode === 'lesson' ? els.student.value.trim() : '';
+    var studentName = (state.mode === 'lesson' || state.mode === 'record') ? els.student.value.trim() : '';
     var ok = function () {
       if (studentName) persistStudent(true);
       toast('카톡에 붙여넣을 텍스트를 복사했어요' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
@@ -10452,13 +10457,25 @@
     handleTossRedirect();
 
     var hadDraft = loadDraft();
+    var draftDate = els.date.value;
     if (!hadDraft) {
       fillExample(false);
       els.autosaveText.textContent = '예시로 시작했어요 · 바로 저장해 보세요';
     }
-    if (!els.date.value) els.date.value = todayISO();
+    var today = todayISO();
+    els.date.value = today;
 
     loadStudents();
+    if (hadDraft && draftDate && draftDate !== today) {
+      var curName = els.student.value.trim();
+      var idx = curName ? studentIndex(curName) : -1;
+      if (idx >= 0 && state.students[idx].session) {
+        els.session.value = bumpSession(state.students[idx].session);
+      } else if (els.session.value.trim()) {
+        els.session.value = bumpSession(els.session.value);
+      }
+      saveDraft();
+    }
     state.activeStudent = els.student.value.trim();
     renderStudentChips();
     updateLogoUI();
