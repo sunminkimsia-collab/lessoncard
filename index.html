@@ -438,7 +438,7 @@
   .logo-field .label{font-size:12.3px;font-weight:600;color:var(--ink-2);letter-spacing:.005em}
   .logo-field .label .opt{font-weight:400;color:var(--muted);font-size:11.4px;margin-left:2px}
   .pro-mini{
-    display:inline-flex;align-items:center;gap:5px;flex:none;
+    display:inline-flex;align-items:center;gap:5px;flex:none;cursor:pointer;
     height:20px;padding:0 8px;border-radius:999px;
     background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-deep);
     font-family:var(--font-latin);font-size:10.6px;font-weight:600;letter-spacing:.06em;
@@ -457,6 +457,22 @@
   .logo-info p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
   .logo-actions{display:flex;gap:6px;flex-wrap:wrap}
   #logoRemove[hidden]{display:none}
+
+  /* ── 다정한 학부모님 문장 (태그·메모 → 따뜻한 문장) ──────── */
+  .warm-gen{
+    display:flex;flex-direction:column;gap:9px;
+    padding:13px 14px;border:1px solid var(--line);border-radius:var(--r-md);
+    background:linear-gradient(180deg,#FFFDF9 0%,var(--surface-2) 100%);
+  }
+  .warm-gen .warm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .warm-gen .warm-title{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.3px;font-weight:600;color:var(--ink-2);letter-spacing:.005em}
+  .warm-gen .warm-left{font-size:11.2px;color:var(--muted);white-space:nowrap}
+  .warm-gen .warm-desc{margin:0;font-size:11.4px;line-height:1.55;color:var(--muted)}
+  .warm-btn{width:100%;justify-content:center;gap:6px}
+  .warm-out{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border:1px solid var(--gold-line);border-radius:var(--r-md);background:#FFFCF7}
+  .warm-out p{margin:0;font-size:12.6px;line-height:1.72;color:var(--ink-2);white-space:pre-wrap;word-break:keep-all}
+  .warm-actions{display:flex;gap:6px;flex-wrap:wrap}
+  #warmOut[hidden]{display:none}
 
   /* ── 녹음 들으며 시간 찍기 (연습 체크) ─────────────────── */
   .rec-block{
@@ -1297,7 +1313,7 @@
         <div class="logo-field">
           <div class="label-row">
             <span class="label" id="logoLabel">학원 로고 <span class="opt">(선택)</span></span>
-            <span class="pro-mini" title="Pro 플랜에서 제공될 기능을 미리 써 보세요">Pro 미리체험</span>
+            <span class="pro-mini" id="logoProBadge" title="학원 로고는 Pro 전용 기능이에요">Pro 전용</span>
           </div>
           <div class="logo-row">
             <div class="logo-thumb" id="logoThumb" aria-hidden="true"><span>로고</span></div>
@@ -1344,6 +1360,24 @@
             <div class="custom-tag">
               <input class="input" id="customTag" type="text" maxlength="20" placeholder="직접 입력 (예: 왼손 스타카토 정확)">
               <button class="btn" id="addTagBtn" type="button">추가</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 다정한 학부모님 문장 (태그·메모 → 카톡용 문장) ─────── -->
+        <div class="warm-gen" data-modes="lesson">
+          <div class="warm-head">
+            <span class="warm-title">💌 다정한 학부모님 문장 <button class="pro-mini" id="warmBadge" type="button" title="Pro에서는 횟수 제한 없이 쓸 수 있어요">Pro 무제한</button></span>
+            <span class="warm-left" id="warmLeft">무료 · 오늘 3회 남음</span>
+          </div>
+          <p class="warm-desc">위에서 고른 태그와 메모를 학부모님께 보내기 좋은 따뜻한 문장으로 다듬어 드려요. (서버로 보내지 않고 기기 안에서만 만들어요)</p>
+          <button class="btn warm-btn" id="warmBtn" type="button">태그·메모로 문장 만들기</button>
+          <div class="warm-out" id="warmOut" hidden>
+            <p id="warmText"></p>
+            <div class="warm-actions">
+              <button class="btn btn-sm" id="warmCopy" type="button">복사</button>
+              <button class="btn btn-sm btn-outline" id="warmToNote" type="button">한마디 칸에 넣기</button>
+              <button class="btn btn-sm btn-ghost" id="warmAgain" type="button">다시 만들기</button>
             </div>
           </div>
         </div>
@@ -1861,6 +1895,7 @@
         <li>월 3장 카드 저장·공유</li>
         <li>Minimal 테마</li>
         <li>기본 레슨 노트 · 칭찬 태그</li>
+        <li>다정한 학부모님 문장 하루 3회</li>
       </ul>
     </div>
 
@@ -1873,6 +1908,7 @@
         <li>Cute · Classic 전체 테마</li>
         <li>레슨비 정산 · 발표회 팜플렛</li>
         <li>학원 로고 업로드</li>
+        <li>다정한 학부모님 문장 <b>무제한</b></li>
         <li>학생 기록 · 자주 쓰는 문구 저장</li>
       </ul>
       <!-- 결제 버튼: 스크립트 상단 TOSS_LIVE_ENABLED = true 로 바꾸면 이 버튼이 토스 결제창을 엽니다.
@@ -6911,7 +6947,7 @@
   var LS_PLAN = 'lessoncard.plan.v1';
   /* 요금제 — 유료 출시 전 베타 기간에는 Pro 기능을 모두 개방한다(기존 베타 사용자 보호).
      유료를 열 때 BETA_OPEN = false 로 바꾸면 처음 온 사람은 Free(월 3장)로 시작한다. */
-  var BETA_OPEN = true;
+  var BETA_OPEN = false;
   /* 유료 전환(BETA_OPEN = false)할 때, 지금까지 무료로 써 온 베타 사용자를 갑자기 잠그지 않도록
      이 날짜까지 Pro를 열어 준다. 빈 문자열('')로 두면 베타 사용자도 바로 Free로 내려간다. */
   var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
@@ -6924,7 +6960,7 @@
      · TOSS_API_BASE   : serverless/confirm.js 를 배포한 주소 (예: https://lessoncard-api.xxxx.workers.dev)
      · 시크릿 키는 절대 이 파일에 넣지 않는다(서버 환경변수 TOSS_SECRET_KEY). */
   var TOSS_LIVE_ENABLED = true;
-  var TOSS_CLIENT_KEY = 'test_ck_c19AIKeSJqAL68wiMYhj8BiNslNswYVgZX';
+  var TOSS_CLIENT_KEY = 'live_ck_c19AIxanlBZaTBrvsyQKfQxx9BuMpgtUlj';
   var TOSS_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
   var TOSS_SDK_URL = 'https://js.tosspayments.com/v2/standard';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';   // Pro 만료일(ISO). 값이 없으면 VIP 평생 Pro
@@ -9033,6 +9069,7 @@
     els.planBadge.classList.toggle('is-pro', pro || beta);
     els.planBadge.classList.toggle('is-out', free && state.usage >= FREE_LIMIT);
     renderPlanStatus();
+    renderWarmUsage();
   }
 
   /* ── 요금제 상태 (Free · Pro · 베타 개방) ───────────────── */
@@ -9140,6 +9177,212 @@
   function requirePro(what) {
     openModal();
     toast(what + ' 기능은 Pro에서 쓸 수 있어요');
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     다정한 학부모님 문장 — 고른 태그·학생명·곡명·메모를 따뜻한 한국어 문장으로
+     조합한다. 외부 API를 부르지 않고 브라우저 안에서만 만들어진다(개인정보 전송 없음).
+     무료는 하루 3회, Pro·베타 유예 사용자는 횟수 제한 없음.
+     ══════════════════════════════════════════════════════════ */
+  var LS_WARM_USAGE = 'lessoncard.warmUsage.v1';
+  var WARM_FREE_DAILY = 3;        // 무료 하루 체험 횟수
+  var WARM_MAX_LEN = 320;         // 너무 길게 나오지 않도록 상한
+
+  /* 잘하고 있는 부분 — 태그를 그대로 붙이지 않고 문장으로 이어 붙일 조각 */
+  var WARM_POS_PHRASE = {
+    '박자감이 좋아요': [
+      '박자 감각이 좋아서 리듬이 참 또렷했어요',
+      '박자를 꾸준히 잘 짚어서 곡이 안정적으로 들렸어요'
+    ],
+    '음정이 안정적이에요': [
+      '음정이 안정적이라 소리가 맑게 울렸어요',
+      '음정을 잡는 힘이 좋아서 소리가 깔끔했어요'
+    ],
+    '표현력이 자랐어요': [
+      '표현이 한 뼘 자라서 곡의 분위기가 잘 살아났어요',
+      '셈여림을 살려 연주해서 곡이 참 따뜻하게 들렸어요'
+    ],
+    '집중력이 좋아요': [
+      '마음을 모아 끝까지 집중하는 힘이 좋았어요',
+      '한 시간 내내 흐트러짐 없이 집중했어요'
+    ],
+    '기본기가 탄탄해졌어요': [
+      '기본기가 탄탄해져서 다음 단계로 나아갈 준비가 되었어요',
+      '기초가 잘 잡혀 있어서 새로운 부분도 금방 따라와요'
+    ],
+    '지난주보다 늘었어요': [
+      '지난주와 비교하면 눈에 띄게 늘었어요',
+      '일주일 사이에 확실히 성장한 게 보였어요'
+    ],
+    '성실하게 연습했어요': [
+      '연습해 온 흔적이 소리에서 그대로 들렸어요',
+      '꾸준히 연습한 게 느껴져서 참 기특했어요'
+    ],
+    '자신감이 붙었어요': [
+      '연주하는 모습에 자신감이 묻어났어요',
+      '전보다 훨씬 편안하고 자신 있게 연주했어요'
+    ]
+  };
+
+  /* 함께 연습해 갈 부분 — “이번 주에는 ___에 조금 더 시간을 써 볼게요”에 맞는 명사형 */
+  var WARM_IMP_PHRASE = {
+    '박자를 조금 더 일정하게': '박자를 조금 더 일정하게 잡는 것',
+    '힘을 빼고 편안하게': '힘을 빼고 편안하게 연주하는 것',
+    '음정·악보 다시 확인': '음정과 악보를 다시 확인하는 것',
+    '느린 템포로 정확히': '느린 템포로 정확하게 짚는 것',
+    '프레이즈 연결 다듬기': '프레이즈 연결을 다듬는 것',
+    '호흡·페달 타이밍 점검': '호흡과 페달 타이밍을 점검하는 것',
+    '어려운 마디 반복 연습': '어려운 마디를 반복 연습하는 것',
+    '자세·손 모양 체크': '자세와 손 모양을 체크하는 것'
+  };
+
+  function warmDayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function warmUsedToday() {
+    var raw = safeGet(LS_WARM_USAGE);
+    if (!raw) return 0;
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    if (obj && obj.d === warmDayKey() && typeof obj.n === 'number') return obj.n;
+    return 0;
+  }
+
+  function warmLeftToday() {
+    return Math.max(0, WARM_FREE_DAILY - warmUsedToday());
+  }
+
+  function bumpWarmUsage() {
+    safeSet(LS_WARM_USAGE, JSON.stringify({ d: warmDayKey(), n: warmUsedToday() + 1 }));
+    renderWarmUsage();
+  }
+
+  function renderWarmUsage() {
+    var el = document.getElementById('warmLeft');
+    if (!el) return;
+    if (isProActive()) { el.textContent = 'Pro · 횟수 제한 없음'; return; }
+    var left = warmLeftToday();
+    el.textContent = left > 0 ? ('무료 · 오늘 ' + left + '회 남음') : '무료 3회를 다 썼어요';
+  }
+
+  function warmPick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function warmPhrase(tag, positive) {
+    var t = String(tag || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    if (positive) {
+      var opts = WARM_POS_PHRASE[t];
+      if (opts && opts.length) return warmPick(opts);
+      return '‘' + t + '’ 부분이 참 좋았어요';
+    }
+    var noun = WARM_IMP_PHRASE[t];
+    if (noun) return noun;
+    return '‘' + t + '’ 부분';
+  }
+
+  /* 문장 만들기 — 학생명 · 곡명 · 잘한 점 · 보완점 · 숙제 · 한마디를 엮는다 */
+  function buildWarmText() {
+    var d = readData();
+    var student = String(d.student || '').replace(/\s+/g, ' ').trim();
+    var who = student ? (student + ' 어머님') : '학부모님';
+    var piece = String(d.piece || '').split(/[—–]/)[0].replace(/\s+/g, ' ').trim().replace(/^(.{26})[\s\S]*$/, '$1…');
+    var pos = (d.tags || []).filter(function (t) { return String(t || '').trim(); }).slice(0, 2);
+    var imp = (d.improveTags || []).filter(function (t) { return String(t || '').trim(); }).slice(0, 2);
+    var mission = String(d.mission || '').replace(/\s+/g, ' ').trim().replace(/[.!?。]+$/, '');
+    var memoRaw = String(d.note || '').replace(/\s+/g, ' ').trim();
+
+    var out = [];
+    out.push(warmPick([
+      who + ', 오늘 레슨 잘 마쳤어요.',
+      who + ', 오늘도 즐겁게 레슨했어요.',
+      who + ', 오늘 레슨 소식 짧게 전해드릴게요.'
+    ]));
+
+    if (piece) {
+      out.push(warmPick(['오늘은 ‘' + piece + '’를 함께 봤어요.', '오늘은 ‘' + piece + '’를 연습했어요.']));
+    }
+
+    if (pos.length) {
+      var pf = pos.map(function (t) { return warmPhrase(t, true); });
+      out.push(pf.length > 1 ? ('특히 ' + pf[0] + '. 그리고 ' + pf[1] + '.') : ('특히 ' + pf[0] + '.'));
+    }
+
+    if (imp.length) {
+      var im = imp.map(function (t) { return warmPhrase(t, false); });
+      out.push('이번 주에는 ' + im.join(', ') + '에 조금 더 시간을 써 볼게요.');
+    }
+
+    if (mission) {
+      out.push('이번 주 숙제는 ‘' + mission + '’예요' + warmPick(['. 하루 10분만 함께 봐 주셔도 좋아요.', '. 조금씩이면 충분해요.']));
+    }
+
+    if (memoRaw) out.push(/[.!?。~]$/.test(memoRaw) ? memoRaw : memoRaw + '.');
+
+    out.push(warmPick([
+      '궁금한 점은 언제든 편하게 말씀 주세요.',
+      '집에서 연습하다가 궁금한 게 있으면 편하게 연락 주세요.',
+      '늘 응원해 주셔서 감사해요.'
+    ]));
+
+    var text = out.join(' ').replace(/\s+/g, ' ').trim();
+    if (text.length > WARM_MAX_LEN) text = text.slice(0, WARM_MAX_LEN - 1).trim() + '…';
+    return text;
+  }
+
+  function runWarmText() {
+    var d = readData();
+    var hasInput = (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length)
+      || String(d.mission || '').trim() || String(d.note || '').trim() || String(d.piece || '').trim();
+    if (!hasInput) {
+      toast('위에서 태그를 고르거나 메모를 적어 주세요');
+      return;
+    }
+    if (!isProActive() && warmLeftToday() <= 0) {
+      requirePro('다정한 학부모님 문장');
+      toast('무료 체험 3회를 다 썼어요 · Pro에서는 횟수 제한 없이 만들 수 있어요');
+      return;
+    }
+    var text = buildWarmText();
+    if (!text) { toast('문장을 만들지 못했어요 · 태그를 골라 주세요'); return; }
+    if (!isProActive()) bumpWarmUsage();
+    state.warmText = text;
+    var out = document.getElementById('warmOut');
+    var p = document.getElementById('warmText');
+    if (p) p.textContent = text;
+    if (out) out.hidden = false;
+  }
+
+  function copyWarmText() {
+    var text = state.warmText || '';
+    if (!text) return;
+    copyText(text, function () { toast('문장을 복사했어요 · 카톡에 붙여넣으세요'); }, function () { toast('복사하지 못했어요 · 문장을 길게 눌러 복사해 주세요'); });
+  }
+
+  /* 한마디 칸(110자)에 넣기 — 문장 경계에서 잘라 넣는다 */
+  function warmToNote() {
+    var text = state.warmText || '';
+    if (!els.note) return;
+    if (!text) { toast('먼저 문장을 만들어 주세요'); return; }
+    var fit = text;
+    if (fit.length > NOTE_MAX_CHARS) {
+      var cut = fit.slice(0, NOTE_MAX_CHARS - 1);
+      var lastDot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      if (lastDot > 30) cut = cut.slice(0, lastDot + 1);
+      fit = cut.trim();
+      if (fit.length > NOTE_MAX_CHARS) fit = fit.slice(0, NOTE_MAX_CHARS - 1) + '…';
+      toast('한마디는 110자까지라 앞부분만 넣었어요 · 전체 문장은 복사해서 쓰세요');
+    }
+    els.note.value = fit;
+    if (els.noteBlock) noteFoldOpen(true);
+    syncNoteCustomState();
+    syncNotePresetState();
+    syncCounters();
+    scheduleRender(true);
+    saveDraft();
   }
 
   function fileName() {
@@ -9560,6 +9803,7 @@
     if (!hit) { setVipMsg('사용할 수 없는 코드예요. 코드를 다시 확인해 주세요', 'err'); return false; }
     state.plan = PLAN_PRO;
     safeSet(LS_PLAN, PLAN_PRO);
+    safeRemove(LS_PRO_EXP);   // VIP 코드는 기간 제한 없는 평생 Pro (남아 있던 이용 기간 만료일을 지운다)
     updatePlan();
     setVipMsg('VIP 코드가 적용됐어요 · Pro 기능을 평생 무료로 쓸 수 있어요', 'ok');
     if (!quiet) toast('VIP 코드가 적용됐어요 · Pro 기능이 열렸습니다');
@@ -9907,6 +10151,19 @@
     });
     els.logoRemove.addEventListener('click', removeLogo);
 
+    // 다정한 학부모님 문장
+    if (els.warmBtn) els.warmBtn.addEventListener('click', runWarmText);
+    if (els.warmAgain) els.warmAgain.addEventListener('click', runWarmText);
+    if (els.warmCopy) els.warmCopy.addEventListener('click', copyWarmText);
+    if (els.warmToNote) els.warmToNote.addEventListener('click', warmToNote);
+    var warmBadge = document.getElementById('warmBadge');
+    if (warmBadge) warmBadge.addEventListener('click', function () { openModal(); });
+    var logoProBadge = document.getElementById('logoProBadge');
+    if (logoProBadge) {
+      logoProBadge.style.cursor = 'pointer';
+      logoProBadge.addEventListener('click', function () { openModal(); });
+    }
+
     els.customTag.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); addCustomTag(); }
     });
@@ -10124,6 +10381,13 @@
       logoInput: document.getElementById('logoInput'),
       logoThumb: document.getElementById('logoThumb'),
       logoInfoText: document.getElementById('logoInfoText'),
+      warmBtn: document.getElementById('warmBtn'),
+      warmAgain: document.getElementById('warmAgain'),
+      warmCopy: document.getElementById('warmCopy'),
+      warmToNote: document.getElementById('warmToNote'),
+      warmBadge: document.getElementById('warmBadge'),
+      warmOut: document.getElementById('warmOut'),
+      warmText: document.getElementById('warmText'),
       toastAction: document.getElementById('toastAction')
     };
 

@@ -46,7 +46,10 @@ async function route(request, env) {
   if (request.method === 'OPTIONS') return corsPreflight(request, env);
 
   if (path === '/' || path === '/health') {
-    return json({ ok: true, service: 'lessoncard-payments', time: new Date().toISOString() }, 200, request, env);
+    // keyMode: 이 서버가 테스트 키로 도는지 라이브 키로 도는지 확인용 (키 원문은 내보내지 않는다)
+    const secret = String(env.TOSS_SECRET_KEY || '');
+    const keyMode = !secret ? 'none' : (secret.startsWith('live_sk') ? 'live' : 'test');
+    return json({ ok: true, service: 'lessoncard-payments', keyMode, time: new Date().toISOString() }, 200, request, env);
   }
   if (path === '/confirm') {
     if (request.method !== 'POST') return json({ ok: false, message: 'POST로 요청해 주세요' }, 405, request, env);
