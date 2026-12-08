@@ -8204,6 +8204,7 @@
     }
     var prevSession = rec.session || '';
     var nextSession = bumpSession(prevSession);
+    clearWarmOut();
     if (rec.hasMedia) clearRecFile(true);
     applyData({
       studio: rec.studio || els.studio.value,
@@ -8249,6 +8250,7 @@
 
   function startNewStudent() {
     state.activeStudent = '';
+    clearWarmOut();
     if (rec.hasMedia) clearRecFile(true);
     applyData({
       studio: els.studio.value, teacher: els.teacher.value,
@@ -9583,11 +9585,18 @@
     }, 'image/png');
   }
 
+  function clearWarmOut() {
+    state.warmText = '';
+    var out = document.getElementById('warmOut');
+    if (out) out.hidden = true;
+  }
+
   function buildShareText() {
     var d = readData();
     if (state.mode === 'billing') return buildBillingText(d);
     if (state.mode === 'recital') return buildRecitalText(d);
     if (state.mode === 'record') return buildRecordText(d);
+    if (state.warmText) return state.warmText;
     var lines = [];
     lines.push('🎹 ' + (d.student || '학생') + ' 레슨 노트');
     var meta = [formatDateDot(d.date), d.session].filter(Boolean).join(' · ');
