@@ -753,15 +753,17 @@
   .recital-btn .swatches i{width:12px;height:12px}
   .recital-btn.is-on{background:#FFFCF6}
 
-  /* 세트 탭 (Minimal · Cute · Classic · Holiday) */
+  /* 세트 탭 (Minimal · Cute · Classic · Christmas) */
   .theme-picker{display:flex;flex-direction:column;gap:9px}
+  /* 라벨 폭에 맞춰 칸이 늘어나는 flex — Christmas처럼 긴 라벨도 말줄임 없이 한 줄에 들어간다 */
   .theme-sets{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:3px;
+    display:flex;gap:3px;
     padding:3px;border-radius:12px;
     background:#F4EEE4;border:1px solid var(--line);
   }
   .theme-set{
-    height:29px;padding:0 4px;border:0;border-radius:9px;background:transparent;
+    flex:1 1 auto;min-width:0;
+    height:29px;padding:0 6px;border:0;border-radius:9px;background:transparent;
     font-family:inherit;font-size:12.2px;font-weight:600;letter-spacing:-.01em;color:var(--muted);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     cursor:pointer;transition:background .16s ease, color .16s ease, box-shadow .16s ease;
@@ -1221,7 +1223,7 @@
     .recital-row{grid-template-columns:repeat(2,1fr);gap:6px}
     .theme-btn{padding:8px 7px;font-size:10.6px}
     .recital-btn{padding:8px 8px;font-size:10.6px}
-    .theme-set{height:27px;font-size:11.2px;letter-spacing:-.02em;padding:0 3px}
+    .theme-set{height:27px;font-size:11.2px;letter-spacing:-.02em;padding:0 5px}
     .theme-picker{gap:7px}
     .swatches i{width:9px;height:9px}
     .hero h1{font-size:21px;margin-bottom:7px}
@@ -1998,7 +2000,7 @@
       <div class="plan-line"><span class="plan-amount">0원</span></div>
       <ul class="plan-feats">
         <li>월 3장 카드 저장·공유</li>
-        <li>Minimal · Holiday 테마</li>
+        <li>Minimal · Christmas 테마</li>
         <li>기본 레슨 노트 · 칭찬 태그</li>
         <li>다정한 학부모님 문장 하루 3회</li>
       </ul>
@@ -2095,7 +2097,7 @@
         <span class="num" aria-hidden="true">2</span>
         <div class="step-body">
           <h4>테마 선택 &amp; 미리보기</h4>
-          <p><b>Minimal · Cute · Classic · Holiday</b> 세트에서 분위기를 고르고, 마음에 드는 테마를 누르면 카드에 바로 적용돼요. <b>발표회 팜플렛</b>은 대신 <b>미드나잇 홀 · 샴페인 아치 · 럭셔리 티켓 · 로즈골드</b> 4종 스타일에서 고릅니다. 카드를 누르면 크게 볼 수 있어요.</p>
+          <p><b>Minimal · Cute · Classic · Christmas</b> 세트에서 분위기를 고르고, 마음에 드는 테마를 누르면 카드에 바로 적용돼요. <b>발표회 팜플렛</b>은 대신 <b>미드나잇 홀 · 샴페인 아치 · 럭셔리 티켓 · 로즈골드</b> 4종 스타일에서 고릅니다. 카드를 누르면 크게 볼 수 있어요.</p>
         </div>
       </li>
       <li class="guide-step">
@@ -2154,7 +2156,7 @@
 
       <h4>제4조 (요금제와 결제)</h4>
       <ul>
-        <li><b>무료(Free)</b>: 월 3장 카드 저장·공유, Minimal · Holiday 테마, 기본 레슨 노트.</li>
+        <li><b>무료(Free)</b>: 월 3장 카드 저장·공유, Minimal · Christmas 테마, 기본 레슨 노트.</li>
         <li><b>Pro(오픈 특가)</b>: 1개월 이용권 4,900원 / 1년 이용권 49,000원(부가세 포함). 정가는 월 6,900원·연 69,000원이며, <b>2026년 12월 31일까지</b> 오픈 특가가 적용됩니다. 무제한 카드 생성, 녹음·녹화 타임스탬프, Cute·Classic 전체 테마, 레슨비 정산·발표회 팜플렛, 학원 로고 업로드, 학생 기록·자주 쓰는 문구 저장을 제공합니다.</li>
         <li>결제는 토스페이먼츠를 통해 카드·카카오페이·토스페이로 이루어집니다. 결제 연결이 준비 중인 기간에는 결제가 시작되지 않으며, 이 경우 Pro 기능은 무료로 개방됩니다.</li>
         <li>이용권은 선택한 기간 동안 유효하며 자동으로 갱신되지 않습니다. 기간이 끝나면 별도 결제 없이 무료 요금제로 전환됩니다.</li>
@@ -2403,7 +2405,7 @@
       swatches: ['#361A21', '#D9A68F', '#F8EBE1']
     },
 
-    /* ── Holiday 세트 (크리스마스 에디션 · 무료 공개) ──────────── */
+    /* ── Christmas 세트 (크리스마스 에디션 · 무료 공개, 내부 키 holiday) ── */
     holly: {
       set: 'holiday', mode: 'holly',
       bg: '#FFFBF2', bg2: '#FAEEDC', ink: '#3B2023', soft: '#8A6A60',
@@ -2447,7 +2449,7 @@
     { id: 'clean', label: 'Minimal', themes: ['pure', 'linen', 'slate'] },
     { id: 'cute', label: 'Cute', themes: ['blush', 'sky', 'butter'] },
     { id: 'chic', label: 'Classic', themes: ['sage', 'navy', 'rose'] },
-    { id: 'holiday', label: 'Holiday', themes: ['holly', 'pine', 'frost'] }
+    { id: 'holiday', label: 'Christmas', themes: ['holly', 'pine', 'frost'] }
   ];
   var THEME_LABELS = {
     pure: '퓨어 화이트', linen: '웜 리넨', slate: '모던 슬레이트',
@@ -4787,7 +4789,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     Holiday 세트 — 크리스마스 에디션 (Holiday 탭 · 무료 공개)
+     Christmas 세트 — 크리스마스 에디션 (Christmas 탭 · 무료 공개)
        홀리데이 레드  = 아이보리 바탕 · 버건디 리본 · 샴페인 골드 · 호랑가시나무
        윈터 포레스트 = 딥 파인 그린 · 크림·골드 대비 · 전나무 가지와 별
        스노우 골드    = 스노우 화이트 · 아이스 실버 · 샴페인 골드 · 눈결정
@@ -10489,7 +10491,7 @@
     scheduleRender(true);
   }
 
-  /* 세트 탭 3종 (Minimal · Cute · Classic) */
+  /* 세트 탭 4종 (Minimal · Cute · Classic · Christmas) */
   function renderThemeSets() {
     if (!els.themeSets) return;
     els.themeSets.innerHTML = '';
