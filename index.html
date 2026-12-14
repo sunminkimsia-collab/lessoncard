@@ -195,6 +195,47 @@
     .sb-sep{opacity:.45}
   }
 
+  /* ── 겨울특강 무료 자료실 배너 ───────────────────────────── */
+  .winter-banner{
+    position:relative;z-index:2;
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    width:100%;margin:0;padding:10px clamp(14px,4vw,40px);
+    background:linear-gradient(180deg,#F3F8F4 0%,#E9F1EC 100%);
+    border-bottom:1px solid var(--pine-line,rgba(31,75,63,.18));
+    color:#1F4B3F;text-decoration:none;text-align:left;
+    transition:background .18s ease, box-shadow .18s ease;
+  }
+  .winter-banner:hover{background:linear-gradient(180deg,#EEF6F0 0%,#E2EDE7 100%);box-shadow:inset 0 -2px 0 rgba(31,75,63,.10)}
+  .winter-banner:focus-visible{outline:2px solid #1F4B3F;outline-offset:-3px}
+  .wb-badge{
+    flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
+    background:#FFFDF9;border:1px solid rgba(31,75,63,.16);font-size:15px;line-height:1;
+    box-shadow:0 1px 2px rgba(31,75,63,.08);
+  }
+  .wb-copy{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.4}
+  .wb-copy b{font-size:13px;font-weight:700;letter-spacing:-.01em;color:#173F34}
+  .wb-copy span{font-size:12px;font-weight:500;color:#4B6A5E;letter-spacing:-.01em}
+  .wb-cta{
+    flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    height:28px;padding:0 12px;border-radius:999px;
+    background:#1F4B3F;color:#F4F1E6;font-size:12px;font-weight:700;letter-spacing:-.01em;
+    transition:background .18s ease;
+  }
+  .winter-banner:hover .wb-cta{background:#173F34}
+  .wb-cta svg{display:block;flex:none}
+  @media (max-width:700px){
+    .winter-banner{gap:9px;padding:9px 14px}
+    .wb-badge{width:26px;height:26px;border-radius:8px;font-size:13px}
+    .wb-copy b{font-size:12.4px}
+    .wb-copy span{font-size:11.3px}
+    .wb-cta{height:26px;padding:0 10px;font-size:11.4px}
+  }
+  @media (max-width:380px){
+    .wb-cta{padding:0 9px}
+    .wb-copy b{font-size:12px}
+    .wb-copy span{font-size:11px}
+  }
+
   /* ── 레이아웃 ───────────────────────────────────────────── */
   .shell{position:relative;z-index:1;max-width:1260px;margin:0 auto;padding:clamp(22px,3.4vw,38px) clamp(16px,4vw,40px) 120px}
   .hero{margin:0 0 clamp(20px,2.6vw,30px);max-width:760px}
@@ -1324,6 +1365,18 @@
   </span>
   <svg class="sb-chev" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.6 4.4 4.4L6 12.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
+
+<!-- ── 겨울특강 무료 자료실 배너 (클릭하면 winter.html) ───────── -->
+<a class="winter-banner" href="winter.html">
+  <span class="wb-badge" aria-hidden="true">🎁</span>
+  <span class="wb-copy">
+    <b>피아노 선생님들을 위한 겨울방학 선물</b>
+    <span>겨울특강 아이디어 &amp; 수업 활동지 무료 나눔</span>
+  </span>
+  <span class="wb-cta">무료 자료 받기
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2v9.2M4.3 8.9 8 12.6l3.7-3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+</a>
 
 <main class="shell">
   <section class="hero">
