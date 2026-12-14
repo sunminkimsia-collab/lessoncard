@@ -12157,6 +12157,20 @@
     initTossUi();
     handleTossRedirect();
 
+    /* 자료실(winter.html)의 'PRO 열기' 버튼처럼 ?open=pro 로 들어오면
+       결제·요금제 모달을 바로 열어 준다. */
+    try {
+      if (new URLSearchParams(window.location.search).get('open') === 'pro') {
+        setTimeout(function () {
+          openModal();
+          try {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ event: 'pro_modal_open', source: 'link' });
+          } catch (e2) {}
+        }, 80);
+      }
+    } catch (e) { /* 잘못된 주소는 무시 */ }
+
     var hadDraft = loadDraft();
     var draftDate = els.date.value;
     if (!hadDraft) {

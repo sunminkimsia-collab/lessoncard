@@ -6,12 +6,12 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('event', 'page_view', { page_title: '겨울특강 무료 자료실', page_path: '/winter.html' });
+  gtag('event', 'page_view', { page_title: '겨울특강 자료실', page_path: '/winter.html' });
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>겨울특강 아이디어 10가지 &amp; 수업 활동지 무료 나눔 · 레슨카드 선생님 자료실</title>
-<meta name="description" content="피아노 선생님을 위한 겨울방학 특강 자료 무료 나눔. 교사용 지도안 14쪽과 학생 활동지 10종을 회원가입·결제 없이 바로 내려받아 이번 겨울특강에 쓰세요.">
+<title>겨울특강 아이디어 10가지 &amp; 무료 체험팩 5쪽 · 레슨카드 선생님 자료실</title>
+<meta name="description" content="피아노 선생님을 위한 겨울방학 특강 자료. 겨울특강 아이디어 10가지와 5쪽 체험팩은 회원가입 없이 무료로, 교사용 지도안 14쪽·학생 활동지 10종·수업 음원 8곡은 레슨카드 PRO 회원에게 열립니다.">
 <meta name="theme-color" content="#F7F4EE">
 <link rel="canonical" href="https://lessoncard.kr/winter.html">
 
@@ -25,19 +25,19 @@
 <meta property="og:site_name" content="레슨카드 LessonCard">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://lessoncard.kr/winter.html">
-<meta property="og:title" content="겨울특강 아이디어 10가지 &amp; 수업 활동지 무료 나눔">
-<meta property="og:description" content="피아노 선생님들을 위한 겨울방학 선물. 교사용 지도안 14쪽 · 학생 활동지 10종을 회원가입 없이 바로 다운로드하세요.">
+<meta property="og:title" content="겨울특강 아이디어 10가지 &amp; 무료 체험팩 5쪽">
+<meta property="og:description" content="아이디어 10가지와 5쪽 체험팩은 회원가입 없이 무료. 지도안 14쪽·활동지 10종·수업 음원 8곡은 레슨카드 PRO에서.">
 <meta property="og:image" content="https://lessoncard.kr/winter-og.png">
 <meta property="og:image:secure_url" content="https://lessoncard.kr/winter-og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="겨울특강 아이디어 10가지 &amp; 수업 활동지 무료 나눔 — 레슨카드 선생님 자료실">
+<meta property="og:image:alt" content="겨울특강 아이디어 10가지 &amp; 무료 체험팩 5쪽 — 레슨카드 선생님 자료실">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="겨울특강 아이디어 10가지 &amp; 수업 활동지 무료 나눔">
-<meta name="twitter:description" content="교사용 지도안 14쪽 · 학생 활동지 10종. 회원가입 없이 바로 다운로드.">
+<meta name="twitter:title" content="겨울특강 아이디어 10가지 &amp; 무료 체험팩 5쪽">
+<meta name="twitter:description" content="아이디어 10가지와 5쪽 체험팩은 무료. 지도안·활동지·수업 음원은 레슨카드 PRO에서.">
 <meta name="twitter:image" content="https://lessoncard.kr/winter-og.png">
-<meta name="twitter:image:alt" content="겨울특강 아이디어 10가지 &amp; 수업 활동지 무료 나눔">
+<meta name="twitter:image:alt" content="겨울특강 아이디어 10가지 &amp; 무료 체험팩 5쪽">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,6 +87,7 @@
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     min-height:100vh;
   }
+  [hidden]{display:none !important}
   ::selection{background:rgba(169,131,90,.22)}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
   a{color:inherit}
@@ -126,15 +127,17 @@
 
   /* ── 공통 ───────────────────────────────────────────────── */
   .wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-  #download,#ideas,.next{scroll-margin-top:74px}
+  #download,#ideas,#pro,#benefits,.next{scroll-margin-top:74px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;
     font-family:inherit;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
-    text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+    text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,color .18s ease;
   }
   .btn-primary{background:var(--ink);color:#FBF4E7;border-color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 10px 22px -14px rgba(29,26,22,.9)}
   .btn-primary:hover{background:#2C2721;box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 14px 26px -12px rgba(29,26,22,.8),0 0 0 3px rgba(169,131,90,.16)}
+  .btn-gold{background:linear-gradient(180deg,#C79B64,#A9835A);color:#fff;border-color:#9C7852;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 26px -14px rgba(131,99,62,.9)}
+  .btn-gold:hover{background:linear-gradient(180deg,#CFA46D,#B18B60);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 16px 30px -12px rgba(131,99,62,.85)}
   .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
   .btn-outline:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
   .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:13px}
@@ -153,7 +156,7 @@
     font-family:var(--font-display);font-weight:700;
     font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.025em;margin:0 0 8px;
   }
-  .sec-head p{margin:0;color:var(--muted);font-size:14.2px;line-height:1.65;max-width:640px}
+  .sec-head p{margin:0;color:var(--muted);font-size:14.2px;line-height:1.65;max-width:660px}
 
   /* ── 히어로 ─────────────────────────────────────────────── */
   .hero{position:relative;overflow:hidden;padding:clamp(30px,5vw,56px) 0 clamp(18px,3vw,30px)}
@@ -190,6 +193,8 @@
     border:1px solid var(--line);font-size:12.4px;font-weight:600;color:var(--ink-2);
   }
   .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pine-2);opacity:.55}
+  .facts li.is-pro{border-color:var(--gold-line);background:#FFFCF5;color:#6E4F2C}
+  .facts li.is-pro::before{background:var(--gold);opacity:.8}
   .hero-art{
     position:absolute;right:clamp(-30px,-2vw,10px);top:clamp(4px,1vw,18px);
     width:clamp(150px,20vw,240px);opacity:.5;pointer-events:none;display:none;
@@ -199,21 +204,20 @@
     .hero-actions .btn{flex:1 1 100%}
   }
 
-  /* ── 다운로드 ───────────────────────────────────────────── */
+  /* ── 무료 다운로드 ──────────────────────────────────────── */
   .dl-section{padding:clamp(24px,4vw,40px) 0 clamp(10px,2vw,18px)}
-  .dl-grid{display:grid;grid-template-columns:1fr;gap:16px}
-  @media (min-width:760px){.dl-grid{grid-template-columns:1fr 1fr;gap:20px}}
   .dl-card{
     position:relative;display:flex;flex-direction:column;
     background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
     padding:clamp(20px,3vw,26px);box-shadow:var(--shadow);
     transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
   }
-  .dl-card:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:0 1px 2px rgba(29,26,22,.04),0 22px 44px -24px rgba(29,26,22,.4)}
   .dl-card::before{
     content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;
     background:linear-gradient(90deg,var(--pine) 0%,var(--pine-2) 45%,var(--gold) 100%);opacity:.9;
   }
+  .dl-card.is-free{border-color:var(--pine-line);background:linear-gradient(180deg,#FFFDF8 0%,#FFFFFF 42%)}
+  .dl-card.is-free::before{height:4px}
   .dl-top{display:flex;align-items:flex-start;gap:12px}
   .dl-ico{
     flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
@@ -221,7 +225,7 @@
   }
   .dl-title{font-family:var(--font-display);font-weight:700;font-size:17.5px;line-height:1.4;letter-spacing:-.02em;margin:2px 0 0}
   .dl-spec{margin:5px 0 0;font-size:12.6px;font-weight:600;color:var(--gold-deep);letter-spacing:.01em}
-  .dl-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .dl-list{list-style:none;margin:16px 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
   .dl-list li{position:relative;padding-left:19px;font-size:13.4px;line-height:1.6;color:var(--ink-2)}
   .dl-list li::before{
     content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;
@@ -229,22 +233,27 @@
   }
   .dl-list li b{font-weight:700;color:var(--ink)}
   .dl-card .dl-btn{margin-top:auto;width:100%}
-  .dl-list{margin-bottom:20px}
+  @media (min-width:720px){.dl-card .dl-btn{width:auto;align-self:flex-start;min-width:260px}}
   .dl-btn .cnt{
     display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;
     background:rgba(251,244,231,.16);border:1px solid rgba(251,244,231,.28);
     font-size:11.2px;font-weight:700;letter-spacing:.02em;
   }
   .dl-note{margin:14px 0 0;font-size:11.9px;color:var(--muted);line-height:1.6}
+  .free-tag{
+    display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+    height:24px;padding:0 10px;border-radius:999px;
+    background:var(--pine);color:#F2EFE2;font-size:11.4px;font-weight:700;letter-spacing:.02em;
+  }
 
-  .taster{
+  .taster-tip{
     display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    margin:16px 0 0;padding:14px 18px;border-radius:var(--r-md);
+    margin:18px 0 0;padding:14px 18px;border-radius:var(--r-md);
     background:var(--surface-2);border:1px dashed var(--line-2);
   }
-  .taster p{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.6}
-  .taster p b{color:var(--ink)}
-  .taster a{flex:none}
+  .taster-tip p{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.6}
+  .taster-tip p b{color:var(--ink)}
+  .taster-tip a{flex:none}
 
   /* ── 미리보기 ───────────────────────────────────────────── */
   .preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 0}
@@ -281,6 +290,7 @@
     font-size:11.2px;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
   }
   .idea-meta span.tag{background:var(--pine-soft);border-color:var(--pine-line);color:var(--pine)}
+  .idea-meta span.audio{background:#FFF8EC;border-color:var(--gold-line);color:var(--gold-deep)}
   .idea p{margin:8px 0 0;font-size:13.1px;line-height:1.62;color:var(--ink-2)}
   .idea .first-line{
     margin:9px 0 0;padding-left:9px;border-left:2px solid var(--gold-line);
@@ -288,8 +298,120 @@
   }
   .idea .first-line b{font-weight:600;color:var(--gold-deep);font-size:11.4px;letter-spacing:.02em;display:block;margin-bottom:2px}
 
+  /* ── PRO ────────────────────────────────────────────────── */
+  .pro{padding:clamp(30px,5vw,54px) 0 clamp(8px,2vw,14px)}
+  .pro-pass{
+    position:relative;overflow:hidden;
+    display:grid;gap:20px;
+    border-radius:var(--r-lg);padding:clamp(22px,3.4vw,32px);
+    background:linear-gradient(150deg,#20493E 0%,#1B3C33 58%,#254B3F 100%);
+    color:#F3EFE4;box-shadow:0 24px 50px -30px rgba(20,45,38,.9);
+  }
+  @media (min-width:820px){.pro-pass{grid-template-columns:1.35fr .9fr;align-items:center;gap:28px}}
+  .pro-pass::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,214,180,.20),rgba(226,214,180,0) 70%);
+  }
+  .pro-pass > *{position:relative}
+  .pro-badge{
+    display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border-radius:999px;
+    background:rgba(246,241,228,.12);border:1px solid rgba(226,214,180,.4);
+    font-family:var(--font-latin);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+    color:#E5D6AF;
+  }
+  .pro-pass h2{
+    margin:12px 0 0;font-family:var(--font-display);font-weight:700;
+    font-size:clamp(20px,3.2vw,26px);line-height:1.42;letter-spacing:-.025em;
+  }
+  .pro-pass h2 span{display:block}
+  .pro-pass .pass-lede{margin:12px 0 0;font-size:13.6px;line-height:1.72;color:rgba(243,239,228,.8);max-width:520px}
+  .pro-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 10px;margin:16px 0 0}
+  .pro-price .now{font-family:var(--font-display);font-size:clamp(24px,3.6vw,30px);font-weight:700;color:#FBF4E0;letter-spacing:-.02em}
+  .pro-price s{font-size:13px;color:rgba(243,239,228,.5)}
+  .pro-price .flag{
+    display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;
+    background:rgba(226,214,180,.14);border:1px solid rgba(226,214,180,.35);
+    font-size:11.2px;font-weight:600;color:#E9DCBB;
+  }
+  .pass-side{display:flex;flex-direction:column;gap:10px}
+  .pass-side .btn{width:100%}
+  .pro-state{margin:0;font-size:12.8px;line-height:1.6;color:rgba(243,239,228,.72)}
+  .pro-state b{color:#FBF4E0;font-weight:700}
+  .pass-note{margin:0;font-size:11.6px;line-height:1.6;color:rgba(243,239,228,.55)}
+
+  .pro-grid{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0 0}
+  @media (min-width:880px){.pro-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+  .pcard{
+    position:relative;display:flex;flex-direction:column;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:clamp(18px,2.6vw,22px);box-shadow:var(--shadow-sm);
+  }
+  .pcard::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;
+    background:linear-gradient(90deg,var(--gold) 0%,#C79B64 60%,var(--pine-2) 100%);opacity:.85;
+  }
+  .pcard-top{display:flex;align-items:flex-start;gap:11px;padding-right:52px}
+  .pico{
+    flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;
+    background:#FFF8EC;border:1px solid var(--gold-line);font-size:19px;line-height:1;
+  }
+  .pcard h3{font-family:var(--font-display);font-weight:700;font-size:15.8px;line-height:1.42;letter-spacing:-.02em;margin:2px 0 0}
+  .pspec{margin:4px 0 0;font-size:12px;font-weight:600;color:var(--gold-deep)}
+  .plist{list-style:none;margin:14px 0 18px;padding:0;display:flex;flex-direction:column;gap:7px}
+  .plist li{position:relative;padding-left:17px;font-size:12.9px;line-height:1.58;color:var(--ink-2)}
+  .plist li::before{
+    content:"";position:absolute;left:1px;top:6px;width:5px;height:5px;border-radius:50%;
+    background:var(--gold);opacity:.55;
+  }
+  .plist li b{font-weight:700;color:var(--ink)}
+  .track-list{
+    margin:0 0 18px;padding:12px 14px;border-radius:var(--r-sm);
+    background:var(--surface-2);border:1px solid var(--line);
+    font-size:11.9px;line-height:1.75;color:var(--ink-2);
+  }
+  .track-list div{display:flex;justify-content:space-between;gap:10px}
+  .track-list span:first-child{font-weight:600;color:var(--ink)}
+  .track-list span:last-child{color:var(--muted);flex:none}
+  .pcard .pbtn{margin-top:auto;width:100%}
+  .lock-flag{
+    position:absolute;right:14px;top:14px;
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;
+    background:#F4EFE5;border:1px solid var(--line-2);
+    font-size:10.8px;font-weight:700;color:#7C7166;letter-spacing:.01em;
+  }
+  .open-flag{
+    position:absolute;right:14px;top:14px;
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;
+    background:var(--pine-soft);border:1px solid var(--pine-line);
+    font-size:10.8px;font-weight:700;color:var(--pine);letter-spacing:.01em;
+  }
+
+  /* ── 매달 새 자료 ───────────────────────────────────────── */
+  .benefits{padding:clamp(24px,4vw,40px) 0}
+  .benefit-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
+  @media (min-width:640px){.benefit-grid{grid-template-columns:1fr 1fr}}
+  @media (min-width:980px){.benefit-grid{grid-template-columns:repeat(4,1fr)}}
+  .benefit{
+    background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:var(--r-md);
+    padding:15px 16px;display:flex;flex-direction:column;gap:6px;
+  }
+  .benefit .bmonth{
+    font-family:var(--font-latin);font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold-deep);
+  }
+  .benefit h3{margin:0;font-family:var(--font-display);font-size:14.6px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
+  .benefit p{margin:0;font-size:12.4px;line-height:1.6;color:var(--muted)}
+  .benefit .bnow{
+    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;
+    background:var(--pine);color:#F2EFE2;font-size:10.8px;font-weight:700;letter-spacing:.02em;
+  }
+  .benefit .bsoon{
+    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;
+    background:#F4EFE5;border:1px solid var(--line-2);color:#7C7166;font-size:10.8px;font-weight:700;
+  }
+
   /* ── 다음 자료 예고 ──────────────────────────────────────── */
-  .next{padding:clamp(28px,4vw,44px) 0}
+  .next{padding:clamp(20px,3vw,32px) 0}
   .next-card{
     position:relative;overflow:hidden;
     border-radius:var(--r-lg);padding:clamp(24px,4vw,36px);
@@ -385,17 +507,18 @@
   <section class="hero">
     <div class="hero-inner">
       <span class="gift-kicker"><span class="gi" aria-hidden="true">🎁</span> 피아노 선생님들을 위한 겨울방학 선물</span>
-      <h1>겨울특강 아이디어 <em>10가지</em><br>&amp; 수업 활동지 무료 나눔</h1>
-      <p class="lede">회원가입·결제 없이 누구나 바로 다운로드해서 이번 겨울방학 특강에 바로 활용하세요.</p>
+      <h1>겨울특강 아이디어 <em>10가지</em><br>&amp; 무료 체험팩 5쪽</h1>
+      <p class="lede">아이디어 10가지와 5쪽 체험팩은 회원가입·결제 없이 바로 받아 가세요. 지도안 14쪽·활동지 10종·수업 음원 8곡 풀패키지는 레슨카드 PRO 회원에게 열립니다.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="#download">무료 자료 받기 <span aria-hidden="true">↓</span></a>
-        <a class="btn btn-outline btn-lg" href="#ideas">10가지 아이디어 먼저 보기</a>
+        <a class="btn btn-primary btn-lg" href="#download" data-track="hero-free">무료 체험팩 받기 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-outline btn-lg" href="#pro">PRO 패키지 구성 보기</a>
       </div>
       <ul class="facts">
-        <li>교사용 지도안 14쪽</li>
-        <li>학생 활동지 10종</li>
-        <li>A4 인쇄용</li>
-        <li>회원가입 없음</li>
+        <li>무료 체험팩 5쪽</li>
+        <li>아이디어 10가지</li>
+        <li class="is-pro">PRO · 지도안 14쪽</li>
+        <li class="is-pro">PRO · 활동지 10종</li>
+        <li class="is-pro">PRO · 음원 8곡</li>
       </ul>
     </div>
     <svg class="hero-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
@@ -408,72 +531,52 @@
     </svg>
   </section>
 
-  <!-- ── 무료 다운로드 ──────────────────────────────────── -->
+  <!-- ── 무료 체험팩 ────────────────────────────────────── -->
   <section class="dl-section" id="download">
     <div class="wrap">
       <div class="sec-head">
         <p class="sec-eyebrow">Free download</p>
-        <h2>무료 자료 2종, 지금 바로 받아 가세요</h2>
-        <p>버튼을 누르면 PDF가 바로 내려받아집니다. 로그인도, 결제도 없습니다.</p>
+        <h2>무료 체험팩 5쪽, 지금 바로 받아 가세요</h2>
+        <p>01 눈 오는 날의 네 마디와 03 붕어빵 리듬 가게, 두 수업을 통째로 담았습니다. 버튼을 누르면 PDF가 바로 내려받아집니다.</p>
       </div>
 
-      <div class="dl-grid">
-        <article class="dl-card">
-          <div class="dl-top">
-            <span class="dl-ico" aria-hidden="true">📖</span>
-            <div>
-              <h3 class="dl-title">교사용 지도안 &amp; 오리기 카드 부록</h3>
-              <p class="dl-spec">14쪽 PDF · A4 · 선생님용</p>
-            </div>
+      <article class="dl-card is-free">
+        <div class="dl-top">
+          <span class="dl-ico" aria-hidden="true">🎁</span>
+          <div>
+            <h3 class="dl-title">겨울특강 무료 체험팩</h3>
+            <p class="dl-spec">5쪽 PDF · A4 인쇄용 · 회원가입 없음</p>
           </div>
-          <ul class="dl-list">
-            <li><b>10가지 특강 한눈에 보는 표</b> — 인원·시간·준비물까지 한 장에</li>
-            <li><b>수업별 10~40분 시간 배분</b> — 40분 안에 끝나는 진행 순서</li>
-            <li><b>아이에게 건넬 첫마디</b> — 수업을 여는 말과 음원·정답 힌트</li>
-            <li>부록: 붕어빵 주문 카드 8장 · 암보 그림 카드 · 4인 합주 역할 카드</li>
-          </ul>
-          <a class="btn btn-primary dl-btn" href="files/winter-teacher-guide.pdf" download="워크노트_겨울특강_교사용지도안과카드.pdf">
-            PDF 다운로드 <span class="cnt">14쪽</span>
-          </a>
-        </article>
-
-        <article class="dl-card">
-          <div class="dl-top">
-            <span class="dl-ico" aria-hidden="true">📝</span>
-            <div>
-              <h3 class="dl-title">학생 활동지 10종 풀세트</h3>
-              <p class="dl-spec">10쪽 PDF · A4 단면 인쇄용 · 학생용</p>
-            </div>
-          </div>
-          <ul class="dl-list">
-            <li><b>01 작곡</b> 「눈 오는 날의 네 마디」부터 <b>10 발표</b> 「가족 신청곡 라디오」까지</li>
-            <li>A4 단면 인쇄용 활동지 <b>10종 전체 수록</b> — 한 장에 한 수업</li>
-            <li>이름 칸·오늘의 확인 칸이 있어 채워서 바로 나눠 줄 수 있어요</li>
-            <li>수업 인원수만큼 뽑아 쓰면 됩니다</li>
-          </ul>
-          <a class="btn btn-primary dl-btn" href="files/winter-student-worksheets.pdf" download="워크노트_겨울특강_학생활동지10종.pdf">
-            PDF 다운로드 <span class="cnt">10쪽</span>
-          </a>
-        </article>
-      </div>
-
-      <div class="taster">
-        <p>🎁 <b>처음이신가요?</b> 5쪽짜리 <b>무료 수업자료 체험팩</b>만 먼저 받아 보셔도 좋아요.</p>
-        <a class="btn btn-outline btn-sm" href="files/winter-taster-5p.pdf" download="워크노트_겨울특강_무료수업자료5쪽.pdf">체험팩 5쪽 받기</a>
-      </div>
-
-      <div class="preview" aria-label="자료 미리보기">
-        <a href="files/winter-teacher-guide.pdf" target="_blank" rel="noopener" aria-label="교사용 지도안 첫 쪽 크게 보기">
-          <img src="files/preview-teacher-1.jpg" alt="교사용 지도안 1쪽 — 겨울방학 피아노 특강 10가지 표" loading="lazy" decoding="async">
+        </div>
+        <ul class="dl-list">
+          <li><b>선생님용 지도안 2종</b> — 01 눈 오는 날의 네 마디 · 03 붕어빵 리듬 가게</li>
+          <li><b>학생 활동지 2종</b> — 같은 두 수업의 활동지, 이름 칸까지 그대로 인쇄</li>
+          <li><b>붕어빵 주문 카드 8장</b> — 잘라서 바로 쓰는 오리기 부록</li>
+          <li>수업 순서와 <b>아이에게 건넬 첫마디</b>까지 그대로 따라 하면 됩니다</li>
+        </ul>
+        <a class="btn btn-primary dl-btn" href="files/winter-taster-5p.pdf" download="워크노트_겨울특강_무료수업자료5쪽.pdf" data-track="taster">
+          PDF 다운로드 <span class="cnt">5쪽</span>
         </a>
-        <a href="files/winter-teacher-guide.pdf" target="_blank" rel="noopener" aria-label="교사용 지도안 두 번째 쪽 크게 보기">
-          <img src="files/preview-teacher-2.jpg" alt="교사용 지도안 — 01 눈 오는 날의 네 마디 수업 순서" loading="lazy" decoding="async">
+        <p class="dl-note">두 수업을 해 보시고 마음에 들면, 나머지 8가지 수업과 전체 자료를 PRO에서 한 번에 받으실 수 있어요.</p>
+      </article>
+
+      <div class="preview" aria-label="무료 체험팩 미리보기">
+        <a href="files/winter-taster-5p.pdf" target="_blank" rel="noopener" aria-label="무료 체험팩 1쪽 — 01 눈 오는 날의 네 마디 지도안 크게 보기">
+          <img src="files/winter-preview-guide-01.jpg" alt="무료 체험팩 1쪽 — 01 눈 오는 날의 네 마디 교사용 지도안" loading="lazy" decoding="async">
         </a>
-        <a href="files/winter-student-worksheets.pdf" target="_blank" rel="noopener" aria-label="학생 활동지 첫 쪽 크게 보기">
-          <img src="files/preview-student-1.jpg" alt="학생 활동지 1쪽 — 01 눈 오는 날의 네 마디" loading="lazy" decoding="async">
+        <a href="files/winter-taster-5p.pdf" target="_blank" rel="noopener" aria-label="무료 체험팩 2쪽 — 01 학생 활동지 크게 보기">
+          <img src="files/winter-preview-sheet-01.jpg" alt="무료 체험팩 2쪽 — 01 눈 오는 날의 네 마디 학생 활동지" loading="lazy" decoding="async">
+        </a>
+        <a href="files/winter-taster-5p.pdf" target="_blank" rel="noopener" aria-label="무료 체험팩 5쪽 — 붕어빵 주문 카드 크게 보기">
+          <img src="files/winter-preview-cards-03.jpg" alt="무료 체험팩 5쪽 — 붕어빵 리듬 가게 주문 카드 8장" loading="lazy" decoding="async">
         </a>
       </div>
-      <p class="preview-cap">지도안 · 활동지 실제 구성 (누르면 원본 PDF가 열립니다)</p>
+      <p class="preview-cap">무료 체험팩 실제 구성 (누르면 원본 PDF가 열립니다)</p>
+
+      <div class="taster-tip">
+        <p>📖 나머지 8가지 수업의 <b>지도안·활동지·수업 음원</b>이 궁금하시면 아래 무료 아이디어 목록에서 수업 내용을 먼저 확인해 보세요.</p>
+        <a class="btn btn-outline btn-sm" href="#ideas">아이디어 10가지 보기</a>
+      </div>
     </div>
   </section>
 
@@ -483,7 +586,7 @@
       <div class="sec-head">
         <p class="sec-eyebrow">10 ideas</p>
         <h2>겨울특강 아이디어 10가지</h2>
-        <p>원하는 수업 한 가지만 골라도 됩니다. 같은 번호의 활동지를 인원수만큼 뽑아 주세요.</p>
+        <p>원하는 수업 한 가지만 골라도 됩니다. 전체 지도안과 활동지는 레슨카드 PRO에서 내려받을 수 있어요.</p>
       </div>
 
       <ul class="idea-grid">
@@ -536,7 +639,7 @@
           <span class="idea-no" aria-hidden="true">06</span>
           <div>
             <h3>한 음이 바뀌었어요</h3>
-            <div class="idea-meta"><span>2~4명</span><span>15분</span><span class="tag">청음</span></div>
+            <div class="idea-meta"><span>2~4명</span><span>15분</span><span class="tag">청음</span><span class="audio" aria-hidden="true">🎵 PRO 음원</span></div>
             <p>악보와 연주를 비교해, 달라진 한 음의 위치와 높이를 찾아요. 청음 수사관 놀이.</p>
             <p class="first-line"><b>첫마디</b>“악보랑 다른 음이 딱 하나 숨어 있어. 몇 번째 박에서 들렸니?”</p>
           </div>
@@ -545,7 +648,7 @@
           <span class="idea-no" aria-hidden="true">07</span>
           <div>
             <h3>눈송이와 눈사태</h3>
-            <div class="idea-meta"><span>2~4명</span><span>15분</span><span class="tag">셈여림·표현</span></div>
+            <div class="idea-meta"><span>2~4명</span><span>15분</span><span class="tag">셈여림·표현</span><span class="audio" aria-hidden="true">🎵 PRO 음원</span></div>
             <p>같은 가락을 높은 곳과 낮은 곳에서 다른 길이와 무게로 표현해요.</p>
             <p class="first-line"><b>첫마디</b>“손바닥에 내려앉는 눈 한 송이랑 산에서 쏟아지는 눈은 어떻게 다를까?”</p>
           </div>
@@ -554,7 +657,7 @@
           <span class="idea-no" aria-hidden="true">08</span>
           <div>
             <h3>겨울 영화 음악 감독</h3>
-            <div class="idea-meta"><span>2~4명</span><span>20분</span><span class="tag">분위기 묘사</span></div>
+            <div class="idea-meta"><span>2~4명</span><span>20분</span><span class="tag">분위기 묘사</span><span class="audio" aria-hidden="true">🎵 PRO 음원</span></div>
             <p>한 장면에 두 가지 음악을 붙이고, 느낌이 달라진 이유를 말로 설명해요.</p>
             <p class="first-line"><b>첫마디</b>“문을 열자 눈밭에 발자국이 보였어요. 누가 다녀간 걸까?”</p>
           </div>
@@ -563,7 +666,7 @@
           <span class="idea-no" aria-hidden="true">09</span>
           <div>
             <h3>피아노 한 대, 연주자 넷</h3>
-            <div class="idea-meta"><span>4명</span><span>20분</span><span class="tag">4인 1건반 합주</span></div>
+            <div class="idea-meta"><span>4명</span><span>20분</span><span class="tag">4인 1건반 합주</span><span class="audio" aria-hidden="true">🎵 PRO 음원</span></div>
             <p>지휘와 손뼉에 맞춰 앞뒤 두 마디씩, 끊김 없이 ‘작은 별’을 이어 연주해요.</p>
             <p class="first-line"><b>첫마디</b>“내 두 마디가 끝나는 순간 친구가 이어받을 수 있게 신호를 보내 볼까?”</p>
           </div>
@@ -581,16 +684,171 @@
     </div>
   </section>
 
-  <!-- ── 다음 자료 예고 ─────────────────────────────────── -->
+  <!-- ── PRO 풀패키지 ─────────────────────────────────────── -->
+  <section class="pro" id="pro">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-eyebrow">LessonCard Pro</p>
+        <h2>풀패키지는 레슨카드 PRO 회원에게</h2>
+        <p>위 10가지를 그대로 수업할 수 있게 만든 전체 지도안·활동지와, 수업에 바로 틀 수 있는 예시 음원 8곡입니다.</p>
+      </div>
+
+      <div class="pro-pass">
+        <div>
+          <span class="pro-badge">LessonCard Pro</span>
+          <h2><span>겨울특강 풀패키지</span><span>지도안 14쪽 · 활동지 10종 · 음원 8곡</span></h2>
+          <p class="pass-lede">레슨카드 Pro 회원이면 이 달의 자료실을 전부 내려받을 수 있어요. 카드 만들기 기능도 함께 열립니다.</p>
+          <div class="pro-price" data-free-only>
+            <span class="now">월 4,900원</span>
+            <s>6,900원</s>
+            <span class="flag">2026년 12월 31일까지 오픈 특가</span>
+          </div>
+        </div>
+        <div class="pass-side">
+          <p class="pro-state" id="proState">아직 PRO가 아니에요 · 무료 체험팩 5쪽으로 먼저 확인해 보세요</p>
+          <a class="btn btn-gold" href="index.html?open=pro" data-free-only data-track="pro-open">
+            월 4,900원으로 전체 패키지 열기 <span class="arw" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-primary" href="#pro-files" data-pro-only>
+            내려받기 <span aria-hidden="true">↓</span>
+          </a>
+          <p class="pass-note" data-free-only>결제하면 이 브라우저에서 바로 열립니다. 폰을 바꾸셨다면 레슨카드에서 이용권 코드로 복원할 수 있어요.</p>
+          <p class="pass-note" data-pro-only>PRO 이용 중이에요. 아래 카드에서 바로 내려받으세요.</p>
+        </div>
+      </div>
+
+      <div class="pro-grid" id="pro-files">
+        <article class="pcard">
+          <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
+          <span class="open-flag" data-pro-only>✓ 열림</span>
+          <div class="pcard-top">
+            <span class="pico" aria-hidden="true">📖</span>
+            <div>
+              <h3>교사용 지도안 전체</h3>
+              <p class="pspec">14쪽 PDF · 오리기 카드 부록 포함</p>
+            </div>
+          </div>
+          <ul class="plist">
+            <li><b>10가지 특강 한눈에 보는 표</b> — 인원·시간·준비물까지 한 장에</li>
+            <li><b>수업별 10~40분 시간 배분</b> — 40분 안에 끝나는 진행 순서</li>
+            <li><b>아이에게 건넬 첫마디</b> — 수업을 여는 말과 음원·정답 힌트</li>
+            <li>부록: 붕어빵 주문 카드 8장 · 암보 그림 카드 · 4인 합주 역할 카드</li>
+          </ul>
+          <a class="btn btn-gold pbtn" href="index.html?open=pro" data-free-only data-track="pro-card-guide">
+            🔒 PRO 회원 전용 · 4,900원으로 열기
+          </a>
+          <a class="btn btn-primary pbtn" href="#" download="워크노트_겨울특강_교사용지도안과카드.pdf" data-pro-href="guide" data-track="dl-guide" data-pro-only>
+            PDF 다운로드 <span class="cnt">14쪽</span>
+          </a>
+        </article>
+
+        <article class="pcard">
+          <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
+          <span class="open-flag" data-pro-only>✓ 열림</span>
+          <div class="pcard-top">
+            <span class="pico" aria-hidden="true">📝</span>
+            <div>
+              <h3>학생 활동지 10종 풀세트</h3>
+              <p class="pspec">10쪽 PDF · A4 단면 인쇄용 · 학생용</p>
+            </div>
+          </div>
+          <ul class="plist">
+            <li><b>01 작곡</b> 「눈 오는 날의 네 마디」부터 <b>10 발표</b> 「가족 신청곡 라디오」까지</li>
+            <li>A4 단면 인쇄용 활동지 <b>10종 전체 수록</b> — 한 장에 한 수업</li>
+            <li>이름 칸·오늘의 확인 칸이 있어 채워서 바로 나눠 줄 수 있어요</li>
+            <li>수업 인원수만큼 뽑아 쓰면 됩니다</li>
+          </ul>
+          <a class="btn btn-gold pbtn" href="index.html?open=pro" data-free-only data-track="pro-card-sheet">
+            🔒 PRO 회원 전용 · 4,900원으로 열기
+          </a>
+          <a class="btn btn-primary pbtn" href="#" download="워크노트_겨울특강_학생활동지10종.pdf" data-pro-href="sheet" data-track="dl-sheet" data-pro-only>
+            PDF 다운로드 <span class="cnt">10쪽</span>
+          </a>
+        </article>
+
+        <article class="pcard">
+          <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
+          <span class="open-flag" data-pro-only>✓ 열림</span>
+          <div class="pcard-top">
+            <span class="pico" aria-hidden="true">🎵</span>
+            <div>
+              <h3>수업용 예시 음원 8곡</h3>
+              <p class="pspec">MP3 8곡 · ZIP · 1.7MB</p>
+            </div>
+          </div>
+          <div class="track-list" aria-label="음원 구성">
+            <div><span>06 원곡 · A · B</span><span>약 7초</span></div>
+            <div><span>07 A · B</span><span>약 6초</span></div>
+            <div><span>08 A · B</span><span>4~8초</span></div>
+            <div><span>09 작은별</span><span>약 15초</span></div>
+          </div>
+          <ul class="plist">
+            <li><b>06 한 음이 바뀌었어요</b> — 원곡과 바뀐 연주 A·B, 두 번 듣고 찾기</li>
+            <li><b>07 눈송이와 눈사태</b> — 같은 가락을 다르게 친 두 가지 연주</li>
+            <li><b>08 겨울 영화 음악 감독</b> — 한 장면에 붙여 볼 음악 두 가지</li>
+            <li><b>09 피아노 한 대, 연주자 넷</b> — ‘작은 별’ 첫 네 마디 합주 기준 연주</li>
+          </ul>
+          <a class="btn btn-gold pbtn" href="index.html?open=pro" data-free-only data-track="pro-card-audio">
+            🔒 PRO 회원 전용 · 4,900원으로 열기
+          </a>
+          <a class="btn btn-primary pbtn" href="#" download="워크노트_겨울특강_수업음원8곡.zip" data-pro-href="audio" data-track="dl-audio" data-pro-only>
+            ZIP 다운로드 <span class="cnt">8곡</span>
+          </a>
+        </article>
+      </div>
+
+      <p class="dl-note" data-free-only>PRO는 카드 만들기 기능까지 함께 열리는 이용권이에요. 1년 이용권(49,000원)은 월 4,083원꼴입니다.</p>
+      <p class="dl-note" data-pro-only>음원은 각 수업 지도안의 진행 순서에 맞춰 넣어 두었습니다. 파일명 번호(06·07·08·09)가 수업 번호와 같아요.</p>
+    </div>
+  </section>
+
+  <!-- ── 매달 새 자료 ───────────────────────────────────── -->
+  <section class="benefits" id="benefits">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-eyebrow">Every month</p>
+        <h2>PRO 회원이라면 매달 새 자료가 열립니다</h2>
+        <p>이번 겨울특강 자료부터 신학기 준비까지, 선생님들이 그때그때 바로 쓰는 자료를 차례로 올릴 예정이에요.</p>
+      </div>
+      <ul class="benefit-grid">
+        <li class="benefit">
+          <span class="bmonth">December</span>
+          <h3>겨울특강 패키지</h3>
+          <p>지도안 14쪽 · 활동지 10종 · 수업 음원 8곡</p>
+          <span class="bnow">지금 이용 가능</span>
+        </li>
+        <li class="benefit">
+          <span class="bmonth">January</span>
+          <h3>신년 연습 챌린지</h3>
+          <p>4주 연습표와 부모님께 보낼 안내 문구</p>
+          <span class="bsoon">준비 중</span>
+        </li>
+        <li class="benefit">
+          <span class="bmonth">February</span>
+          <h3>신학기 원생 모집</h3>
+          <p>모집 안내문과 체험수업 안내 카드</p>
+          <span class="bsoon">준비 중</span>
+        </li>
+        <li class="benefit">
+          <span class="bmonth">March</span>
+          <h3>학부모 상담 문구집</h3>
+          <p>상담 때 그대로 읽을 수 있는 문장 모음</p>
+          <span class="bsoon">준비 중</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── 다음 무료 자료 예고 ─────────────────────────────── -->
   <section class="next">
     <div class="wrap">
       <div class="next-card">
         <p class="next-flag">Coming next</p>
         <h2>
           <span>🌸 2027 신학기 특강 아이디어</span>
-          <span>&amp; 3월 학부모 상담 문구집 준비 중!</span>
+          <span>다음 자료실로 무료 공개 예정!</span>
         </h2>
-        <p>신학기 첫 달에 바로 쓸 수 있는 특강 아이디어와, 학부모 상담 때 그대로 읽을 수 있는 문구집을 만들고 있어요. 인스타그램 <b>@work___note</b>와 <b>lessoncard.kr</b>에서 가장 먼저 공개됩니다.</p>
+        <p>신학기 첫 달에 바로 쓸 수 있는 특강 아이디어를 다음 자료실로 준비하고 있어요. 인스타그램 <b>@work___note</b>와 <b>lessoncard.kr</b>에서 가장 먼저 공개됩니다.</p>
         <div class="next-links">
           <a href="https://www.instagram.com/work___note/" target="_blank" rel="noopener">인스타그램 @work___note</a>
           <a href="index.html">lessoncard.kr 둘러보기</a>
@@ -630,9 +888,85 @@
       <a href="index.html">레슨카드 홈</a>
       <a href="index.html">이용약관 · 개인정보처리방침 · 환불규정</a>
     </nav>
-    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 이 페이지의 자료는 수업에서 자유롭게 사용하실 수 있습니다. 재판매·재배포는 삼가 주세요.</p>
+    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 무료 자료는 수업에서 자유롭게 사용하실 수 있습니다. PRO 자료와 음원의 재판매·재배포는 삼가 주세요.</p>
   </div>
 </footer>
+
+<script>
+/* ── 레슨카드 PRO 상태 확인 ─────────────────────────────────────────
+   index.html과 같은 localStorage 키를 읽는다. winter.html은 정적 페이지라
+   서버 없이 브라우저에 저장된 이용권 상태만으로 잠금을 푼다.
+   · lessoncard.plan.v1          'pro' | 'beta' | 'free'
+   · lessoncard.proExpiresAt.v1  이용권 만료일(ISO). 값이 없으면 기간 제한 없는 Pro
+   BETA_OPEN·BETA_GRACE_UNTIL은 index.html 값과 반드시 같게 유지한다. */
+(function () {
+  var LS_PLAN = 'lessoncard.plan.v1';
+  var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
+  var BETA_OPEN = false;
+  var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
+
+  /* PRO 파일 경로 — 파일명에 임의 문자열이 붙어 있어 주소를 찍어 받기는 어렵다.
+     파일을 새로 올릴 때는 이 표만 바꾸면 된다. */
+  var PRO_FILES = {
+    guide: 'files/winter-guide-' + '8a5ffd13.pdf',
+    sheet: 'files/winter-work-' + 'ead30d64.pdf',
+    audio: 'files/winter-audio-' + '6bf08031.zip'
+  };
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function isProNow() {
+    var plan = get(LS_PLAN);
+    if (plan === 'pro') {
+      var raw = get(LS_PRO_EXP);
+      if (raw) {
+        var t = Date.parse(raw);
+        if (!isNaN(t) && t <= Date.now()) return false;   /* 기간이 끝난 이용권 */
+      }
+      return true;
+    }
+    if (plan === 'beta') {
+      if (BETA_OPEN) return true;
+      var grace = Date.parse(BETA_GRACE_UNTIL);
+      return !isNaN(grace) && grace > Date.now();
+    }
+    return BETA_OPEN;
+  }
+
+  function track(name) {
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'winter_action', action: name, is_pro: isProNow() });
+    } catch (e) {}
+  }
+
+  var pro = isProNow();
+  document.body.classList.toggle('is-pro', pro);
+
+  /* 무료/PRO 전용 요소를 한 번에 바꾼다 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-free-only]'), function (el) {
+    if (pro) el.hidden = true;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pro-only]'), function (el) {
+    if (!pro) el.hidden = true;
+  });
+
+  /* PRO면 다운로드 버튼에 실제 파일 주소를 연결 */
+  if (pro) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-href]'), function (a) {
+      var key = a.getAttribute('data-pro-href');
+      if (PRO_FILES[key]) a.setAttribute('href', PRO_FILES[key]);
+    });
+    var state = document.getElementById('proState');
+    if (state) state.innerHTML = '<b>PRO 이용 중</b> · 세 가지 자료를 모두 내려받을 수 있어요';
+  }
+
+  /* 다운로드·결제 버튼 클릭 기록 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-track]'), function (el) {
+    el.addEventListener('click', function () { track(el.getAttribute('data-track')); });
+  });
+})();
+</script>
 
 </body>
 </html>
