@@ -108,21 +108,44 @@
   .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
   .brand-name{font-family:var(--font-display);font-weight:700;font-size:16.5px;letter-spacing:.02em}
   .brand-sub{font-family:var(--font-latin);font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:1px}
-  .back-link{
-    display:inline-flex;align-items:center;gap:6px;flex:none;
-    height:36px;padding:0 14px;border-radius:999px;
-    border:1px solid var(--line-2);background:#fff;
-    font-size:12.8px;font-weight:600;color:var(--ink-2);text-decoration:none;
-    transition:border-color .18s ease,color .18s ease,background .18s ease;
-  }
-  .back-link:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
-  .back-link svg{flex:none}
   @media (max-width:430px){
-    .back-link{padding:0 11px;font-size:11.8px;gap:3px;height:34px;letter-spacing:-.02em}
     .brand-sub{display:none}
   }
-  @media (max-width:360px){
-    .back-link .long{display:none}
+
+  /* ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호) ─────── */
+  .site-tabs{
+    position:relative;z-index:2;
+    background:linear-gradient(180deg,#FFFDF9 0%,#F8F3EA 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .site-tabs-in{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    max-width:1260px;margin:0 auto;padding:7px clamp(16px,4vw,40px);
+  }
+  .site-tab{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
+    color:var(--ink-2);text-decoration:none;white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .site-tab:hover{background:#fff;border-color:var(--line-2);color:var(--ink)}
+  .site-tab.is-on{
+    background:var(--ink);border-color:var(--ink);color:#FBF4E7;
+    box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 8px 16px -12px rgba(29,26,22,.7);
+  }
+  .site-tab.is-on:hover{background:var(--ink);border-color:var(--ink);color:#FBF4E7}
+  .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
+  @media (max-width:560px){
+    .site-tabs-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 10px}
+    .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.8px;letter-spacing:-.03em}
+    .site-tab .st-ico{font-size:12px}
+    .site-tab .st-num{display:none}
+  }
+  @media (max-width:380px){
+    .site-tabs-in{gap:2px;padding:6px 8px}
+    .site-tab{height:33px;padding:0 2px;gap:3px;font-size:11px}
   }
 
   /* ── 공통 ───────────────────────────────────────────────── */
@@ -603,11 +626,17 @@
       <span class="brand-sub">LessonCard</span>
     </span>
   </a>
-  <a class="back-link" href="index.html">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.6 3.4 5 8l4.6 4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span class="long">레슨카드 만들기&nbsp;</span>홈으로
-  </a>
 </header>
+
+<!-- ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호) ───── -->
+<nav class="site-tabs" aria-label="레슨카드 · 선생님 자료실">
+  <div class="site-tabs-in">
+    <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
+    <a class="site-tab" href="winter.html"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
+    <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">12선</span></span></a>
+    <a class="site-tab is-on" href="symbols.html" aria-current="page"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
+  </div>
+</nav>
 
 <main>
 
