@@ -1338,6 +1338,80 @@
     .rec-item-txt{font-size:12px}
     .rec-jump{height:27px;font-size:11.4px;padding:0 8px}
   }
+  /* ── 선택 로그인 · 동기화 ─────────────────────────────────── */
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;
+    border:1px solid var(--line-2);background:#fff;font-family:inherit;font-size:12.5px;font-weight:600;
+    color:var(--ink-2);cursor:pointer;transition:.18s ease;white-space:nowrap;flex:none;
+  }
+  .sync-chip:hover{border-color:var(--gold);color:var(--gold-deep)}
+  .sync-chip svg{flex:none}
+  .sync-chip #syncChipText{overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .sync-chip .ico-on{display:none}
+  .sync-chip.is-on{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-deep)}
+  .sync-chip.is-on .ico-off{display:none}
+  .sync-chip.is-on .ico-on{display:block}
+  .sync-chip.is-busy{opacity:.72}
+  .sync-chip.is-err{border-color:rgba(168,69,47,.55);color:#A8452F}
+  .pro-sync{display:flex;align-items:center;gap:10px;margin-top:11px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+  .pro-sync-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .pro-sync-copy b{font-size:12.4px;color:var(--ink)}
+  .pro-sync-copy span{font-size:11.2px;line-height:1.5;color:var(--muted)}
+  .pro-sync .btn{flex:none;height:34px;padding:0 12px;font-size:11.8px;border-radius:10px;border:1px solid var(--line-2);background:#fff;color:var(--ink-2)}
+  .pro-sync .btn:hover{border-color:var(--gold);color:var(--gold-deep)}
+  .modal-card.auth-card{max-width:430px;padding:26px 24px 20px}
+  .auth-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:14px}
+  .auth-tab{flex:1;height:34px;border:0;border-radius:9px;background:none;font-family:inherit;font-size:12.6px;font-weight:600;color:var(--muted);cursor:pointer}
+  .auth-tab.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,20,16,.12)}
+  .auth-card .field{margin-bottom:11px}
+  .auth-card .field label{font-size:12.2px;font-weight:600;color:var(--ink-2)}
+  .auth-card .input{height:44px}
+  .auth-msg{margin:2px 0 10px;min-height:17px;font-size:11.8px;line-height:1.5;color:var(--muted)}
+  .auth-msg.is-err{color:#A8452F;font-weight:600}
+  .auth-msg.is-ok{color:#2C6A45;font-weight:600}
+  .auth-submit{width:100%;height:44px;font-size:13.6px;border-radius:12px}
+  .auth-links{display:flex;justify-content:center;margin-top:10px}
+  .auth-link{background:none;border:0;padding:4px 0;font-family:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .auth-link:hover{color:var(--gold-deep)}
+  .auth-note{margin:12px 0 0;font-size:11.4px;line-height:1.6;color:var(--muted);text-align:center}
+  .auth-desc{margin:0 0 12px;font-size:12.6px;line-height:1.6;color:var(--ink-2)}
+  .auth-account{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:12px}
+  .auth-account-badge{width:38px;height:38px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--gold-line);display:grid;place-items:center;color:var(--gold-deep);flex:none}
+  .auth-account-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .auth-account-info b{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .auth-account-info span{font-size:11.4px;line-height:1.5;color:var(--muted)}
+  .auth-account-actions{display:flex;flex-wrap:wrap;gap:7px}
+  .auth-account-actions .btn{height:36px;padding:0 12px;font-size:12px;border-radius:10px;border:1px solid var(--line-2);background:#fff;color:var(--ink-2)}
+  .auth-account-actions .btn:hover{border-color:var(--gold);color:var(--gold-deep)}
+
+  @media (max-width:600px){
+    .topbar{gap:8px;padding:12px 12px}
+    .brand{gap:8px;flex:none}
+    .brand-mark{width:26px;height:26px}
+    .brand-name{white-space:nowrap;font-size:15.5px}
+    .topbar-right{gap:5px}
+    .sync-chip{height:32px;padding:0 8px;font-size:11.4px;gap:0}
+    .sync-chip svg{display:none}
+    .sync-chip #syncChipText{max-width:60px}
+    .btn-guide{padding:0 8px;font-size:11.2px}
+    .plan-badge{padding:0 8px;font-size:11px}
+    .pro-sync{flex-direction:column;align-items:stretch}
+    .pro-sync .btn{width:100%}
+    .modal-card.auth-card{padding:22px 16px 18px;border-radius:20px}
+  }
+  @media (max-width:380px){
+    .topbar{gap:6px;padding:12px 10px}
+    .brand{gap:6px}
+    .brand-mark{width:24px;height:24px}
+    .brand-name{font-size:15px}
+    .plan-badge .dot{display:none}
+    .plan-badge{padding:0 7px;font-size:10.8px}
+    .btn-guide{padding:0 7px;font-size:11px}
+    .sync-chip{padding:0 7px;font-size:11px}
+    .sync-chip svg,.sync-chip.is-on .ico-on{display:none !important}
+    .sync-chip #syncChipText{max-width:56px}
+  }
+
   @media (prefers-reduced-motion:reduce){
     *{transition-duration:.001ms !important;animation-duration:.001ms !important}
   }
@@ -1359,6 +1433,11 @@
     </span>
   </div>
   <div class="topbar-right">
+    <button class="sync-chip" id="syncChip" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-label="로그인해서 다른 기기와 이어 쓰기">
+      <svg class="ico-off" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 13.5v-4M8.2 11.2 10 9.4l1.8 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="ico-on" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 11.5 9.3 13.4 12.9 9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="syncChipText">로그인 · 동기화</span>
+    </button>
     <button class="btn-guide" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal">
       <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5.6C8.6 4.5 6.6 4.1 4 4.1v10.3c2.6 0 4.6.4 6 1.5 1.4-1.1 3.4-1.5 6-1.5V4.1c-2.6 0-4.6.4-6 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 5.6v10.3" stroke="currentColor" stroke-width="1.4"/></svg>
       <span>사용법</span>
@@ -1966,7 +2045,7 @@
       <button type="button" data-legal="privacy" class="is-strong">개인정보처리방침</button>
       <button type="button" data-legal="refund">환불규정</button>
     </nav>
-    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 입력한 레슨 내용은 서버로 전송되지 않고 내 브라우저에만 저장됩니다.</p>
+    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 입력한 레슨 내용은 내 브라우저에 저장되며, 로그인하면 내 계정으로 안전하게 동기화됩니다.</p>
     <div class="footer-badge">
       <a href="https://www.mangomarket.ai.kr/service/lessoncard?ref=lessoncard&src=badge" target="_blank" rel="noopener"><img src="https://storage.googleapis.com/mango-verified-img/assets/img/bm/badge-light.svg" alt="레슨카드 - 검은망고 등록 서비스" width="165" height="36" loading="lazy" /></a>
     </div>
@@ -2127,6 +2206,14 @@
       <p class="pay-picked" id="payPicked"></p>
     </div>
 
+    <div class="pro-sync" id="proSyncBox">
+      <div class="pro-sync-copy">
+        <b>다른 기기에서도 이어 쓰려면</b>
+        <span id="proSyncDesc">로그인하면 내 학생 목록 · 최근 레슨 기록 · 이용권이 계정에 묶여 폰·PC 어디서든 이어져요.</span>
+      </div>
+      <button class="btn" type="button" id="proSyncBtn">로그인 · 동기화</button>
+    </div>
+
     <!-- 이용권 코드 복원 — 결제 연결 후에만 보인다(지금은 hidden) -->
     <div class="vip-block" id="licenseBlock" hidden>
       <button class="vip-toggle" id="licenseToggle" type="button" aria-expanded="false" aria-controls="licensePanel">
@@ -2200,7 +2287,7 @@
     <ul class="guide-tips">
       <li>
         <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.6 4.4 6.8v8.6h9.2V6.8L9 2.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.4 15.4v-3.6h3.2v3.6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-        <span>입력한 학생 정보는 <b>서버에 남지 않고</b> 내 기기(브라우저)에만 안전하게 저장돼요.</span>
+        <span>입력한 학생 정보는 <b>내 기기(브라우저)에만</b> 저장돼요. 로그인하면 내 계정으로 다른 기기와 안전하게 이어져요.</span>
       </li>
       <li>
         <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 5.2h9.6M4.2 9h9.6M4.2 12.8h5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -2222,6 +2309,95 @@
   </div>
 </div>
 
+<!-- ── 선택 로그인 · 동기화 모달 ───────────────────────────── -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-auth-close></div>
+  <div class="modal-card auth-card" role="document">
+    <button class="modal-close" type="button" data-auth-close aria-label="닫기">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <span class="pro-tag">Sync across devices</span>
+    <h3 id="authTitle">로그인하고 다른 기기에서도 이어 쓰기</h3>
+    <p class="lede" id="authLede">로그인은 선택이에요. 로그인하지 않아도 지금처럼 바로 카드를 만들 수 있고, 로그인하면 내 학생 목록과 최근 레슨 기록이 계정에 묶여 폰·태블릿·PC 어디서든 이어져요.</p>
+
+    <!-- 로그인한 상태 -->
+    <div id="authSignedIn" hidden>
+      <div class="auth-account">
+        <span class="auth-account-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 11.5 9.3 13.4 12.9 9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div class="auth-account-info">
+          <b id="authAccountEmail"></b>
+          <span id="authAccountStatus" role="status"></span>
+        </div>
+      </div>
+      <div class="auth-account-actions">
+        <button class="btn" type="button" id="authSyncNow">지금 동기화</button>
+        <button class="btn" type="button" id="authChangePw">비밀번호 바꾸기</button>
+        <button class="btn" type="button" id="authSignOut">로그아웃</button>
+      </div>
+      <p class="auth-note">로그아웃하면 이 기기의 기록은 그대로 남고, 서버 연동만 멈춰요.</p>
+    </div>
+
+    <!-- 로그인 전 -->
+    <div id="authSignedOut">
+      <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+        <button type="button" class="auth-tab is-on" role="tab" aria-selected="true" data-auth-tab="signin">로그인</button>
+        <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="signup">회원가입</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field">
+          <label for="authEmail">이메일</label>
+          <input class="input" id="authEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="authPassword">비밀번호</label>
+          <input class="input" id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="6자 이상" maxlength="72">
+        </div>
+        <div class="field" id="authPassword2Field" hidden>
+          <label for="authPassword2">비밀번호 확인</label>
+          <input class="input" id="authPassword2" name="password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" maxlength="72">
+        </div>
+        <p class="auth-msg" id="authMsg" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">로그인</button>
+      </form>
+      <div class="auth-links" id="authForgotRow">
+        <button type="button" class="auth-link" id="authForgotBtn">비밀번호를 잊으셨나요?</button>
+      </div>
+      <p class="auth-note" id="authEmailNote">처음이신가요? 회원가입 탭에서 이메일과 비밀번호만 정하면 바로 시작돼요.</p>
+    </div>
+
+    <!-- 비밀번호 재설정 메일 요청 -->
+    <div id="authReset" hidden>
+      <p class="auth-desc">가입한 이메일로 비밀번호를 새로 정할 수 있는 링크를 보내 드려요.</p>
+      <div class="field">
+        <label for="authResetEmail">가입한 이메일</label>
+        <input class="input" id="authResetEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" maxlength="120">
+      </div>
+      <p class="auth-msg" id="authResetMsg" role="status" aria-live="polite"></p>
+      <button class="btn btn-primary auth-submit" id="authResetSend" type="button">재설정 메일 보내기</button>
+      <div class="auth-links">
+        <button type="button" class="auth-link" id="authResetBack">로그인으로 돌아가기</button>
+      </div>
+    </div>
+
+    <!-- 새 비밀번호 정하기 (재설정 링크로 들어온 경우) -->
+    <div id="authNewPw" hidden>
+      <p class="auth-desc">새 비밀번호를 정해 주세요.</p>
+      <div class="field">
+        <label for="authNewPw1">새 비밀번호</label>
+        <input class="input" id="authNewPw1" type="password" autocomplete="new-password" placeholder="6자 이상" maxlength="72">
+      </div>
+      <div class="field">
+        <label for="authNewPw2">새 비밀번호 확인</label>
+        <input class="input" id="authNewPw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" maxlength="72">
+      </div>
+      <p class="auth-msg" id="authNewPwMsg" role="status" aria-live="polite"></p>
+      <button class="btn btn-primary auth-submit" id="authNewPwSave" type="button">비밀번호 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── 약관 모달 3종 ────────────────────────────────────── -->
 <div class="modal legal-modal" id="legal-terms" role="dialog" aria-modal="true" aria-labelledby="legalTermsTitle" aria-hidden="true">
   <div class="modal-backdrop" data-legal-close></div>
@@ -2231,16 +2407,16 @@
     </button>
     <span class="pro-tag">Terms of service</span>
     <h3 id="legalTermsTitle">이용약관</h3>
-    <p class="legal-meta">시행일 2026년 11월 24일 · 운영자 프리레버리</p>
+    <p class="legal-meta">시행일 2026년 12월 18일 · 운영자 프리레버리</p>
     <div class="legal-body">
       <h4>제1조 (목적)</h4>
       <p>이 약관은 프리레버리(이하 "회사")가 제공하는 레슨카드(lessoncard.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정하는 것을 목적으로 합니다.</p>
 
       <h4>제2조 (서비스의 내용)</h4>
-      <p>서비스는 음악 강사가 레슨 피드백 카드, 레슨비 정산 카드, 발표회 팜플렛 이미지를 브라우저에서 직접 만들어 저장·공유할 수 있도록 돕는 도구입니다. 회원가입이나 앱 설치 없이 이용할 수 있습니다.</p>
+      <p>서비스는 음악 강사가 레슨 피드백 카드, 레슨비 정산 카드, 발표회 팜플렛 이미지를 브라우저에서 직접 만들어 저장·공유할 수 있도록 돕는 도구입니다. 회원가입이나 앱 설치 없이 이용할 수 있고, 다른 기기와 이어 쓰려면 이메일과 비밀번호로 선택 로그인(무료)을 할 수 있습니다.</p>
 
       <h4>제3조 (데이터의 저장)</h4>
-      <p>이용자가 입력한 내용(스튜디오·학생 이름, 레슨 내용, 학원 로고, 계좌 정보 등)과 만들어진 카드는 회사의 서버로 전송되지 않고 이용자의 브라우저 저장소(localStorage)에만 보관됩니다. 따라서 같은 주소라도 다른 기기나 다른 브라우저에서는 보이지 않으며, 브라우저 데이터를 삭제하면 함께 사라집니다.</p>
+      <p>이용자가 입력한 내용(스튜디오·학생 이름, 레슨 내용, 학원 로고, 계좌 정보 등)과 만들어진 카드는 기본적으로 이용자의 브라우저 저장소(localStorage)에 보관됩니다. 로그인하지 않으면 회사의 서버로 전송되지 않으며, 같은 주소라도 다른 기기나 다른 브라우저에서는 보이지 않고 브라우저 데이터를 삭제하면 함께 사라집니다. 이용자가 다른 기기와 이어 쓰려고 선택 로그인을 한 경우에는 그 내용이 이용자 본인 계정의 동기화 저장소(개인정보처리방침 §4)에 보관되어 같은 계정으로 로그인한 다른 기기에서 불러와집니다. 로그아웃해도 이 기기의 기록은 남습니다.</p>
 
       <h4>제4조 (요금제와 결제)</h4>
       <ul>
@@ -2265,7 +2441,7 @@
       <p>회사는 기능 개선을 위해 서비스를 변경할 수 있고, 점검·장애·그 밖에 불가피한 사정이 있으면 서비스의 일부 또는 전부를 일시 중단할 수 있습니다. 유료 이용 기간 중 중단이 길어지면 이용 기간 연장 또는 환불로 보상합니다.</p>
 
       <h4>제8조 (책임의 범위)</h4>
-      <p>무료로 제공되는 부분에 대해서는 관련 법령이 허용하는 범위에서 책임을 지지 않습니다. 브라우저 저장 데이터의 삭제나 기기 분실로 인한 기록 소실은 복구할 수 없으므로, 필요한 카드는 PNG로 저장해 두시길 권합니다. 회사의 고의 또는 중대한 과실로 인한 손해에는 이 조항이 적용되지 않습니다.</p>
+      <p>무료로 제공되는 부분에 대해서는 관련 법령이 허용하는 범위에서 책임을 지지 않습니다. 로그인하지 않은 상태에서의 브라우저 저장 데이터 삭제나 기기 분실로 인한 기록 소실은 복구할 수 없으므로, 로그인으로 동기화해 두거나 필요한 카드는 PNG로 저장해 두시길 권합니다. 회사의 고의 또는 중대한 과실로 인한 손해에는 이 조항이 적용되지 않습니다.</p>
 
       <h4>제9조 (약관의 변경)</h4>
       <p>약관을 변경하는 경우 시행 7일 전에(이용자에게 불리한 변경은 30일 전에) 서비스 화면에 알립니다.</p>
@@ -2285,51 +2461,57 @@
     </button>
     <span class="pro-tag">Privacy policy</span>
     <h3 id="legalPrivacyTitle">개인정보처리방침</h3>
-    <p class="legal-meta">시행일 2026년 11월 28일 · 운영자 프리레버리</p>
+    <p class="legal-meta">시행일 2026년 12월 18일 · 운영자 프리레버리</p>
     <div class="legal-body">
-      <p><b>레슨카드는 회원가입도, 서버도, 광고 쿠키도 쓰지 않습니다.</b> 입력한 레슨 내용과 학생 이름은 이용자의 브라우저 안에서만 쓰이고 회사로 전송되지 않습니다. 방문 통계를 위해 Google Analytics를 쓰며, 그 내용은 §4·§5에 적었습니다.</p>
+      <p><b>레슨카드는 로그인 없이도 쓸 수 있고, 광고 쿠키도 쓰지 않습니다.</b> 로그인하지 않으면 입력한 레슨 내용과 학생 이름은 이용자의 브라우저 안에서만 쓰이고 회사로 전송되지 않습니다. 다른 기기와 이어 쓰려고 이용자가 직접 로그인한 경우에만 그 내용이 본인 계정의 동기화 저장소에 보관됩니다. 방문 통계를 위해 Google Analytics를 쓰며, 그 내용은 §4·§5에 적었습니다.</p>
 
       <h4>1. 회사가 수집하는 개인정보</h4>
-      <p>이름·연락처처럼 회원을 알아볼 수 있는 개인정보를 입력받아 회사가 보관하는 절차는 없습니다. 서비스는 서버에 이용자의 정보를 저장하지 않으며, 회원가입·로그인·결제 정보 입력 없이 사용할 수 있습니다. 다만 방문 통계를 위한 Google Analytics가 익명화된 접속·이용 기록을 처리하며, 이는 §4·§5에 적었습니다.</p>
+      <p>서비스는 회원가입·로그인·결제 정보 입력 없이 그대로 쓸 수 있습니다. <b>이용자가 다른 기기와 이어 쓰려고 선택 로그인을 한 경우에만</b> 이메일 주소와 비밀번호(회사는 비밀번호 원문을 알 수 없고, 인증을 맡은 Supabase가 복원할 수 없는 형태로 암호화해 보관합니다)를 수집하며, 로그인한 계정의 동기화 저장소에 §2의 정보가 보관됩니다. 이메일 주소는 계정 식별과 동기화에만 쓰고 광고·마케팅에 쓰지 않습니다. 다만 방문 통계를 위한 Google Analytics가 익명화된 접속·이용 기록을 처리하며, 이는 §4·§5에 적었습니다.</p>
       <p><b>후기를 보내는 경우</b> — 이용자가 서비스 화면의 ‘후기 남기기’로 후기를 보내면, 이용자가 적은 이름·호칭과 후기 내용이 회사 메일(lessoncard@gmail.com)로 전달되어 회사가 확인·보관합니다. 후기 보내기는 선택이며, 보내지 않아도 서비스를 그대로 쓸 수 있습니다. 보낼 때 ‘이 페이지에 소개해도 괜찮습니다’를 체크한 후기만 서비스 화면에 소개하며, 체크하지 않은 후기는 소개하지 않습니다.</p>
 
       <h4>2. 이용자 기기에 저장되는 정보</h4>
-      <p>아래 정보는 이용자의 브라우저 저장소(localStorage)에만 저장되며 외부로 전송되지 않습니다.</p>
+      <p>아래 정보는 이용자의 브라우저 저장소(localStorage)에 저장됩니다. 로그인하지 않으면 외부로 전송되지 않습니다. 선택 로그인을 한 경우에는 같은 내용이 이용자 본인 계정의 동기화 저장소(§4의 Supabase, 서울 리전)에도 저장되어, 같은 계정으로 로그인한 다른 기기에서 불러와집니다. 동기화 저장소는 본인 계정만 읽고 쓸 수 있도록 접근이 제한됩니다.</p>
       <ul>
         <li>스튜디오·선생님·학생 이름, 레슨 날짜·회차·곡·잘한 점·연습 미션·한마디</li>
         <li>레슨비 정산 정보(수강료, 입금 계좌 은행·번호·예금주)</li>
         <li>학원 로고 이미지, 자주 쓰는 문구, 테마·요금제 설정</li>
         <li>학생별 최근 레슨 기록(내 학생 기능)</li>
       </ul>
-      <p>녹음·영상 파일은 재생만 하고 어디에도 저장하지 않습니다(브라우저 메모리에서만 처리).</p>
+      <p>녹음·영상 파일은 재생만 하고 어디에도 저장하지 않습니다(브라우저 메모리에서만 처리). 로그인하지 않은 방문자의 정보는 동기화 저장소로 보내지 않습니다.</p>
 
       <h4>3. 보관 기간과 파기</h4>
-      <p>이용자가 화면에서 직접 삭제하거나 브라우저 데이터를 지울 때까지 보관됩니다. 서버에 사본이 없으므로 회사는 이 정보를 열람할 수 없고, 파기 요청을 받을 대상도 없습니다. 브라우저 데이터를 지우면 모든 기록이 즉시 사라집니다.</p>
+      <p><b>로그인하지 않은 경우</b> — 이용자가 화면에서 직접 삭제하거나 브라우저 데이터를 지울 때까지 보관됩니다. 서버에 사본이 없으므로 회사는 이 정보를 열람할 수 없고, 브라우저 데이터를 지우면 모든 기록이 즉시 사라집니다.</p>
+      <p><b>선택 로그인을 한 경우</b> — 동기화 저장소의 내용은 이용자가 삭제를 요청하거나(lessoncard@gmail.com) 계정이 삭제될 때까지 보관됩니다. 로그아웃하거나 브라우저 데이터를 지워도 동기화 저장소의 사본은 남아 있으며, 같은 계정으로 다시 로그인하면 불러옵니다. 동기화 저장소의 내용은 본인 계정만 열람할 수 있고 회사는 통상 열람하지 않으며, 삭제를 요청하시면 지체 없이 지웁니다.</p>
       <p>메일로 받은 후기와 그 안의 이름·호칭은 후기 확인과 소개를 위해 보관하며, 보낸 분이 삭제를 요청하시면(lessoncard@gmail.com) 지체 없이 지우고 화면에서도 내립니다.</p>
 
       <h4>4. 제3자 제공 및 처리 위탁</h4>
-      <p>이용자가 입력한 레슨 내용·학생 이름·수강료·입금 계좌 정보를 제3자에게 제공하지는 않습니다. 다만 방문 통계와 서비스 개선을 위해 Google LLC(미국)에 아래와 같이 처리를 위탁하고 있습니다.</p>
+      <p>이용자가 입력한 레슨 내용·학생 이름·수강료·입금 계좌 정보를 제3자에게 제공하지는 않습니다. 다만 방문 통계와 서비스 개선, 선택 로그인 시의 계정 인증과 동기화 저장을 위해 아래와 같이 처리를 위탁하고 있습니다.</p>
       <ul>
         <li><b>수탁자</b>: Google LLC(미국) — Google Tag Manager, Google Analytics</li>
         <li><b>위탁 업무</b>: 방문 통계의 수집·분석, 이용 행태 분석을 통한 서비스 개선</li>
         <li><b>처리되는 정보</b>: 익명화된 접속·이용 기록(방문 페이지, 유입 경로, 접속 시간, IP를 바탕으로 한 대략적인 지역, 기기·브라우저·화면 정보, 버튼 클릭 등 이용 기록)과 쿠키 값</li>
         <li><b>보유 기간</b>: Google Analytics에 설정된 데이터 보관 기간에 따라 처리된 뒤 삭제되며, 회사는 개별 이용자를 알아볼 수 있는 형태로는 보관하지 않습니다.</li>
+        <li><b>수탁자</b>: Supabase Inc.(미국) — 계정 인증(회원 관리) 및 동기화 저장소 운영. 데이터는 서울 리전(ap-northeast-2)에 저장됩니다.</li>
+        <li><b>위탁 업무</b>: 이메일·비밀번호를 이용한 로그인 인증, 로그인한 이용자의 동기화 데이터 보관</li>
+        <li><b>처리되는 정보</b>: 이메일 주소, 비밀번호(암호화된 해시), 로그인한 이용자가 동기화한 §2의 정보</li>
+        <li><b>보유 기간</b>: 이용자가 삭제를 요청하거나 계정을 지울 때까지</li>
       </ul>
-      <p>레슨 내용·학생 이름·수강료·입금 계좌 정보는 이 위탁의 대상이 아니며 구글로 전송되지 않습니다. 유료 결제를 도입하면 결제에 필요한 정보는 결제대행사(토스페이먼츠)가 자체 개인정보처리방침에 따라 처리하며, 회사는 카드번호를 저장하지 않습니다.</p>
+      <p>레슨 내용·학생 이름·수강료·입금 계좌 정보는 방문 통계 목적으로는 구글로 전송되지 않으며, 선택 로그인을 한 경우에만 위 Supabase 동기화 저장소에 보관됩니다. 유료 결제를 도입하면 결제에 필요한 정보는 결제대행사(토스페이먼츠)가 자체 개인정보처리방침에 따라 처리하며, 회사는 카드번호를 저장하지 않습니다.</p>
 
       <h4>5. 외부로 나가는 요청과 쿠키</h4>
       <p>① <b>화면 글꼴</b> — 글꼴을 Google Fonts(Google LLC, 미국)에서 받아오므로, 접속할 때 IP 주소·브라우저 정보 같은 표준 웹 요청 정보가 구글에 전달될 수 있습니다. 입력한 레슨 내용·학생 정보·로고는 이 요청에 포함되지 않습니다.</p>
       <p>② <b>방문 통계</b> — Google Tag Manager(컨테이너 GTM-MRKCP46T)를 통해 Google Analytics 4(측정 ID G-4139N17XGP)가 동작합니다. 방문한 페이지·유입 경로·접속 시간·대략적인 지역·기기와 브라우저 정보·화면 크기·버튼 클릭 같은 이용 기록이 익명화되어 구글에 전송되고, 이용자를 다시 알아보기 위한 쿠키(<code>_ga</code>, <code>_ga_*</code>)가 브라우저에 저장됩니다. 회사는 이 통계로 개별 이용자를 알아볼 수 없으며, 입력한 레슨 내용·학생 이름·수강료·계좌 정보는 전송되지 않습니다. 회사는 광고나 맞춤형 광고를 위한 추적은 하지 않습니다.</p>
-      <p><b>쿠키를 거부하려면</b> 브라우저 설정에서 쿠키를 차단하거나 저장된 쿠키를 삭제하면 됩니다(예: Chrome → 설정 → 개인정보 및 보안 → 쿠키 및 기타 사이트 데이터, 또는 시크릿 창 사용). 쿠키를 차단해도 카드 만들기·저장 등 주요 기능은 그대로 쓸 수 있고, 방문 통계에만 잡히지 않습니다. 그 밖의 외부 서비스 호출은 없습니다.</p>
+      <p>③ <b>로그인·동기화</b> — 이용자가 선택 로그인을 한 경우에만, 계정 인증과 동기화를 위해 Supabase Inc.(미국)가 운영하는 서버로 로그인 정보와 동기화 데이터를 보냅니다. 데이터는 서울 리전(ap-northeast-2)에 저장되며, 로그인 토큰은 브라우저 저장소(localStorage)에 보관됩니다. 로그인하지 않으면 이 요청은 일어나지 않습니다.</p>
+      <p><b>쿠키를 거부하려면</b> 브라우저 설정에서 쿠키를 차단하거나 저장된 쿠키를 삭제하면 됩니다(예: Chrome → 설정 → 개인정보 및 보안 → 쿠키 및 기타 사이트 데이터, 또는 시크릿 창 사용). 쿠키를 차단해도 카드 만들기·저장 등 주요 기능은 그대로 쓸 수 있고, 방문 통계에만 잡히지 않습니다. 로그인하지 않은 경우 그 밖의 외부 서비스 호출은 없습니다.</p>
 
       <h4>6. 이용자의 권리</h4>
-      <p>저장된 정보는 언제든 브라우저 설정에서 직접 확인·삭제할 수 있고, 화면의 학생 칩 <b>×</b>, 로고 <b>삭제</b>, <b>비우기</b> 버튼으로 지울 수 있습니다. 다른 기기로 옮기려면 카드로 저장해 두시길 권합니다.</p>
+      <p>저장된 정보는 언제든 브라우저 설정에서 직접 확인·삭제할 수 있고, 화면의 학생 칩 <b>×</b>, 로고 <b>삭제</b>, <b>비우기</b> 버튼으로 지울 수 있습니다. 로그인한 경우 상단의 동기화 버튼에서 로그아웃할 수 있고, 동기화 저장소에 보관된 정보의 열람·삭제를 lessoncard@gmail.com으로 요청할 수 있습니다. 다른 기기로 옮기려면 로그인하거나 카드로 저장해 두시길 권합니다.</p>
 
       <h4>7. 아동의 개인정보</h4>
-      <p>회사는 아동의 개인정보를 수집하지 않습니다. 학생 이름은 강사가 카드에 표시하려고 기기에 입력하는 것으로, 서버로 나가지 않습니다.</p>
+      <p>회사는 아동의 개인정보를 수집하지 않습니다. 학생 이름은 강사가 카드에 표시하려고 기기에 입력하는 것으로, 로그인하지 않으면 서버로 나가지 않습니다. 로그인한 경우에도 강사 본인의 동기화 저장소(본인만 열람)에만 보관됩니다.</p>
 
       <h4>8. 안전성 확보 조치</h4>
-      <p>서버에 개인정보를 보관하지 않고, 모든 접속은 HTTPS로 암호화되며, 녹음 파일 재생을 포함해 이용자가 입력한 내용은 기기 안에서만 처리됩니다. 외부로 나가는 것은 §5에 적은 글꼴 요청과 익명화된 방문 통계뿐입니다.</p>
+      <p>로그인하지 않은 이용자의 정보는 서버에 보관하지 않습니다. 로그인한 이용자의 정보는 본인 계정만 접근할 수 있도록 제한된 동기화 저장소에 보관되며, 모든 접속은 HTTPS로 암호화됩니다. 녹음 파일 재생을 포함해 이용자가 입력한 내용은 기기 안에서 처리됩니다. 외부로 나가는 것은 §5에 적은 글꼴 요청, 익명화된 방문 통계, 그리고 로그인한 경우의 인증·동기화 요청뿐입니다.</p>
 
       <h4>9. 문의처</h4>
       <p>개인정보 관련 문의: lessoncard@gmail.com (프리레버리)</p>
@@ -8733,9 +8915,17 @@
     return m[1] + m[2] + m[3];
   }
 
+  var localChangeHook = null;   // 로그인 동기화가 붙이면 로컬 저장 변화를 받는다
   function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
-  function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+  function safeSet(key, val) {
+    var ok = true;
+    try { localStorage.setItem(key, val); } catch (e) { ok = false; }
+    if (ok && localChangeHook) { try { localChangeHook(key); } catch (e) {} }
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+    if (localChangeHook) { try { localChangeHook(key); } catch (e) {} }
+  }
 
   function readData() {
     function v(k) { return els[k] ? String(els[k].value || '').trim() : ''; }
@@ -10001,7 +10191,7 @@
 
   function removeLogo() {
     if (!state.logo) return;
-    try { localStorage.removeItem(LS_LOGO); } catch (e) {}
+    safeRemove(LS_LOGO);
     state.logo = null;
     state.logoImg = null;
     updateLogoUI();
@@ -12098,6 +12288,911 @@
     setupRecorder();
   }
 
+  /* ══════════════════════════════════════════════════════════
+     4. 선택 로그인 · 기기 간 동기화 (Supabase 무료 티어)
+        - 로그인하지 않으면 아무 데이터도 서버로 보내지 않는다 (기존과 100% 동일).
+        - 로그인하면 아래 SYNC_KEYS 값이 내 계정(user_sync, RLS 본인만 읽기/쓰기)에 저장된다.
+        - 여기에는 공개(publishable) 키만 넣는다 — service_role 키는 절대 넣지 않는다.
+     ══════════════════════════════════════════════════════════ */
+  var SYNC_URL = 'https://zwdzrmyaflljjwspfkdy.supabase.co';
+  var SYNC_KEY = 'sb_publishable_X4XoMV_lfxn82E2zh2utZg_SFB1HFC3';
+  var SYNC_TABLE = 'user_sync';
+  var LS_SYNC_SESSION = 'lessoncard.syncSession.v1';
+  var LS_SYNC_META = 'lessoncard.syncMeta.v1';
+  var SYNC_KEYS = [LS_STUDENTS, LS_DRAFT, LS_LOGO, LS_ACCOUNT, LS_THEME, LS_SET, LS_SUBJECT, LS_MODE, LS_CARD_STYLE, LS_RECITAL_STYLE, LS_CUSTOM_TAGS, LS_MISSION_PHRASES, LS_NOTE_PHRASES, LS_PLAN, LS_PRO_EXP, LS_LICENSE];
+  var SYNC_PRO_KEYS = [LS_PLAN, LS_PRO_EXP, LS_LICENSE];
+  var syncState = {
+    session: null,
+    meta: { ts: {}, del: {}, owner: null },
+    applying: false,
+    pushing: false,
+    reconcilePromise: null,
+    pushTimer: null,
+    status: 'idle',
+    lastSyncAt: 0,
+    lastStudentsRaw: null,
+    tab: 'signin',
+    els: null,
+    recoveryReady: null
+  };
+
+  function syncRawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function syncRawSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function syncRawDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function syncParse(raw, fb) { try { var o = JSON.parse(raw); return (o && typeof o === 'object') ? o : fb; } catch (e) { return fb; } }
+  function syncHas(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  function syncNum(v) { var n = Number(v); return (!isNaN(n) && n > 0) ? n : 0; }
+  function syncStuKey(name) { return String(name == null ? '' : name).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function syncEmailLocal(email) { var s = String(email || ''); var i = s.indexOf('@'); return i > 0 ? s.slice(0, i) : s; }
+
+  /* ── 세션 · 메타 저장 ───────────────────────────────────── */
+  function syncLoadSession() {
+    var o = syncParse(syncRawGet(LS_SYNC_SESSION), null);
+    if (o && o.access_token && o.refresh_token && o.user_id) return o;
+    return null;
+  }
+  function syncStoreSession() { syncRawSet(LS_SYNC_SESSION, JSON.stringify(syncState.session)); }
+  function syncLoadMeta() {
+    var o = syncParse(syncRawGet(LS_SYNC_META), null) || {};
+    return {
+      ts: (o.ts && typeof o.ts === 'object') ? o.ts : {},
+      del: (o.del && typeof o.del === 'object') ? o.del : {},
+      owner: o.owner || null
+    };
+  }
+  function syncStoreMeta() {
+    syncRawSet(LS_SYNC_META, JSON.stringify({ ts: syncState.meta.ts || {}, del: syncState.meta.del || {}, owner: syncState.meta.owner || null }));
+  }
+
+  /* ── HTTP (Auth REST + PostgREST) ───────────────────────── */
+  function syncFetch(path, opts) {
+    opts = opts || {};
+    var headers = { 'apikey': SYNC_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (opts.headers) { for (var hk in opts.headers) { if (Object.prototype.hasOwnProperty.call(opts.headers, hk)) headers[hk] = opts.headers[hk]; } }
+    if (opts.token) headers['Authorization'] = 'Bearer ' + opts.token;
+    var init = { method: opts.method || 'GET', headers: headers };
+    if (syncHas(opts, 'body')) init.body = JSON.stringify(opts.body);
+    return fetch(SYNC_URL + path, init).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        if (t) { try { data = JSON.parse(t); } catch (e) { data = t; } }
+        if (!res.ok) {
+          var msg = (data && (data.error_description || data.msg || data.message || data.error)) || ('요청에 실패했어요 (' + res.status + ')');
+          var err = new Error(msg);
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  /* ── 로그인 세션 ────────────────────────────────────────── */
+  function syncSessionFrom(d, email) {
+    var u = (d && d.user) || {};
+    var prev = syncState.session || {};
+    return {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token || prev.refresh_token || '',
+      expires_at: Date.now() + (Number(d.expires_in) || 3600) * 1000,
+      user_id: u.id || prev.user_id || '',
+      email: u.email || email || prev.email || ''
+    };
+  }
+  function syncAdopt(d, email) {
+    syncState.session = syncSessionFrom(d, email);
+    syncStoreSession();
+    updateSyncUI();
+  }
+  function syncForget(msg) {
+    syncState.session = null;
+    syncRawDel(LS_SYNC_SESSION);
+    if (syncState.pushTimer) { clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+    syncState.status = 'idle';
+    updateSyncUI();
+    if (msg) toast(msg);
+  }
+  function syncTokenFresh(s) { return !!(s && s.access_token && s.expires_at && (s.expires_at - 60000 > Date.now())); }
+  function syncAccessToken() {
+    var s = syncState.session;
+    if (!s) return Promise.reject(new Error('로그인이 필요해요'));
+    if (syncTokenFresh(s)) return Promise.resolve(s.access_token);
+    if (!s.refresh_token) { syncForget(''); return Promise.reject(new Error('로그인이 필요해요')); }
+    return syncFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })
+      .then(function (d) {
+        if (!d || !d.access_token) throw new Error('세션을 갱신하지 못했어요');
+        syncAdopt(d, s.email);
+        return syncState.session.access_token;
+      })
+      .catch(function (err) {
+        if (err && (err.status === 400 || err.status === 401 || err.status === 403)) syncForget('로그인이 만료됐어요. 다시 로그인해 주세요.');
+        throw err;
+      });
+  }
+  function syncSignUp(email, password) {
+    return syncFetch('/auth/v1/signup', { method: 'POST', body: { email: email, password: password } }).then(function (d) {
+      if (d && d.access_token) { syncAdopt(d, email); return { session: true }; }
+      return { session: false };
+    });
+  }
+  function syncSignIn(email, password) {
+    return syncFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } }).then(function (d) {
+      if (!d || !d.access_token) throw new Error('로그인하지 못했어요');
+      syncAdopt(d, email);
+      return { session: true };
+    });
+  }
+  function syncSignOut() {
+    var s = syncState.session;
+    if (!s) return Promise.resolve();
+    return syncFetch('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(function () {}).then(function () {
+      syncForget('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요.');
+    });
+  }
+  function syncRecover(email, redirectTo) {
+    return syncFetch('/auth/v1/recover', { method: 'POST', body: { email: email, redirect_to: redirectTo } });
+  }
+  function syncSetPassword(password) {
+    return syncAccessToken().then(function (tk) {
+      return syncFetch('/auth/v1/user', { method: 'PUT', token: tk, body: { password: password } });
+    });
+  }
+
+  /* ── 로컬 데이터 읽기 · 기본값 판별 ──────────────────────── */
+  // 처음 방문한 기기의 샘플 학생 2명은 계정 데이터가 아니다
+  function syncIsSeedStudents(raw) {
+    var arr = syncParse(raw, null);
+    if (!Array.isArray(arr) || arr.length !== SEED_STUDENTS.length) return false;
+    function sig(s) {
+      s = s || {};
+      return [s.name, s.studio, s.teacher, s.session, s.piece, (s.tags || []).join('|'), (s.improveTags || []).join('|'), s.mission, s.note, s.date].join('\u0001');
+    }
+    var a = arr.map(sig).sort(), b = SEED_STUDENTS.map(sig).sort();
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  // 샘플 학생 한 명과 똑같은(손대지 않은) 기록인지
+  function syncIsSeedStudent(s) {
+    if (!s || typeof s !== 'object') return false;
+    if (Number(s.savedAt) || 0) return false;
+    for (var i = 0; i < SEED_STUDENTS.length; i++) {
+      var e = SEED_STUDENTS[i];
+      var same = true;
+      for (var k in e) {
+        if (!Object.prototype.hasOwnProperty.call(e, k)) continue;
+        if (k === 'tags' || k === 'improveTags') { if ((s[k] || []).join('|') !== (e[k] || []).join('|')) { same = false; break; } continue; }
+        var a = s[k] == null ? '' : s[k], b = e[k] == null ? '' : e[k];
+        if (String(a) !== String(b)) { same = false; break; }
+      }
+      if (same) return true;
+    }
+    return false;
+  }
+  // 아직 아무것도 안 쓰고 '예시로 채우기'만 된 초안은 계정 데이터가 아니다
+  function syncIsExampleDraft(raw) {
+    var d = syncParse(raw, null);
+    if (!d) return false;
+    var exs = [EXAMPLE, EXAMPLE_BILLING, EXAMPLE_RECITAL, EXAMPLE_RECORD];
+    for (var i = 0; i < exs.length; i++) {
+      var e = exs[i], ok = true;
+      for (var k in e) {
+        if (!Object.prototype.hasOwnProperty.call(e, k)) continue;
+        if (k === 'tags' || k === 'improveTags' || k === 'stamps') continue;
+        var a = d[k], b = e[k];
+        if (a == null) a = '';
+        if (String(a) !== String(b == null ? '' : b)) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function syncIsPristine(key, raw) {
+    if (raw === null || raw === undefined) return true;
+    if (key === LS_THEME) return raw === DEFAULT_THEME;
+    if (key === LS_SET) return raw === themeSetOf(DEFAULT_THEME);
+    if (key === LS_RECITAL_STYLE) return raw === DEFAULT_RECITAL_STYLE;
+    if (key === LS_MODE) return raw === 'lesson';
+    if (key === LS_SUBJECT) return raw === SUBJECTS[0].id;
+    if (key === LS_CARD_STYLE) return raw === 'summary';
+    if (key === LS_STUDENTS) return syncIsSeedStudents(raw);
+    if (key === LS_DRAFT) return syncIsExampleDraft(raw);
+    return false;
+  }
+  // 로그인 전부터 이 기기에 있던 사용자 데이터에 '마지막으로 바꾼 시각'을 붙여 둔다
+  function syncSeedLocalTs() {
+    var now = Date.now(), changed = false;
+    SYNC_KEYS.forEach(function (k) {
+      if (SYNC_PRO_KEYS.indexOf(k) >= 0) return;
+      if (syncState.meta.ts[k]) return;
+      var raw = syncRawGet(k);
+      if (raw === null) return;
+      if (syncIsPristine(k, raw)) return;
+      syncState.meta.ts[k] = now;
+      changed = true;
+    });
+    if (changed) syncStoreMeta();
+  }
+  function syncCollectLocal() {
+    var data = {}, ts = {};
+    SYNC_KEYS.forEach(function (k) {
+      var raw = syncRawGet(k);
+      if (raw !== null) {
+        if (k === LS_STUDENTS) {
+          // 기본 샘플 학생(손대지 않은 예시)은 계정 데이터로 올리지 않는다
+          var arr = syncParse(raw, null);
+          if (Array.isArray(arr)) {
+            var real = arr.filter(function (s) { return !syncIsSeedStudent(s); });
+            if (real.length) data[k] = JSON.stringify(real);
+          } else data[k] = raw;
+        } else if (k === LS_DRAFT && !syncState.meta.ts[k] && syncIsExampleDraft(raw)) {
+          // 예시 초안은 올리지 않는다
+        } else {
+          data[k] = raw;
+        }
+      }
+      var t = syncNum(syncState.meta.ts[k]);
+      if (t) ts[k] = t;
+    });
+    return { data: data, ts: ts };
+  }
+  function syncBuildPayload() {
+    var local = syncCollectLocal();
+    return { v: 1, data: local.data, ts: local.ts, del: syncState.meta.del || {} };
+  }
+  function syncCanon(p) {
+    function srt(o) { var out = {}; Object.keys(o || {}).sort().forEach(function (k) { out[k] = o[k]; }); return out; }
+    return JSON.stringify({ d: srt(p && p.data), t: srt(p && p.ts), x: srt(p && p.del) });
+  }
+  function syncSamePayload(a, b) { return syncCanon(a) === syncCanon(b); }
+
+  function syncProInfo(data) {
+    if (!data || data[LS_PLAN] !== PLAN_PRO) return { level: 0, exp: 0 };
+    var raw = data[LS_PRO_EXP];
+    if (!raw) return { level: 2, exp: Infinity };        // 평생 Pro (VIP 초대 코드)
+    var t = Date.parse(raw);
+    if (isNaN(t)) return { level: 2, exp: Infinity };
+    if (t <= Date.now()) return { level: 0, exp: 0 };    // 기간이 끝난 이용권
+    return { level: 1, exp: t };
+  }
+
+  /* ── 병합 ──────────────────────────────────────────────── */
+  function syncMerge(local, server) {
+    var lData = local.data || {}, lTs = local.ts || {}, lDel = syncState.meta.del || {};
+    var sData = (server && server.data) || {}, sTs = (server && server.ts) || {}, sDel = (server && server.del) || {};
+    var out = { v: 1, data: {}, ts: {}, del: {} };
+    var now = Date.now();
+
+    // 학생 삭제 표시(tombstone)는 양쪽 중 더 늦은 시각
+    Object.keys(lDel).concat(Object.keys(sDel)).forEach(function (k) {
+      var t = Math.max(syncNum(lDel[k]), syncNum(sDel[k]));
+      if (t) out.del[k] = t;
+    });
+
+    // 내 학생: 이름 기준 합치기 (같은 학생은 savedAt 이 더 큰 기록을 남긴다)
+    var hasStu = syncHas(lData, LS_STUDENTS) || syncHas(sData, LS_STUDENTS) || syncNum(lTs[LS_STUDENTS]) || syncNum(sTs[LS_STUDENTS]);
+    if (hasStu) {
+      var lStu = syncHas(lData, LS_STUDENTS) ? syncParse(lData[LS_STUDENTS], []) : [];
+      var sStu = syncHas(sData, LS_STUDENTS) ? syncParse(sData[LS_STUDENTS], []) : [];
+      if (!Array.isArray(lStu)) lStu = [];
+      if (!Array.isArray(sStu)) sStu = [];
+      var merged = [], idx = {};
+      function addStu(arr) {
+        arr.forEach(function (s) {
+          if (!s || typeof s !== 'object') return;
+          var k = syncStuKey(s.name);
+          if (!k) return;
+          if (out.del[k] && out.del[k] >= (Number(s.savedAt) || 0)) return;   // 지운 뒤 새로 저장된 기록이 없으면 되살리지 않는다
+          if (!(k in idx)) { idx[k] = merged.length; merged.push(s); }
+          else if ((Number(s.savedAt) || 0) > (Number(merged[idx[k]].savedAt) || 0)) merged[idx[k]] = s;
+        });
+      }
+      addStu(sStu);
+      addStu(lStu.filter(function (s) { return !syncIsSeedStudent(s); }));
+      merged.forEach(function (s) { var k = syncStuKey(s.name); if (out.del[k] && (Number(s.savedAt) || 0) > out.del[k]) delete out.del[k]; });
+      var ltS = syncNum(lTs[LS_STUDENTS]), stS = syncNum(sTs[LS_STUDENTS]);
+      if (merged.length || syncHas(lData, LS_STUDENTS) || syncHas(sData, LS_STUDENTS)) {
+        out.data[LS_STUDENTS] = JSON.stringify(merged);
+        out.ts[LS_STUDENTS] = Math.max(ltS, stS) || now;
+      } else if (ltS || stS) {
+        out.ts[LS_STUDENTS] = Math.max(ltS, stS);
+      }
+    }
+
+    // 나머지 값: 더 늦게 바꾼 쪽, 한쪽에만 있으면 있는 쪽 (단 상대가 지운 표시가 더 늦으면 지운다)
+    SYNC_KEYS.forEach(function (k) {
+      if (k === LS_STUDENTS) return;
+      if (SYNC_PRO_KEYS.indexOf(k) >= 0) return;
+      var hl = syncHas(lData, k), hs = syncHas(sData, k);
+      var lt = syncNum(lTs[k]), st = syncNum(sTs[k]);
+      if (!hl && !hs) { var t0 = Math.max(lt, st); if (t0) out.ts[k] = t0; return; }
+      if (hl && hs && lData[k] === sData[k]) { out.data[k] = sData[k]; out.ts[k] = Math.max(lt, st) || now; return; }
+      if (hl && !hs) {
+        if (st && st > lt) { out.ts[k] = st; return; }
+        out.data[k] = lData[k]; out.ts[k] = lt || now; return;
+      }
+      if (!hl && hs) {
+        if (lt && lt > st) { out.ts[k] = lt; return; }
+        out.data[k] = sData[k]; out.ts[k] = st || now; return;
+      }
+      if (lt > st) { out.data[k] = lData[k]; out.ts[k] = lt; }
+      else { out.data[k] = sData[k]; out.ts[k] = st || lt || now; }
+    });
+
+    // 요금제(PRO 이용권): 더 센 이용권을 남긴다 (무료 < 기간제 < 평생, 기간제끼리는 만료가 늦은 쪽)
+    var lPro = syncProInfo(lData), sPro = syncProInfo(sData);
+    var pickLocal;
+    if (lPro.level !== sPro.level) pickLocal = lPro.level > sPro.level;
+    else if (lPro.level === 1 && lPro.exp !== sPro.exp) pickLocal = lPro.exp > sPro.exp;
+    else pickLocal = syncNum(lTs[LS_PLAN]) >= syncNum(sTs[LS_PLAN]);
+    var pSrc = pickLocal ? lData : sData;
+    SYNC_PRO_KEYS.forEach(function (k) {
+      var t1 = Math.max(syncNum(lTs[k]), syncNum(sTs[k]));
+      if (syncHas(pSrc, k)) { out.data[k] = pSrc[k]; out.ts[k] = t1 || now; }
+      else if (t1) out.ts[k] = t1;
+    });
+
+    return out;
+  }
+
+  /* ── 병합 결과를 로컬에 반영 (화면도 바로 갱신) ─────────── */
+  function syncApplyPayload(payload) {
+    var data = (payload && payload.data) || {};
+    var ts = (payload && payload.ts) || {};
+    var del = (payload && payload.del) || {};
+    var changed = false;
+    syncState.applying = true;
+    SYNC_KEYS.forEach(function (k) {
+      if (syncHas(data, k)) {
+        if (syncRawGet(k) !== data[k]) { syncRawSet(k, data[k]); changed = true; }
+      } else if (syncHas(ts, k) || syncHas(del, k)) {
+        if (syncRawGet(k) !== null) { syncRawDel(k); changed = true; }
+      }
+    });
+    syncState.meta.ts = {};
+    Object.keys(ts).forEach(function (k) { syncState.meta.ts[k] = ts[k]; });
+    syncState.meta.del = {};
+    Object.keys(del).forEach(function (k) { syncState.meta.del[k] = del[k]; });
+    if (syncState.session) syncState.meta.owner = syncState.session.user_id;
+    syncStoreMeta();
+    syncState.lastStudentsRaw = syncRawGet(LS_STUDENTS);
+    if (changed) {
+      try { refreshAfterSync(); } catch (e) {}
+    }
+    syncState.applying = false;
+    return changed;
+  }
+
+  /* ── 서버 읽기 · 쓰기 ────────────────────────────────────── */
+  function syncFetchServer() {
+    if (!syncState.session || !syncState.session.user_id) return Promise.resolve(null);
+    var sid = syncState.session.user_id;
+    return syncAccessToken().then(function (tk) {
+      return syncFetch('/rest/v1/' + SYNC_TABLE + '?user_id=eq.' + encodeURIComponent(sid) + '&select=payload,updated_at', { token: tk });
+    }).then(function (rows) {
+      if (Array.isArray(rows) && rows.length && rows[0] && rows[0].payload && typeof rows[0].payload === 'object') return rows[0].payload;
+      return null;
+    });
+  }
+  function syncSchedulePush() {
+    if (!syncState.session) return;
+    if (syncState.pushTimer) clearTimeout(syncState.pushTimer);
+    syncState.pushTimer = setTimeout(function () { syncState.pushTimer = null; syncPushNow(); }, 1200);
+  }
+  function syncPushNow() {
+    if (!syncState.session || !syncState.session.user_id) return Promise.resolve(false);
+    if (syncState.pushing) { syncSchedulePush(); return Promise.resolve(false); }
+    syncState.pushing = true;
+    syncState.status = 'syncing';
+    updateSyncUI();
+    var sid = syncState.session.user_id;
+    return syncAccessToken().then(function (tk) {
+      var payload = syncBuildPayload();
+      return syncFetch('/rest/v1/' + SYNC_TABLE + '?on_conflict=user_id', {
+        method: 'POST',
+        token: tk,
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: sid, payload: payload, updated_at: new Date().toISOString() }
+      });
+    }).then(function () {
+      syncState.pushing = false;
+      syncState.status = 'ok';
+      syncState.lastSyncAt = Date.now();
+      updateSyncUI();
+      return true;
+    }).catch(function () {
+      syncState.pushing = false;
+      syncState.status = 'error';
+      updateSyncUI();
+      return false;
+    });
+  }
+
+  /* ── 로그인 직후 / 앱 시작 시: 서버와 맞추기 ─────────────── */
+  function syncReconcile(opts) {
+    opts = opts || {};
+    if (!syncState.session) return Promise.resolve(false);
+    if (syncState.reconcilePromise) return syncState.reconcilePromise;
+    syncState.status = 'syncing';
+    updateSyncUI();
+    var run = syncFetchServer().then(function (server) {
+      var uid = syncState.session.user_id;
+      var local = syncCollectLocal();
+      var hasLocal = Object.keys(local.data).length > 0 || Object.keys(syncState.meta.del || {}).length > 0;
+      var serverEmpty = !server || !server.data || Object.keys(server.data).length === 0;
+
+      // 이 브라우저에 다른 계정의 기록이 남아 있는 경우
+      if (syncState.meta.owner && uid && syncState.meta.owner !== uid) {
+        var onlyServer = false;
+        try {
+          onlyServer = window.confirm('이 브라우저에는 다른 계정으로 로그인했을 때의 기록이 남아 있어요.\n\n확인 — 새 계정의 기록만 불러옵니다 (이 브라우저의 기록은 새 계정 기록으로 바뀝니다)\n취소 — 남아 있는 기록을 새 계정에 합칩니다');
+        } catch (e) {}
+        if (onlyServer) {
+          syncState.applying = true;
+          SYNC_KEYS.forEach(function (k) { syncRawDel(k); });
+          syncState.meta = { ts: {}, del: {}, owner: uid };
+          syncStoreMeta();
+          syncState.applying = false;
+          syncState.lastStudentsRaw = syncRawGet(LS_STUDENTS);
+          try { refreshAfterSync(); } catch (e2) {}
+          local = syncCollectLocal();
+          hasLocal = false;
+        } else {
+          syncState.meta.owner = uid;
+          syncStoreMeta();
+        }
+      }
+
+      if (serverEmpty && !hasLocal) {
+        syncState.meta.owner = uid;
+        syncStoreMeta();
+        syncState.status = 'ok'; syncState.lastSyncAt = Date.now(); updateSyncUI();
+        return false;
+      }
+      if (serverEmpty) {
+        // ① 서버가 비어 있음 → 이 기기 데이터를 그대로 올린다
+        var up = { v: 1, data: local.data, ts: {}, del: syncState.meta.del || {} };
+        SYNC_KEYS.forEach(function (k) {
+          if (syncHas(local.data, k)) up.ts[k] = syncNum(local.ts[k]) || Date.now();
+        });
+        Object.keys(local.ts || {}).forEach(function (k) { if (!up.ts[k]) up.ts[k] = local.ts[k]; });
+        syncApplyPayload(up);
+        return syncPushNow();
+      }
+      if (!hasLocal) {
+        // ② 이 기기에는 쓸 데이터가 없음 → 서버 데이터를 그대로 내려받는다
+        var ch = syncApplyPayload(server);
+        syncState.meta.owner = uid; syncStoreMeta();
+        syncState.status = 'ok'; syncState.lastSyncAt = Date.now(); updateSyncUI();
+        return ch;
+      }
+      // ③ 둘 다 있음 → 병합
+      var merged = syncMerge(local, server);
+      var changed = syncApplyPayload(merged);
+      syncState.lastSyncAt = Date.now();
+      if (!syncSamePayload(merged, server)) {
+        syncState.pushing = false;
+        return syncPushNow();
+      }
+      syncState.status = 'ok'; updateSyncUI();
+      return changed;
+    }).catch(function () {
+      syncState.status = 'error';
+      updateSyncUI();
+      if (opts.manual) toast('동기화하지 못했어요. 인터넷 연결을 확인해 주세요');
+      return false;
+    }).then(function (res) {
+      syncState.reconcilePromise = null;
+      return res;
+    });
+    syncState.reconcilePromise = run;
+    return run;
+  }
+
+  /* ── 로컬 변경 감지 → debounce 자동 저장 ──────────────────── */
+  function syncTrackStudentDeletes() {
+    var prevArr = syncParse(syncState.lastStudentsRaw, []) || [];
+    var nowRaw = syncRawGet(LS_STUDENTS);
+    var nowArr = syncParse(nowRaw, []) || [];
+    if (!Array.isArray(prevArr)) prevArr = [];
+    if (!Array.isArray(nowArr)) nowArr = [];
+    var nowMap = {};
+    nowArr.forEach(function (s) { var k = syncStuKey(s && s.name); if (k) nowMap[k] = Number(s.savedAt) || 0; });
+    var del = syncState.meta.del || (syncState.meta.del = {});
+    prevArr.forEach(function (s) {
+      var k = syncStuKey(s && s.name);
+      if (k && !syncHas(nowMap, k)) del[k] = Date.now();
+    });
+    Object.keys(nowMap).forEach(function (k) {
+      if (del[k] && nowMap[k] > del[k]) delete del[k];
+    });
+    syncState.lastStudentsRaw = nowRaw;
+  }
+  function syncOnLocalChange(key) {
+    if (syncState.applying) return;
+    if (SYNC_KEYS.indexOf(key) < 0) return;
+    if (key === LS_STUDENTS) {
+      if (syncState.lastStudentsRaw === null) syncState.lastStudentsRaw = syncRawGet(LS_STUDENTS);
+      else syncTrackStudentDeletes();
+    }
+    syncState.meta.ts[key] = Date.now();
+    syncStoreMeta();
+    if (syncState.session) {
+      if (syncState.status !== 'syncing') { syncState.status = 'syncing'; updateSyncUI(); }
+      syncSchedulePush();
+    }
+  }
+
+  /* ── UI: 상단 칩 · PRO 모달 진입점 · 로그인 모달 ─────────── */
+  function syncErrText(err) {
+    var m = String((err && err.message) || '');
+    var code = (err && err.data && (err.data.error_code || err.data.code)) || '';
+    if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 올바르지 않아요.';
+    if (/User already registered|already been registered/i.test(m)) return '이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.';
+    if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상으로 정해 주세요.';
+    if (/Unable to validate email|invalid email|invalid format/i.test(m)) return '이메일 주소를 확인해 주세요.';
+    if (/rate limit|Email rate/i.test(m) || code === 'over_email_send_rate_limit') return '메일을 너무 자주 보낼 수 없어요. 잠시 후 다시 시도해 주세요.';
+    if (/For security purposes/i.test(m)) return '잠시 후 다시 시도해 주세요.';
+    if (/Email not confirmed/i.test(m)) return '메일함의 확인 링크를 먼저 눌러 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '인터넷 연결을 확인해 주세요.';
+    return m || '요청을 끝내지 못했어요. 잠시 후 다시 시도해 주세요.';
+  }
+
+  function updateSyncUI() {
+    var e = syncState.els;
+    if (!e) return;
+    var s = syncState.session;
+    var status = syncState.status;
+    if (e.chip) {
+      e.chip.classList.toggle('is-on', !!s);
+      e.chip.classList.toggle('is-busy', !!s && status === 'syncing');
+      e.chip.classList.toggle('is-err', !!s && status === 'error');
+      e.chip.setAttribute('aria-label', s ? (s.email + ' 계정으로 로그인됨 · 동기화 설정 열기') : '로그인해서 다른 기기와 이어 쓰기');
+    }
+    var narrow = (window.innerWidth || 999) <= 600;
+    if (e.chipText) {
+      var st = status === 'syncing' ? '동기화 중…' : status === 'error' ? '동기화 오류' : '동기화됨';
+      e.chipText.textContent = s
+        ? (narrow ? st : (syncEmailLocal(s.email) + ' · ' + st))
+        : (narrow ? '로그인' : '로그인 · 동기화');
+    }
+    if (e.proBtn) e.proBtn.textContent = s ? '계정 · 동기화됨' : '로그인 · 동기화';
+    if (e.proDesc) e.proDesc.textContent = s
+      ? (s.email + ' 계정으로 동기화 중이에요. 다른 기기에서 같은 이메일로 로그인하면 이어져요.')
+      : '로그인하면 내 학생 목록 · 최근 레슨 기록 · 이용권이 계정에 묶여 폰·PC 어디서든 이어져요.';
+    if (e.accountEmail) e.accountEmail.textContent = s ? s.email : '';
+    if (e.accountStatus) {
+      e.accountStatus.textContent = !s ? '' : (status === 'syncing'
+        ? '동기화하는 중…'
+        : status === 'error' ? '동기화에 실패했어요. 인터넷 연결을 확인하고 ‘지금 동기화’를 눌러 주세요.'
+        : (syncState.lastSyncAt ? '동기화됨 · ' + new Date(syncState.lastSyncAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '동기화됨'));
+    }
+  }
+
+  function setAuthMsg(text, kind) {
+    var e = syncState.els; if (!e || !e.msg) return;
+    e.msg.textContent = text || '';
+    e.msg.classList.toggle('is-err', kind === 'err');
+    e.msg.classList.toggle('is-ok', kind === 'ok');
+  }
+  function setResetMsg(text, kind) {
+    var e = syncState.els; if (!e || !e.resetMsg) return;
+    e.resetMsg.textContent = text || '';
+    e.resetMsg.classList.toggle('is-err', kind === 'err');
+    e.resetMsg.classList.toggle('is-ok', kind === 'ok');
+  }
+  function setNewPwMsg(text, kind) {
+    var e = syncState.els; if (!e || !e.newPwMsg) return;
+    e.newPwMsg.textContent = text || '';
+    e.newPwMsg.classList.toggle('is-err', kind === 'err');
+    e.newPwMsg.classList.toggle('is-ok', kind === 'ok');
+  }
+
+  var authLastFocused = null;
+  function openAuthModal(view) {
+    var e = syncState.els; if (!e || !e.modal) return;
+    authLastFocused = document.activeElement;
+    e.modal.classList.add('is-open');
+    e.modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setAuthMsg(''); setResetMsg(''); setNewPwMsg('');
+    if (view === 'newpw') setAuthView('newpw');
+    else if (syncState.session) setAuthView('account');
+    else setAuthView(view === 'signup' ? 'signup' : 'signin');
+  }
+  function closeAuthModal() {
+    var e = syncState.els; if (!e || !e.modal) return;
+    e.modal.classList.remove('is-open');
+    e.modal.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.modal.is-open, .zoom.is-open')) document.body.style.overflow = '';
+    if (authLastFocused && authLastFocused.focus) authLastFocused.focus();
+  }
+  function setAuthView(name) {
+    var e = syncState.els; if (!e) return;
+    e.signedIn.hidden = name !== 'account';
+    e.signedOut.hidden = !(name === 'signin' || name === 'signup');
+    e.reset.hidden = name !== 'reset';
+    e.newPw.hidden = name !== 'newpw';
+    var heads = {
+      signin: ['로그인하고 다른 기기에서도 이어 쓰기', '로그인은 선택이에요. 로그인하지 않아도 지금처럼 바로 카드를 만들 수 있고, 로그인하면 내 학생 목록과 최근 레슨 기록이 계정에 묶여 폰·태블릿·PC 어디서든 이어져요.'],
+      signup: ['로그인하고 다른 기기에서도 이어 쓰기', '이메일과 비밀번호만 정하면 바로 가입돼요. 로그인은 선택이며, 로그인하지 않아도 지금처럼 바로 쓸 수 있어요.'],
+      account: ['내 계정으로 동기화 중', '다른 기기에서 같은 이메일로 로그인하면 학생 목록 · 최근 레슨 기록 · 이용권이 그대로 이어져요.'],
+      reset: ['비밀번호 재설정', '가입한 이메일로 새 비밀번호를 정할 수 있는 링크를 보내 드려요.'],
+      newpw: ['새 비밀번호 정하기', '앞으로 이 비밀번호로 로그인해요.']
+    };
+    var hd = heads[name] || heads.signin;
+    if (e.title) e.title.textContent = hd[0];
+    if (e.lede) e.lede.textContent = hd[1];
+    if (name === 'signin' || name === 'signup') {
+      setAuthTab(name);
+      setTimeout(function () { try { e.email.focus(); } catch (err) {} }, 60);
+    } else if (name === 'reset') {
+      e.resetEmail.value = (e.email.value || '').trim() || (syncState.session ? syncState.session.email : '') || '';
+      setTimeout(function () { try { e.resetEmail.focus(); } catch (err) {} }, 60);
+    } else if (name === 'newpw') {
+      setTimeout(function () { try { e.newPw1.focus(); } catch (err) {} }, 60);
+    } else if (name === 'account') {
+      updateSyncUI();
+    }
+  }
+  function setAuthTab(tab) {
+    var e = syncState.els; if (!e) return;
+    syncState.tab = tab === 'signup' ? 'signup' : 'signin';
+    var signup = syncState.tab === 'signup';
+    Array.prototype.forEach.call(e.tabs, function (b) {
+      var on = b.getAttribute('data-auth-tab') === syncState.tab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    e.password2Field.hidden = !signup;
+    e.password.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+    e.submit.textContent = signup ? '회원가입' : '로그인';
+    e.forgotRow.hidden = signup;
+    e.emailNote.textContent = signup
+      ? '가입하면 바로 로그인되고, 이 기기의 기록이 계정으로 올라가요. 이메일은 동기화에만 쓰입니다.'
+      : '처음이신가요? 회원가입 탭에서 이메일과 비밀번호만 정하면 바로 시작돼요.';
+    setAuthMsg('');
+  }
+
+  function syncAfterLogin(kind) {
+    return syncReconcile().then(function () {
+      updateSyncUI();
+      setAuthView('account');
+      if (kind === 'signup') toast('가입 완료! 이 기기의 기록이 계정에 저장돼요');
+      else toast('로그인했어요. 다른 기기와 이어서 쓸 수 있어요');
+    });
+  }
+
+  function onAuthSubmit(ev) {
+    if (ev) ev.preventDefault();
+    var e = syncState.els; if (!e) return;
+    var email = String(e.email.value || '').trim().toLowerCase();
+    var pw = String(e.password.value || '');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAuthMsg('이메일 주소를 확인해 주세요.', 'err'); try { e.email.focus(); } catch (x) {} return; }
+    if (pw.length < 6) { setAuthMsg('비밀번호는 6자 이상으로 정해 주세요.', 'err'); try { e.password.focus(); } catch (x) {} return; }
+    var signup = syncState.tab === 'signup';
+    if (signup && pw !== String(e.password2.value || '')) { setAuthMsg('비밀번호 확인이 서로 달라요.', 'err'); try { e.password2.focus(); } catch (x) {} return; }
+    e.submit.disabled = true;
+    setAuthMsg(signup ? '가입하는 중…' : '로그인하는 중…', '');
+    var p = signup ? syncSignUp(email, pw) : syncSignIn(email, pw);
+    p.then(function (res) {
+      if (signup && res && res.session === false) {
+        setAuthMsg('가입 확인 메일을 보냈어요. 메일함의 링크를 누른 뒤 로그인해 주세요.', 'ok');
+        return;
+      }
+      e.password.value = '';
+      if (e.password2) e.password2.value = '';
+      return syncAfterLogin(signup ? 'signup' : 'signin');
+    }).catch(function (err) {
+      setAuthMsg(syncErrText(err), 'err');
+    }).then(function () {
+      e.submit.disabled = false;
+    });
+  }
+
+  function onResetSend() {
+    var e = syncState.els; if (!e) return;
+    var email = String(e.resetEmail.value || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setResetMsg('이메일 주소를 확인해 주세요.', 'err'); return; }
+    e.resetSend.disabled = true;
+    setResetMsg('메일을 보내는 중…', '');
+    var redirect = location.origin + location.pathname;
+    syncRecover(email, redirect).then(function () {
+      setResetMsg('재설정 메일을 보냈어요. 메일함의 링크를 누르면 새 비밀번호를 정할 수 있어요.', 'ok');
+    }).catch(function (err) {
+      setResetMsg(syncErrText(err), 'err');
+    }).then(function () {
+      e.resetSend.disabled = false;
+    });
+  }
+
+  function onNewPwSave() {
+    var e = syncState.els; if (!e) return;
+    var pw = String(e.newPw1.value || ''), pw2 = String(e.newPw2.value || '');
+    if (pw.length < 6) { setNewPwMsg('비밀번호는 6자 이상으로 정해 주세요.', 'err'); return; }
+    if (pw !== pw2) { setNewPwMsg('비밀번호 확인이 서로 달라요.', 'err'); return; }
+    e.newPwSave.disabled = true;
+    setNewPwMsg('저장하는 중…', '');
+    Promise.resolve(syncState.recoveryReady).then(function () {
+      return syncSetPassword(pw);
+    }).then(function () {
+      e.newPw1.value = ''; e.newPw2.value = '';
+      setNewPwMsg('');
+      toast('비밀번호를 바꿨어요');
+      return syncReconcile().then(function () {
+        updateSyncUI();
+        setAuthView(syncState.session ? 'account' : 'signin');
+      });
+    }).catch(function (err) {
+      setNewPwMsg(syncErrText(err), 'err');
+    }).then(function () {
+      e.newPwSave.disabled = false;
+    });
+  }
+
+  function syncParseHash(hash) {
+    var h = String(hash || '').replace(/^#/, '');
+    if (!h) return null;
+    var out = {};
+    h.split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+    });
+    return out;
+  }
+  function syncHandleRedirect() {
+    try {
+      var qs = new URLSearchParams(location.search);
+      if (qs.get('error_description') || qs.get('error_code')) {
+        var desc = qs.get('error_description') || '';
+        toast(/expired/i.test(desc) ? '링크가 만료됐어요. 다시 시도해 주세요.' : '로그인 링크를 처리하지 못했어요.');
+        qs.delete('error'); qs.delete('error_code'); qs.delete('error_description');
+        var q2 = qs.toString();
+        history.replaceState(null, '', location.pathname + (q2 ? '?' + q2 : '') + location.hash);
+      }
+    } catch (e) {}
+    var h = syncParseHash(location.hash);
+    if (!h || !h.access_token || h.type !== 'recovery') return;
+    syncState.session = {
+      access_token: h.access_token,
+      refresh_token: h.refresh_token || '',
+      expires_at: Date.now() + (Number(h.expires_in) || 3600) * 1000,
+      user_id: '',
+      email: ''
+    };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {}
+    syncState.recoveryReady = syncFetch('/auth/v1/user', { token: h.access_token }).then(function (u) {
+      if (u && u.id) {
+        syncState.session.user_id = u.id;
+        syncState.session.email = u.email || '';
+        syncStoreSession();
+        updateSyncUI();
+      }
+    }).catch(function () {});
+    updateSyncUI();
+    openAuthModal('newpw');
+  }
+
+  function syncBindUI() {
+    var e = syncState.els;
+    if (e.chip) e.chip.addEventListener('click', function () { openAuthModal(); });
+    if (e.proBtn) e.proBtn.addEventListener('click', function () { try { closeModal(); } catch (err) {} openAuthModal(); });
+    if (!e.modal) return;
+    Array.prototype.forEach.call(e.modal.querySelectorAll('[data-auth-close]'), function (el) {
+      el.addEventListener('click', closeAuthModal);
+    });
+    Array.prototype.forEach.call(e.tabs, function (tab) {
+      tab.addEventListener('click', function () { setAuthTab(tab.getAttribute('data-auth-tab')); });
+    });
+    if (e.form) e.form.addEventListener('submit', onAuthSubmit);
+    if (e.forgotBtn) e.forgotBtn.addEventListener('click', function () { setAuthView('reset'); });
+    if (e.resetBack) e.resetBack.addEventListener('click', function () { setAuthView('signin'); });
+    if (e.resetSend) e.resetSend.addEventListener('click', onResetSend);
+    if (e.newPwSave) e.newPwSave.addEventListener('click', onNewPwSave);
+    if (e.syncNow) e.syncNow.addEventListener('click', function () {
+      e.syncNow.disabled = true;
+      syncReconcile({ manual: true }).then(function () {
+        e.syncNow.disabled = false;
+        updateSyncUI();
+        if (syncState.status !== 'error') toast('동기화했어요');
+      });
+    });
+    if (e.changePw) e.changePw.addEventListener('click', function () { setNewPwMsg(''); setAuthView('newpw'); });
+    if (e.signOut) e.signOut.addEventListener('click', function () {
+      syncSignOut().then(function () {
+        closeAuthModal();
+      });
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && e.modal.classList.contains('is-open')) closeAuthModal();
+    });
+    window.addEventListener('resize', function () { updateSyncUI(); });
+  }
+
+  function syncBoot() {
+    syncState.els = {
+      chip: document.getElementById('syncChip'),
+      chipText: document.getElementById('syncChipText'),
+      proBtn: document.getElementById('proSyncBtn'),
+      proDesc: document.getElementById('proSyncDesc'),
+      modal: document.getElementById('authModal'),
+      title: document.getElementById('authTitle'),
+      lede: document.getElementById('authLede'),
+      signedIn: document.getElementById('authSignedIn'),
+      signedOut: document.getElementById('authSignedOut'),
+      reset: document.getElementById('authReset'),
+      newPw: document.getElementById('authNewPw'),
+      tabs: document.querySelectorAll('[data-auth-tab]'),
+      form: document.getElementById('authForm'),
+      email: document.getElementById('authEmail'),
+      password: document.getElementById('authPassword'),
+      password2Field: document.getElementById('authPassword2Field'),
+      password2: document.getElementById('authPassword2'),
+      submit: document.getElementById('authSubmit'),
+      msg: document.getElementById('authMsg'),
+      forgotRow: document.getElementById('authForgotRow'),
+      forgotBtn: document.getElementById('authForgotBtn'),
+      emailNote: document.getElementById('authEmailNote'),
+      resetEmail: document.getElementById('authResetEmail'),
+      resetMsg: document.getElementById('authResetMsg'),
+      resetSend: document.getElementById('authResetSend'),
+      resetBack: document.getElementById('authResetBack'),
+      newPw1: document.getElementById('authNewPw1'),
+      newPw2: document.getElementById('authNewPw2'),
+      newPwMsg: document.getElementById('authNewPwMsg'),
+      newPwSave: document.getElementById('authNewPwSave'),
+      accountEmail: document.getElementById('authAccountEmail'),
+      accountStatus: document.getElementById('authAccountStatus'),
+      syncNow: document.getElementById('authSyncNow'),
+      changePw: document.getElementById('authChangePw'),
+      signOut: document.getElementById('authSignOut')
+    };
+    syncState.session = syncLoadSession();
+    syncState.meta = syncLoadMeta();
+    if (syncState.session && !syncState.meta.owner) { syncState.meta.owner = syncState.session.user_id; syncStoreMeta(); }
+    syncSeedLocalTs();
+    syncState.lastStudentsRaw = syncRawGet(LS_STUDENTS);
+    localChangeHook = syncOnLocalChange;
+    syncBindUI();
+    syncHandleRedirect();
+    updateSyncUI();
+    if (syncState.session) syncReconcile({ silent: true });
+  }
+
+  /* 동기화 병합 결과를 화면에 바로 반영한다 (페이지를 새로고침하지 않는다) */
+  function refreshAfterSync() {
+    var savedTheme = safeGet(LS_THEME);
+    var themeId = (savedTheme && THEMES[savedTheme] && themeSetOf(savedTheme)) ? savedTheme : DEFAULT_THEME;
+    state.theme = themeId;
+    state.set = themeSetOf(themeId);
+    if (state.set) state.themeBySet[state.set] = themeId;
+    renderThemeSets();
+    renderThemeButtons();
+    var savedStyle = safeGet(LS_RECITAL_STYLE);
+    state.recitalStyle = RECITAL_STYLE_IDS.indexOf(savedStyle) >= 0 ? savedStyle : DEFAULT_RECITAL_STYLE;
+    renderRecitalStyles();
+    var savedSubject = safeGet(LS_SUBJECT);
+    state.subject = subjectById(savedSubject) ? savedSubject : (SUBJECTS[0] ? SUBJECTS[0].id : state.subject);
+    renderSubjectTabs();
+    renderNotePresets();
+    renderNoteCustomChips();
+    renderMissionPresets();
+    renderBillPresets();
+    renderRecitalPresets();
+    restoreAccount();
+    var savedMode = safeGet(LS_MODE);
+    setMode(MODES.indexOf(savedMode) >= 0 ? savedMode : 'lesson', { silent: true, noExample: true });
+    state.plan = readPlan();
+    updatePlan();
+    loadStudents();
+    if (window.lessonCard) window.lessonCard.students = state.students;
+    renderStudentChips();
+    if (!loadDraft()) updateDateHint();
+    updateLogoUI();
+    loadLogo();
+    render();
+  }
+
   function init() {
     els = {
       studio: null, teacher: null, student: null, date: null, session: null, piece: null,
@@ -12291,8 +13386,19 @@
       applyLicenseCode: applyLicenseCode,
       licenseCode: function () { return safeGet(LS_LICENSE) || ''; },
       proExpiresAt: function () { var t = proExpiryMs(); return t ? new Date(t).toISOString() : null; },
-      tossEnabled: TOSS_LIVE_ENABLED
+      tossEnabled: TOSS_LIVE_ENABLED,
+      refreshAfterSync: refreshAfterSync,
+      auth: {
+        session: function () { return syncState.session; },
+        user: function () { return syncState.session ? { id: syncState.session.user_id, email: syncState.session.email } : null; },
+        status: function () { return syncState.status; },
+        syncNow: function () { return syncReconcile({ manual: true }); },
+        pushNow: function () { return syncPushNow(); },
+        open: openAuthModal,
+        close: closeAuthModal
+      }
     };
+    syncBoot();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

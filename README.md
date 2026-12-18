@@ -630,3 +630,28 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 
 
 
+
+---
+
+## 12. 선택 로그인 · 기기 간 동기화 — Supabase (2026-12-18)
+
+로그인은 **선택**입니다. 로그인하지 않으면 지금까지처럼 모든 데이터가 브라우저 localStorage에만 남고 서버 요청은 0건입니다. 이메일+비밀번호로 로그인하면 내 학생·최근 레슨 초안·로고·계좌·테마·PRO 이용권 상태가 **내 계정 전용 동기화 저장소**에 자동 저장되고, 다른 기기에서 같은 이메일로 로그인하면 이어집니다.
+
+### Supabase 구성 (프로젝트 `lessoncard`, ref `zwdzrmyaflljjwspfkdy`, Northeast Asia (Seoul) `ap-northeast-2`, Free)
+- URL `https://zwdzrmyaflljjwspfkdy.supabase.co` · 공개 키(publishable `sb_publishable_…`)는 `index.html`의 `SYNC_KEY`에만 넣습니다. **service_role/secret 키는 절대 파일에 넣지 않습니다.**
+- 테이블 `public.user_sync`: `user_id uuid pk → auth.users(id) on delete cascade`, `payload jsonb`, `updated_at timestamptz`. RLS 켜짐 + `auth.uid() = user_id` 본인만 select/insert/update.
+- Authentication > Providers > Email: **Confirm email 끔**(가입 즉시 로그인). URL Configuration: Site URL `https://lessoncard.kr`, Redirect URLs `https://lessoncard.kr/**` 와 `https://lessoncard.kr`(비밀번호 재설정 링크용).
+- SDK 없이 공식 REST(Auth `/auth/v1/*`, PostgREST `/rest/v1/user_sync`)를 `fetch`로 직접 호출합니다 — 게스트에게는 외부 스크립트를 내려주지 않습니다.
+
+### index.html 구현 (검색: `4. 선택 로그인`)
+- 진입점: 헤더 우측 칩 `#syncChip`(게스트 "로그인 · 동기화" / 로그인 "이메일앞부분 · 동기화됨", 600px 이하는 "로그인"/"동기화됨") + PRO 요금제 모달의 `#proSyncBox`.
+- 모달 `#authModal`: 로그인/회원가입 탭, 비밀번호 재설정 메일 보내기, 재설정 링크로 돌아온 `#access_token…&type=recovery` 해시를 읽어 새 비밀번호 설정, 로그인 후 계정 화면(지금 동기화 · 비밀번호 바꾸기 · 로그아웃).
+- 동기화 대상 키 `SYNC_KEYS`: students, draft, logo, account, theme, themeset, subject, mode, cardStyle, recitalStyle, customTags, missionPhrases, notePhrases, plan, proExpiresAt, license. `usage`·`warmUsage`(기기별 사용량)는 제외.
+- `safeSet/safeRemove`의 `localChangeHook`으로 로컬 변경을 감지 → 1.2초 debounce 로 `user_sync` upsert(`Prefer: resolution=merge-duplicates`).
+- 로그인 직후·앱 시작 시 `syncReconcile`: 서버가 비면 로컬 업로드, 로컬이 없으면 서버 내려받기, 둘 다 있으면 병합 — 학생은 이름 기준 합집합(같은 학생은 `savedAt` 최신), 삭제는 tombstone(`del` 맵 시각 비교)으로 전파, 나머지 키는 키별 `ts` 최신 우선, PRO 이용권은 더 센 것(평생 > 늦은 만료 > 무료). 샘플 학생(박하은·한지우)과 예시 초안은 계정 데이터로 올리지 않습니다. 병합 결과는 새로고침 없이 `refreshAfterSync()`로 화면에 바로 반영.
+- 로그아웃: 세션만 지우고 로컬 기록 유지. 다른 계정이 로그인됐던 브라우저에서는 합칠지/새 계정만 불러올지 `confirm`으로 묻습니다.
+- 약관 제3조·제8조, 개인정보처리방침 §1·§2·§3·§4·§5·§6·§7·§8, 푸터·사용법 문구를 "로그인하지 않으면 로컬만 / 로그인하면 내 계정 동기화 저장소(Supabase, 서울)"에 맞게 고침(시행일 2026-12-18).
+
+### 검증 (Playwright, 로컬)
+- 게스트(무로그인): 콘솔 오류 0, supabase 요청 0건, 카드 작성·학생 기록 저장·PNG 저장 정상, 320·360·1280px 가로 넘침 0.
+- 테스트 계정 회원가입 → 업로드 → 새로고침 유지 → 새 기기(360px) 로그인·복원 → 학생 추가/삭제 전파 → 로그아웃 → 재로그인 47/47 통과. 비밀번호 재설정·재설정 링크·만료 링크 UI 16/16 통과(네트워크 mock). 테스트 계정은 검증 후 `auth.users`에서 삭제.
