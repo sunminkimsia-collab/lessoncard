@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>음악 기호 20종 5초 비유 카드 &amp; 인쇄용 A4 PDF · 레슨카드 선생님 자료실</title>
-<meta name="description" content="초등 피아노 선생님을 위한 음악 기호 20종 5초 비유 카드. 스타카토·크레센도·페달 3종은 무료로, 나머지 17종과 레슨실 출력용 A4 PDF 2종(수업 카드 5쪽·A4 벽보 2쪽)은 레슨카드 PRO 이용권으로 바로 내려받으세요.">
+<meta name="description" content="초등 피아노 선생님을 위한 음악 기호 20종 5초 비유 카드. 스타카토부터 리타르단도까지 20종 모두를 웹에서 무료로 보고, 레슨실 출력용 A4 PDF 2종(수업 카드 5쪽·A4 벽보 2쪽)은 레슨카드 PRO 이용권으로 바로 내려받으세요.">
 <meta name="theme-color" content="#F7F4EE">
 <link rel="canonical" href="https://lessoncard.kr/symbols.html">
 
@@ -26,7 +26,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://lessoncard.kr/symbols.html">
 <meta property="og:title" content="아이들이 자꾸 헷갈려 하는 음악 기호 20종 · 5초 비유 카드">
-<meta property="og:description" content="무료 맛보기 3종 + PRO 17종 · 레슨실 출력용 인쇄 A4 PDF 2종 — 레슨카드 선생님 자료실 Vol.2">
+<meta property="og:description" content="웹 20종 전체 무료 공개 · 인쇄용 A4 PDF 2종 PRO 전용 — 레슨카드 선생님 자료실 Vol.2">
 <meta property="og:image" content="https://lessoncard.kr/symbols-og.png">
 <meta property="og:image:secure_url" content="https://lessoncard.kr/symbols-og.png">
 <meta property="og:image:type" content="image/png">
@@ -35,7 +35,7 @@
 <meta property="og:image:alt" content="아이들이 자꾸 헷갈려 하는 음악 기호 20종 · 5초 비유 카드 — 레슨카드 선생님 자료실">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="아이들이 자꾸 헷갈려 하는 음악 기호 20종 · 5초 비유 카드">
-<meta name="twitter:description" content="무료 맛보기 3종 + PRO 17종 · 인쇄용 A4 PDF 2종 — 레슨카드 선생님 자료실">
+<meta name="twitter:description" content="웹 20종 전체 무료 공개 · 인쇄용 A4 PDF 2종 PRO 전용 — 레슨카드 선생님 자료실">
 <meta name="twitter:image" content="https://lessoncard.kr/symbols-og.png">
 <meta name="twitter:image:alt" content="음악 기호 20종 · 5초 비유 카드">
 
@@ -150,7 +150,7 @@
 
   /* ── 공통 ───────────────────────────────────────────────── */
   .wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-  #free,#pro,#pro-grid,#pro-downloads,#how,#faq{scroll-margin-top:74px}
+  #cards,#pro,#pro-downloads,#how,#faq{scroll-margin-top:74px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;
@@ -245,7 +245,7 @@
     .hero-actions .btn{flex:1 1 100%}
   }
 
-  /* ── 무료 맛보기 3종 ─────────────────────────────────────── */
+  /* ── 무료 공개 카드 20종 ───────────────────────────────────── */
   .free-sec{padding:clamp(26px,4vw,42px) 0 clamp(8px,1.5vw,14px)}
   .free-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0}
   @media (min-width:760px){.free-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
@@ -334,28 +334,6 @@
   .pro-state b{color:#FBF4E0;font-weight:700}
   .pass-note{margin:0;font-size:11.6px;line-height:1.6;color:rgba(243,239,228,.58)}
 
-  .pro-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0 0}
-  @media (min-width:640px){.pro-grid{grid-template-columns:repeat(2,1fr)}}
-  @media (min-width:960px){.pro-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
-  .scard{
-    position:relative;display:flex;flex-direction:column;overflow:hidden;
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-    padding:clamp(16px,2.3vw,20px);box-shadow:var(--shadow-sm);
-    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-  }
-  .scard::before{
-    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;
-    background:linear-gradient(90deg,var(--gold) 0%,#C79B64 60%,var(--pine-2) 100%);opacity:.85;
-  }
-  body.is-pro .scard::before{background:linear-gradient(90deg,var(--pine) 0%,var(--pine-2) 55%,var(--gold) 100%);opacity:.92}
-  body:not(.is-pro) .scard{cursor:pointer}
-  body:not(.is-pro) .scard:hover{border-color:var(--gold-line);box-shadow:var(--shadow);transform:translateY(-2px)}
-  .scard-head{display:flex;align-items:center;gap:6px}
-  .scard-head .fno{background:#FFF8EC;border-color:var(--gold-line);color:var(--gold-deep)}
-  .stag{
-    display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;
-    background:#F6F2EA;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink-2);
-  }
   .lock-flag{
     margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;
     background:#F4EFE5;border:1px solid var(--line-2);font-size:10.8px;font-weight:700;color:#7C7166;letter-spacing:.01em;white-space:nowrap;
@@ -364,28 +342,6 @@
     margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;
     background:var(--pine-soft);border:1px solid var(--pine-line);font-size:10.8px;font-weight:700;color:var(--pine);letter-spacing:.01em;white-space:nowrap;
   }
-  .scard-main{display:flex;align-items:center;gap:12px;margin-top:12px}
-  .scard-tile{width:58px;height:58px;border-radius:16px}
-  .scard-tile .sym-svg{width:40px;height:40px}
-  .scard-tile .sym-svg.sym-wide{width:50px;height:19px}
-  .scard-tile .sym-ped{font-size:20px}
-  .scard-tile .sym-dyn{font-size:30px}
-  .scard-info{min-width:0}
-  .scard h3{margin:0;font-family:var(--font-display);font-weight:700;font-size:15.8px;line-height:1.35;letter-spacing:-.025em}
-  .ssub{margin:3px 0 0;font-size:11.4px;font-weight:600;color:var(--gold-deep)}
-  .scard-quote-wrap{position:relative;margin-top:12px}
-  .scard-quote{margin:0;font-family:var(--font-display);font-weight:700;font-size:14.8px;line-height:1.55;letter-spacing:-.03em;min-height:3.1em}
-  .scard-point{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line-2);font-size:12.2px;font-weight:600;color:var(--ink-2);line-height:1.5}
-  .scard-point b{color:var(--gold-deep)}
-  .reveal{transition:filter .25s ease,opacity .25s ease}
-  body:not(.is-pro) .reveal{filter:blur(5.5px);opacity:.78;user-select:none;-webkit-user-select:none;pointer-events:none}
-  .lock-veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  .lock-veil > span{
-    display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
-    background:rgba(255,253,249,.92);border:1px solid var(--gold-line);box-shadow:var(--shadow-sm);
-    font-size:11.4px;font-weight:700;color:#6E4F2C;white-space:nowrap;
-  }
-
   .pro-cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 0;text-align:center}
   .pro-cta .btn{width:100%;max-width:560px}
   .pro-cta-note{margin:0;font-size:11.9px;color:var(--muted);line-height:1.6}
@@ -647,15 +603,14 @@
     <div class="hero-inner">
       <span class="gift-kicker"><span class="gi" aria-hidden="true">🎹</span> 초등 피아노 선생님을 위한 5초 비유 카드</span>
       <h1>아이들이 자꾸 헷갈려 하는 음악 기호 <em>20종</em><br>· 5초 비유 카드</h1>
-      <p class="lede">릴스에 나온 3종은 무료로 바로 보고, 나머지 17종 + 레슨실 출력용 A4 PDF 세트는 PRO 이용권으로 바로 내려받을 수 있어요.</p>
+      <p class="lede">스타카토부터 리타르단도까지 음악 기호 20종의 5초 비유와 레슨 포인트를 웹에서 전부 무료로 볼 수 있어요. 레슨실에서 뽑아 쓰는 인쇄용 A4 PDF 2종은 PRO 이용권으로 바로 내려받으세요.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="#free">무료 3종 먼저 보기 <span aria-hidden="true">↓</span></a>
-        <a class="btn btn-outline btn-lg" href="#pro">PRO 17종 + A4 PDF 보기</a>
+        <a class="btn btn-primary btn-lg" href="#cards">무료 20종 카드 전체 보기 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-outline btn-lg" href="#pro">PRO · 인쇄용 A4 PDF 2종 보기</a>
       </div>
       <ul class="facts">
-        <li>무료 맛보기 3종</li>
-        <li class="is-pro">PRO · 5초 비유 카드 17종</li>
-        <li class="is-pro">PRO · A4 PDF 2종 (벽보 2쪽 · 카드 5쪽)</li>
+        <li>웹 20종 카드 전체 무료 공개</li>
+        <li class="is-pro">PRO · 인쇄용 A4 PDF 2종 (수업 카드 5쪽 · 벽보 2쪽)</li>
         <li class="is-pro">오픈 특가 월 4,900원</li>
       </ul>
     </div>
@@ -674,13 +629,13 @@
     </svg>
   </section>
 
-  <!-- ── 무료 맛보기 3종 ────────────────────────────────── -->
-  <section class="free-sec" id="free">
+  <!-- ── 음악 기호 20종 전체 무료 공개 ─────────────────────── -->
+  <section class="free-sec" id="cards">
     <div class="wrap">
       <div class="sec-head">
-        <p class="sec-eyebrow">Free taste</p>
-        <h2>릴스에 나온 3종, 무료로 먼저 써 보세요</h2>
-        <p>아이들이 매일 헷갈려 하는 기호 3가지예요. 카드의 비유 한 줄을 그대로 읽어 주기만 해 보세요. 나머지 17종도 같은 방식의 카드예요.</p>
+        <p class="sec-eyebrow">Free cards</p>
+        <h2>음악 기호 20종, 웹에서 전부 무료로 보세요</h2>
+        <p>1번 스타카토부터 20번 리타르단도까지 20종 모두의 5초 비유와 레슨 포인트가 열려 있어요. 카드의 비유 한 줄을 그대로 읽어 주기만 해 보세요.</p>
       </div>
       <div class="free-grid">
         <article class="fcard" data-free-card>
@@ -725,28 +680,266 @@
           <p class="fquote">“종을 치면 <span class="hl">댕~~</span> 하고 소리가 길게 울려 퍼지듯이!”</p>
           <p class="fpoint"><b>포인트</b> · 여운 길게 — 건반에서 손을 떼도 소리가 계속 울리게 하기</p>
         </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">04</span>
+            <span class="ftag">셈여림</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg sym-wide" viewBox="0 0 84 32" fill="none" aria-hidden="true"><path d="M3 7 L81 16 L3 25" fill="none" stroke="#B25E1F" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="round"/></svg></div>
+          <div class="fbody">
+            <h3>데크레센도 (&gt;)</h3>
+            <p class="fsub">Decrescendo · 점점 작게</p>
+          </div>
+          <p class="fquote">“기차가 <span class="hl">터널</span> 속으로 점점 멀어지는 소리!”</p>
+          <p class="fpoint"><b>포인트</b> · 점점 작게 — 소리가 점점 멀어져요</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">05</span>
+            <span class="ftag">주법</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="17" cy="48" rx="8.5" ry="6.4" transform="rotate(-20 17 48)" fill="#1D1A16"/><path d="M24 46 L24 24" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="43" cy="45" rx="8.5" ry="6.4" transform="rotate(-20 43 45)" fill="#1D1A16"/><path d="M50 43 L50 21" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M15 17 C22 4, 45 4, 52 15" fill="none" stroke="#B25E1F" stroke-width="4.6" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>이음줄 (슬러)</h3>
+            <p class="fsub">Slur · 끊지 않고 한 번에</p>
+          </div>
+          <p class="fquote">“<span class="hl">스케이트</span> 타고 얼음 위를 매끄럽게 쓱—”</p>
+          <p class="fpoint"><b>포인트</b> · 매끄럽게 이어서 — 여러 음을 부드럽게 한 번에</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">06</span>
+            <span class="ftag">리듬</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="16" cy="44" rx="8.5" ry="6.4" transform="rotate(-20 16 44)" fill="#1D1A16"/><path d="M23 42 L23 20" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="44" cy="44" rx="8.5" ry="6.4" transform="rotate(-20 44 44)" fill="#1D1A16"/><path d="M51 42 L51 20" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M24 53 C28 61, 38 61, 42 53" fill="none" stroke="#B25E1F" stroke-width="4.6" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>붙임줄 (타이)</h3>
+            <p class="fsub">Tie · 같은 음을 길게</p>
+          </div>
+          <p class="fquote">“같은 음 친구 둘이 <span class="hl">손잡고</span>, 한 번만 소리 내기!”</p>
+          <p class="fpoint"><b>포인트</b> · 길게 이어서 — 두 음을 하나로 합쳐 길게</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">07</span>
+            <span class="ftag">셈여림</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><span class="sym-dyn">f</span></div>
+          <div class="fbody">
+            <h3>포르테 (f)</h3>
+            <p class="fsub">Forte · 크게</p>
+          </div>
+          <p class="fquote">“<span class="hl">사자</span>처럼 당당하고 크게!”</p>
+          <p class="fpoint"><b>포인트</b> · 크게 — 힘차고 당당한 소리</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">08</span>
+            <span class="ftag">셈여림</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><span class="sym-dyn">p</span></div>
+          <div class="fbody">
+            <h3>피아노 (p)</h3>
+            <p class="fsub">Piano · 작게</p>
+          </div>
+          <p class="fquote">“<span class="hl">아기 고양이</span> 발걸음처럼 살금살금!”</p>
+          <p class="fpoint"><b>포인트</b> · 작게 — 소곤소곤 여린 소리</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">09</span>
+            <span class="ftag">셈여림</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><span class="sym-dyn">mf</span></div>
+          <div class="fbody">
+            <h3>메조포르테 (mf)</h3>
+            <p class="fsub">Mezzo-forte · 보통 크기</p>
+          </div>
+          <p class="fquote">“교실에서 선생님이 말하는 <span class="hl">보통 목소리</span>!”</p>
+          <p class="fpoint"><b>포인트</b> · 보통 크기 — 너무 작지도, 크지도 않게</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">10</span>
+            <span class="ftag">표현</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M12 39 A20 20 0 0 1 52 39" fill="none" stroke="#1D1A16" stroke-width="4.6" stroke-linecap="round"/><circle cx="32" cy="45" r="4.6" fill="#B25E1F"/></svg></div>
+          <div class="fbody">
+            <h3>페르마타 (늘임표)</h3>
+            <p class="fsub">Fermata · 잠깐 늘려서</p>
+          </div>
+          <p class="fquote">“<span class="hl">생일 축하합니다아~~</span> 끝음 길게 늘여 주듯이!”</p>
+          <p class="fpoint"><b>포인트</b> · 2배쯤 늘이기 — 원래 박자보다 2배쯤 넉넉하게 늘여 주기</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">11</span>
+            <span class="ftag">악보 기호</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="4.2" fill="#B25E1F"/><circle cx="24" cy="40" r="4.2" fill="#B25E1F"/><path d="M33 13 L33 51" stroke="#1D1A16" stroke-width="2.6" stroke-linecap="round"/><path d="M42 12 L42 52" stroke="#1D1A16" stroke-width="5.0" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>도돌이표</h3>
+            <p class="fsub">Repeat · 처음으로 되돌아가기</p>
+          </div>
+          <p class="fquote">“아쉬우니까 <span class="hl">한 번 더</span>! 타임머신 버튼!”</p>
+          <p class="fpoint"><b>포인트</b> · 다시 한 번 — 표시한 곳부터 한 번 더</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">12</span>
+            <span class="ftag">리듬</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="25" cy="46" rx="11" ry="8" transform="rotate(-20 25 46)" fill="#FFFBF3" stroke="#1D1A16" stroke-width="3.4"/><path d="M35.6 44 L35.6 14" stroke="#1D1A16" stroke-width="3.2" stroke-linecap="round"/><circle cx="48" cy="45" r="4.4" fill="#B25E1F"/></svg></div>
+          <div class="fbody">
+            <h3>점2분음표 (3박자)</h3>
+            <p class="fsub">Dotted Half Note · 3박</p>
+          </div>
+          <p class="fquote">“<span class="hl">하나·둘·셋</span>! 세 걸음 걷는 동안 기다리기”</p>
+          <p class="fpoint"><b>포인트</b> · 3박 — 세 박 동안 길게</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">13</span>
+            <span class="ftag">리듬</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="18" cy="47" rx="8.5" ry="6.4" transform="rotate(-20 18 47)" fill="#1D1A16"/><path d="M25 45 L25 21" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="45" cy="45" rx="8.5" ry="6.4" transform="rotate(-20 45 45)" fill="#1D1A16"/><path d="M52 43 L52 19" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M25 21 L52 19 L52 27 L25 29 Z" fill="#B25E1F"/></svg></div>
+          <div class="fbody">
+            <h3>8분음표 두 개 (티티)</h3>
+            <p class="fsub">Two Eighth Notes · 한 박에 둘</p>
+          </div>
+          <p class="fquote">“<span class="hl">똑딱똑딱</span> 빠른 발걸음 둘이 짝꿍!”</p>
+          <p class="fpoint"><b>포인트</b> · 한 박을 반으로 — 한 박에 두 번 톡톡</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">14</span>
+            <span class="ftag">음높이</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M26 10 L22 54 M41 10 L37 54" stroke="#B25E1F" stroke-width="4.2" stroke-linecap="round"/><path d="M14 26 L50 22 M14 42 L50 38" stroke="#B25E1F" stroke-width="4.8" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>샵 (#)</h3>
+            <p class="fsub">Sharp · 반음 올려</p>
+          </div>
+          <p class="fquote">“계단 반 칸 위로 <span class="hl">껑충</span>!”</p>
+          <p class="fpoint"><b>포인트</b> · 반음 올라가 — 바로 위 검은건반 소리</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">15</span>
+            <span class="ftag">음높이</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M24 10 L24 52" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round"/><path d="M24 32 C33 25, 46 27, 46 38 C46 47, 35 51, 24 52" fill="none" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="fbody">
+            <h3>플랫 (♭)</h3>
+            <p class="fsub">Flat · 반음 내려</p>
+          </div>
+          <p class="fquote">“미끄럼틀 타고 반 칸 아래로 <span class="hl">스르륵</span>!”</p>
+          <p class="fpoint"><b>포인트</b> · 반음 내려가 — 바로 아래 검은건반 소리</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">16</span>
+            <span class="ftag">음높이</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M24 10 L24 41 M40 23 L40 54" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round"/><path d="M24 27 L40 23 M24 41 L40 37" stroke="#B25E1F" stroke-width="5.0" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>제자리표 (♮)</h3>
+            <p class="fsub">Natural · 원래 음으로</p>
+          </div>
+          <p class="fquote">“<span class="hl">마법 풀기 버튼</span>! 원래 흰건반으로 돌아와~”</p>
+          <p class="fpoint"><b>포인트</b> · 제자리로 — 임시표(샵·플랫) 효과를 풀고 원래 음으로 치기</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">17</span>
+            <span class="ftag">셈여림</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="52" rx="9.5" ry="7.2" transform="rotate(-20 32 52)" fill="#1D1A16"/><path d="M41 50 L41 24" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M15 9 L47 18 L15 27" fill="none" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="fbody">
+            <h3>악센트 (&gt;)</h3>
+            <p class="fsub">Accent · 그 음만 힘있게</p>
+          </div>
+          <p class="fquote">“그 음 하나만 딱! 무대 위 <span class="hl">스포트라이트</span> 비추듯이!”</p>
+          <p class="fpoint"><b>포인트</b> · 한 음만 강조 — 특정 한 음만 또렷하고 힘 있게 치기 — 크레센도(&lt;)와 헷갈리지 않게 주의!</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">18</span>
+            <span class="ftag">주법</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="39" rx="13" ry="9" transform="rotate(-20 32 39)" fill="#1D1A16"/><path d="M44.5 37.5 L44.5 7" stroke="#1D1A16" stroke-width="3.6" stroke-linecap="round"/><path d="M18 56.4 L46 56.4" stroke="#B25E1F" stroke-width="4.8" stroke-linecap="round"/></svg></div>
+          <div class="fbody">
+            <h3>테누토 (—)</h3>
+            <p class="fsub">Tenuto · 끝까지 꾹 눌러서</p>
+          </div>
+          <p class="fquote">“빈칸 없이 끝까지 <span class="hl">꾹—</span> 눌러서 다 채워 주기!”</p>
+          <p class="fpoint"><b>포인트</b> · 끝까지 꾹 — 음표 길이만큼 꽉 채워서 정성껏 눌러 주기</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">19</span>
+            <span class="ftag">음높이</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><span class="sym-dyn">8va</span></div>
+          <div class="fbody">
+            <h3>옥타브 기호 (8va)</h3>
+            <p class="fsub">8va · 한 옥타브 위에서</p>
+          </div>
+          <p class="fquote">“<span class="hl">한 층 위 아파트</span>로 이사 가서 치기!”</p>
+          <p class="fpoint"><b>포인트</b> · 한 옥타브 위로 — 적힌 음보다 한 옥타브(8도) 위에서 치기</p>
+        </article>
+        <article class="fcard" data-free-card>
+          <div class="fcard-head">
+            <span class="fno">20</span>
+            <span class="ftag">표현</span>
+            <span class="ffree">무료 공개</span>
+          </div>
+          <div class="tile ftile"><span class="sym-ped">rit<i>.</i></span></div>
+          <div class="fbody">
+            <h3>리타르단도 (rit.)</h3>
+            <p class="fsub">Ritardando · 점점 느리게</p>
+          </div>
+          <p class="fquote">“목적지 도착 전에 차가 <span class="hl">천천히 속도 줄이듯이</span>!”</p>
+          <p class="fpoint"><b>포인트</b> · 점점 느리게 — 곡이나 문단 끝에서 점점 느리게</p>
+        </article>
       </div>
       <div class="taster-tip">
-        <p>🎬 릴스에서 <b>‘상식’</b> 댓글로 받은 저장용 정리 카드와 같은 3종이에요. 아이 반응이 좋았다면, 아래 <b>PRO 17종 카드</b>도 확인해 보세요.</p>
-        <a class="btn btn-outline btn-sm" href="#pro">PRO 17종 보기 ↓</a>
+        <p>🎬 릴스에서 <b>‘상식’</b> 댓글로 받은 저장용 정리 카드(스타카토·크레센도·페달)도 이 안에 있어요. 20종 전체를 웹에서 무료로 보시고, 레슨실에서 뽑아 쓰는 <b>인쇄용 A4 PDF 2종</b>도 확인해 보세요.</p>
+        <a class="btn btn-outline btn-sm" href="#pro">PRO · A4 PDF 2종 보기 ↓</a>
       </div>
     </div>
   </section>
 
-  <!-- ── PRO 17종 + A4 PDF ───────────────────────────────── -->
+  <!-- ── PRO: 인쇄용 A4 PDF 2종 전용 ──────────────────────── -->
   <section class="pro" id="pro">
     <div class="wrap">
       <div class="sec-head">
         <p class="sec-eyebrow">LessonCard Pro</p>
-        <h2>나머지 17종 + 인쇄용 A4 PDF 세트</h2>
-        <p>잠금을 풀면 17종 카드 전체가 바로 열리고, 레슨실에서 그대로 뽑아 쓰는 A4 PDF 2종(수업 카드 5쪽 · 벽보 2쪽)을 내려받을 수 있어요.</p>
+        <h2>인쇄용 A4 PDF 2종은 PRO 전용이에요</h2>
+        <p>웹의 20종 카드는 무료로 모두 볼 수 있어요. 레슨실에서 그대로 뽑아 쓰는 A4 PDF 2종(수업 카드 5쪽 · 벽보 2쪽)은 PRO 이용권으로 내려받을 수 있어요.</p>
       </div>
 
       <div class="pro-pass">
         <div>
           <span class="pro-badge">LessonCard Pro</span>
-          <h2><span>음악 기호 20종 전체 카드</span><span>+ 인쇄용 A4 PDF 2종</span></h2>
-          <p class="pass-lede">남은 17종의 5초 비유와 레슨 포인트가 전부 열리고, 오려서 쓰는 수업 카드·학원 벽보 PDF까지 바로 내려받을 수 있어요. 레슨카드 PRO의 카드 만들기 기능도 함께 열립니다.</p>
+          <h2><span>인쇄용 A4 PDF 2종</span><span>+ 레슨카드 PRO 기능</span></h2>
+          <p class="pass-lede">오려서 쓰는 수업 카드 20장과 학원 벽보 2장을 A4로 바로 뽑아 쓰는 PDF 2종이 열리고, 레슨카드 PRO의 카드 만들기 기능도 함께 열립니다.</p>
           <div class="pro-price" data-free-only>
             <span class="now">월 4,900원</span>
             <s>6,900원</s>
@@ -754,394 +947,17 @@
           </div>
         </div>
         <div class="pass-side">
-          <p class="pro-state" id="proState">아직 PRO가 아니에요 · 무료 맛보기 3종으로 먼저 확인해 보세요</p>
-          <button class="btn btn-gold" type="button" data-free-only data-open-pro>4,900원 PRO로 전체 20종 + A4 PDF 바로 열기 <span class="arw" aria-hidden="true">→</span></button>
+          <p class="pro-state" id="proState">아직 PRO가 아니에요 · 웹의 20종 카드는 무료로 볼 수 있어요</p>
+          <button class="btn btn-gold" type="button" data-free-only data-open-pro>4,900원 PRO로 인쇄용 A4 PDF 2종 열기 <span class="arw" aria-hidden="true">→</span></button>
           <a class="btn btn-gold" href="#pro-downloads" data-pro-only>내려받기 <span aria-hidden="true">↓</span></a>
           <button class="btn btn-ghost" type="button" data-free-only data-open-restore>이미 PRO 이용권이 있으신가요? · 이용권 코드로 복원</button>
           <p class="pass-note" data-free-only>결제하면 이 브라우저에서 바로 열려요. 폰을 바꾸셨다면 이용권 코드로 복원하거나, 레슨카드에서 로그인하면 이어져요.</p>
-          <p class="pass-note" data-pro-only>PRO 이용 중이에요. 아래 17종 카드와 A4 PDF 2종을 모두 이용할 수 있어요.</p>
+          <p class="pass-note" data-pro-only>PRO 이용 중이에요. 아래 인쇄용 A4 PDF 2종을 모두 내려받을 수 있어요.</p>
         </div>
       </div>
 
-      <div class="pro-grid" id="pro-grid">
-        <article class="scard" data-card="4" data-name="데크레센도 (&gt;)">
-          <div class="scard-head">
-            <span class="fno">04</span>
-            <span class="stag">셈여림</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg sym-wide" viewBox="0 0 84 32" fill="none" aria-hidden="true"><path d="M3 7 L81 16 L3 25" fill="none" stroke="#B25E1F" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="round"/></svg></div>
-            <div class="scard-info">
-              <h3>데크레센도 (&gt;)</h3>
-              <p class="ssub">Decrescendo · 점점 작게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“기차가 <span class="hl">터널</span> 속으로 점점 멀어지는 소리!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 점점 작게 — 소리가 점점 멀어져요</p>
-        </article>
-        <article class="scard" data-card="5" data-name="이음줄 (슬러)">
-          <div class="scard-head">
-            <span class="fno">05</span>
-            <span class="stag">주법</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="17" cy="48" rx="8.5" ry="6.4" transform="rotate(-20 17 48)" fill="#1D1A16"/><path d="M24 46 L24 24" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="43" cy="45" rx="8.5" ry="6.4" transform="rotate(-20 43 45)" fill="#1D1A16"/><path d="M50 43 L50 21" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M15 17 C22 4, 45 4, 52 15" fill="none" stroke="#B25E1F" stroke-width="4.6" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>이음줄 (슬러)</h3>
-              <p class="ssub">Slur · 끊지 않고 한 번에</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">스케이트</span> 타고 얼음 위를 매끄럽게 쓱—”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 매끄럽게 이어서 — 여러 음을 부드럽게 한 번에</p>
-        </article>
-        <article class="scard" data-card="6" data-name="붙임줄 (타이)">
-          <div class="scard-head">
-            <span class="fno">06</span>
-            <span class="stag">리듬</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="16" cy="44" rx="8.5" ry="6.4" transform="rotate(-20 16 44)" fill="#1D1A16"/><path d="M23 42 L23 20" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="44" cy="44" rx="8.5" ry="6.4" transform="rotate(-20 44 44)" fill="#1D1A16"/><path d="M51 42 L51 20" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M24 53 C28 61, 38 61, 42 53" fill="none" stroke="#B25E1F" stroke-width="4.6" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>붙임줄 (타이)</h3>
-              <p class="ssub">Tie · 같은 음을 길게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“같은 음 친구 둘이 <span class="hl">손잡고</span>, 한 번만 소리 내기!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 길게 이어서 — 두 음을 하나로 합쳐 길게</p>
-        </article>
-        <article class="scard" data-card="7" data-name="포르테 (f)">
-          <div class="scard-head">
-            <span class="fno">07</span>
-            <span class="stag">셈여림</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><span class="sym-dyn">f</span></div>
-            <div class="scard-info">
-              <h3>포르테 (f)</h3>
-              <p class="ssub">Forte · 크게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">사자</span>처럼 당당하고 크게!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 크게 — 힘차고 당당한 소리</p>
-        </article>
-        <article class="scard" data-card="8" data-name="피아노 (p)">
-          <div class="scard-head">
-            <span class="fno">08</span>
-            <span class="stag">셈여림</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><span class="sym-dyn">p</span></div>
-            <div class="scard-info">
-              <h3>피아노 (p)</h3>
-              <p class="ssub">Piano · 작게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">아기 고양이</span> 발걸음처럼 살금살금!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 작게 — 소곤소곤 여린 소리</p>
-        </article>
-        <article class="scard" data-card="9" data-name="메조포르테 (mf)">
-          <div class="scard-head">
-            <span class="fno">09</span>
-            <span class="stag">셈여림</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><span class="sym-dyn">mf</span></div>
-            <div class="scard-info">
-              <h3>메조포르테 (mf)</h3>
-              <p class="ssub">Mezzo-forte · 보통 크기</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“교실에서 선생님이 말하는 <span class="hl">보통 목소리</span>!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 보통 크기 — 너무 작지도, 크지도 않게</p>
-        </article>
-        <article class="scard" data-card="10" data-name="페르마타 (늘임표)">
-          <div class="scard-head">
-            <span class="fno">10</span>
-            <span class="stag">표현</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M12 39 A20 20 0 0 1 52 39" fill="none" stroke="#1D1A16" stroke-width="4.6" stroke-linecap="round"/><circle cx="32" cy="45" r="4.6" fill="#B25E1F"/></svg></div>
-            <div class="scard-info">
-              <h3>페르마타 (늘임표)</h3>
-              <p class="ssub">Fermata · 잠깐 늘려서</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">생일 축하합니다아~~</span> 끝음 길게 늘여 주듯이!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 2배쯤 늘이기 — 원래 박자보다 2배쯤 넉넉하게 늘여 주기</p>
-        </article>
-        <article class="scard" data-card="11" data-name="도돌이표">
-          <div class="scard-head">
-            <span class="fno">11</span>
-            <span class="stag">악보 기호</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="4.2" fill="#B25E1F"/><circle cx="24" cy="40" r="4.2" fill="#B25E1F"/><path d="M33 13 L33 51" stroke="#1D1A16" stroke-width="2.6" stroke-linecap="round"/><path d="M42 12 L42 52" stroke="#1D1A16" stroke-width="5.0" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>도돌이표</h3>
-              <p class="ssub">Repeat · 처음으로 되돌아가기</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“아쉬우니까 <span class="hl">한 번 더</span>! 타임머신 버튼!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 다시 한 번 — 표시한 곳부터 한 번 더</p>
-        </article>
-        <article class="scard" data-card="12" data-name="점2분음표 (3박자)">
-          <div class="scard-head">
-            <span class="fno">12</span>
-            <span class="stag">리듬</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="25" cy="46" rx="11" ry="8" transform="rotate(-20 25 46)" fill="#FFFBF3" stroke="#1D1A16" stroke-width="3.4"/><path d="M35.6 44 L35.6 14" stroke="#1D1A16" stroke-width="3.2" stroke-linecap="round"/><circle cx="48" cy="45" r="4.4" fill="#B25E1F"/></svg></div>
-            <div class="scard-info">
-              <h3>점2분음표 (3박자)</h3>
-              <p class="ssub">Dotted Half Note · 3박</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">하나·둘·셋</span>! 세 걸음 걷는 동안 기다리기”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 3박 — 세 박 동안 길게</p>
-        </article>
-        <article class="scard" data-card="13" data-name="8분음표 두 개 (티티)">
-          <div class="scard-head">
-            <span class="fno">13</span>
-            <span class="stag">리듬</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="18" cy="47" rx="8.5" ry="6.4" transform="rotate(-20 18 47)" fill="#1D1A16"/><path d="M25 45 L25 21" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><ellipse cx="45" cy="45" rx="8.5" ry="6.4" transform="rotate(-20 45 45)" fill="#1D1A16"/><path d="M52 43 L52 19" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M25 21 L52 19 L52 27 L25 29 Z" fill="#B25E1F"/></svg></div>
-            <div class="scard-info">
-              <h3>8분음표 두 개 (티티)</h3>
-              <p class="ssub">Two Eighth Notes · 한 박에 둘</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">똑딱똑딱</span> 빠른 발걸음 둘이 짝꿍!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 한 박을 반으로 — 한 박에 두 번 톡톡</p>
-        </article>
-        <article class="scard" data-card="14" data-name="샵 (#)">
-          <div class="scard-head">
-            <span class="fno">14</span>
-            <span class="stag">음높이</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M26 10 L22 54 M41 10 L37 54" stroke="#B25E1F" stroke-width="4.2" stroke-linecap="round"/><path d="M14 26 L50 22 M14 42 L50 38" stroke="#B25E1F" stroke-width="4.8" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>샵 (#)</h3>
-              <p class="ssub">Sharp · 반음 올려</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“계단 반 칸 위로 <span class="hl">껑충</span>!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 반음 올라가 — 바로 위 검은건반 소리</p>
-        </article>
-        <article class="scard" data-card="15" data-name="플랫 (♭)">
-          <div class="scard-head">
-            <span class="fno">15</span>
-            <span class="stag">음높이</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M24 10 L24 52" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round"/><path d="M24 32 C33 25, 46 27, 46 38 C46 47, 35 51, 24 52" fill="none" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div class="scard-info">
-              <h3>플랫 (♭)</h3>
-              <p class="ssub">Flat · 반음 내려</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“미끄럼틀 타고 반 칸 아래로 <span class="hl">스르륵</span>!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 반음 내려가 — 바로 아래 검은건반 소리</p>
-        </article>
-        <article class="scard" data-card="16" data-name="제자리표 (♮)">
-          <div class="scard-head">
-            <span class="fno">16</span>
-            <span class="stag">음높이</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M24 10 L24 41 M40 23 L40 54" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round"/><path d="M24 27 L40 23 M24 41 L40 37" stroke="#B25E1F" stroke-width="5.0" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>제자리표 (♮)</h3>
-              <p class="ssub">Natural · 원래 음으로</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">마법 풀기 버튼</span>! 원래 흰건반으로 돌아와~”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 제자리로 — 임시표(샵·플랫) 효과를 풀고 원래 음으로 치기</p>
-        </article>
-        <article class="scard" data-card="17" data-name="악센트 (&gt;)">
-          <div class="scard-head">
-            <span class="fno">17</span>
-            <span class="stag">셈여림</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="52" rx="9.5" ry="7.2" transform="rotate(-20 32 52)" fill="#1D1A16"/><path d="M41 50 L41 24" stroke="#1D1A16" stroke-width="3.0" stroke-linecap="round"/><path d="M15 9 L47 18 L15 27" fill="none" stroke="#B25E1F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div class="scard-info">
-              <h3>악센트 (&gt;)</h3>
-              <p class="ssub">Accent · 그 음만 힘있게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“그 음 하나만 딱! 무대 위 <span class="hl">스포트라이트</span> 비추듯이!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 한 음만 강조 — 특정 한 음만 또렷하고 힘 있게 치기 — 크레센도(&lt;)와 헷갈리지 않게 주의!</p>
-        </article>
-        <article class="scard" data-card="18" data-name="테누토 (—)">
-          <div class="scard-head">
-            <span class="fno">18</span>
-            <span class="stag">주법</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><svg class="sym-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="39" rx="13" ry="9" transform="rotate(-20 32 39)" fill="#1D1A16"/><path d="M44.5 37.5 L44.5 7" stroke="#1D1A16" stroke-width="3.6" stroke-linecap="round"/><path d="M18 56.4 L46 56.4" stroke="#B25E1F" stroke-width="4.8" stroke-linecap="round"/></svg></div>
-            <div class="scard-info">
-              <h3>테누토 (—)</h3>
-              <p class="ssub">Tenuto · 끝까지 꾹 눌러서</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“빈칸 없이 끝까지 <span class="hl">꾹—</span> 눌러서 다 채워 주기!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 끝까지 꾹 — 음표 길이만큼 꽉 채워서 정성껏 눌러 주기</p>
-        </article>
-        <article class="scard" data-card="19" data-name="옥타브 기호 (8va)">
-          <div class="scard-head">
-            <span class="fno">19</span>
-            <span class="stag">음높이</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><span class="sym-dyn">8va</span></div>
-            <div class="scard-info">
-              <h3>옥타브 기호 (8va)</h3>
-              <p class="ssub">8va · 한 옥타브 위에서</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“<span class="hl">한 층 위 아파트</span>로 이사 가서 치기!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 한 옥타브 위로 — 적힌 음보다 한 옥타브(8도) 위에서 치기</p>
-        </article>
-        <article class="scard" data-card="20" data-name="리타르단도 (rit.)">
-          <div class="scard-head">
-            <span class="fno">20</span>
-            <span class="stag">표현</span>
-            <span class="lock-flag" data-free-only aria-hidden="true">🔒 PRO</span>
-            <span class="open-flag" data-pro-only>✓ 열림</span>
-          </div>
-          <div class="scard-main">
-            <div class="tile scard-tile"><span class="sym-ped">rit<i>.</i></span></div>
-            <div class="scard-info">
-              <h3>리타르단도 (rit.)</h3>
-              <p class="ssub">Ritardando · 점점 느리게</p>
-            </div>
-          </div>
-          <div class="scard-quote-wrap">
-            <p class="scard-quote reveal">“목적지 도착 전에 차가 <span class="hl">천천히 속도 줄이듯이</span>!”</p>
-            <span class="lock-veil" data-free-only aria-hidden="true"><span>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="7" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              PRO에서 열려요</span></span>
-          </div>
-          <p class="scard-point reveal"><b>포인트</b> · 점점 느리게 — 곡이나 문단 끝에서 점점 느리게</p>
-        </article>
-      </div>
-
       <div class="pro-cta" data-free-only>
-        <button class="btn btn-gold btn-lg pro-cta-btn" type="button" data-open-pro>4,900원 PRO로 전체 20종 + A4 PDF 바로 열기 <span class="arw" aria-hidden="true">→</span></button>
+        <button class="btn btn-gold btn-lg pro-cta-btn" type="button" data-open-pro>4,900원 PRO로 인쇄용 A4 PDF 2종 열기 <span class="arw" aria-hidden="true">→</span></button>
         <p class="pro-cta-note">12월 31일까지 오픈 특가 · 1개월 4,900원 (정가 6,900원) / 1년 49,000원 선택 가능 · 자동 결제 없음</p>
       </div>
     </div>
@@ -1189,7 +1005,7 @@
           </div>
           <ul class="plist">
             <li>음악 기호 <b>20종을 2쪽에</b> — 1쪽에 10종씩(2×5), 기호·이름·5초 비유·포인트를 큰 글씨로</li>
-            <li>릴스에 나온 3종은 <b>‘릴스 공개’</b> 표시, 나머지 17종까지 모두 수록</li>
+            <li>1번 스타카토부터 20번 리타르단도까지 <b>20종 모두 수록</b></li>
             <li>레슨실 벽이나 피아노 옆에 붙여 두고, 아이와 함께 가리키며 읽어요</li>
             <li>A4 벽보 2쪽 (10종씩 큰 글씨) · 인쇄 후 그대로 부착</li>
           </ul>
@@ -1213,15 +1029,15 @@
         <li class="step">
           <span class="num" aria-hidden="true">1</span>
           <div>
-            <h3>무료 3종으로 먼저 써 보기</h3>
-            <p>위의 스타카토·크레센도·페달 카드를 아이에게 읽어 주고 반응을 확인해 보세요. 결제 없이도 바로 쓸 수 있어요.</p>
+            <h3>20종 카드 웹에서 무료로 보기</h3>
+            <p>위의 스타카토부터 리타르단도까지 20종 카드를 웹에서 자유롭게 보고 수업에 쓸 수 있어요. 결제 없이도 바로 쓸 수 있어요.</p>
           </div>
         </li>
         <li class="step">
           <span class="num" aria-hidden="true">2</span>
           <div>
-            <h3>4,900원 PRO로 바로 열기</h3>
-            <p>토스페이먼츠 결제창(카드·카카오페이·토스페이)에서 결제하면 이 브라우저에서 17종 카드와 A4 PDF 2종이 바로 열려요.</p>
+            <h3>4,900원 PRO로 인쇄용 PDF 내려받기</h3>
+            <p>토스페이먼츠 결제창(카드·카카오페이·토스페이)에서 결제하면 이 브라우저에서 인쇄용 A4 PDF 2종(수업 카드 5쪽 · 벽보 2쪽)을 바로 내려받을 수 있어요.</p>
           </div>
         </li>
         <li class="step">
@@ -1241,7 +1057,7 @@
       <div class="qa-grid">
         <div class="qa">
           <h3>결제하면 언제 열리나요?</h3>
-          <p>결제 완료 화면에서 바로예요. 이 브라우저에 PRO가 저장되어 17종 카드와 A4 PDF 2종이 즉시 열리고, 이용권 코드도 함께 보여 드려요.</p>
+          <p>결제 완료 화면에서 바로예요. 이 브라우저에 PRO가 저장되어 인쇄용 A4 PDF 2종이 즉시 열리고, 이용권 코드도 함께 보여 드려요.</p>
         </div>
         <div class="qa">
           <h3>자동 결제되나요?</h3>
@@ -1288,14 +1104,14 @@
       <a href="counsel.html">학부모 상담 멘트 12선</a>
       <a href="index.html">이용약관 · 개인정보처리방침 · 환불규정</a>
     </nav>
-    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 무료 맛보기 3종은 수업에서 자유롭게 사용하실 수 있습니다. PRO 자료와 PDF의 재판매·재배포는 삼가 주세요.</p>
+    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 웹의 음악 기호 20종 카드는 수업에서 자유롭게 사용하실 수 있습니다. 인쇄용 A4 PDF와 PRO 자료의 재판매·재배포는 삼가 주세요.</p>
   </div>
 </footer>
 
 <!-- 모바일 하단 고정 CTA (무료 상태에서만) -->
 <div class="sticky-cta" data-free-only>
   <div class="sticky-copy">
-    <b>나머지 17종 + A4 PDF 2종</b>
+    <b>인쇄용 A4 PDF 2종 · PRO 전용</b>
     <span>오픈 특가 · 월 4,900원</span>
   </div>
   <button class="btn btn-gold" type="button" data-open-pro>4,900원 PRO 열기</button>
@@ -1309,9 +1125,9 @@
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
     <span class="pro-tag">LessonCard Pro</span>
-    <h3 id="proTitle">음악 기호 20종 전체 +<br>인쇄용 A4 PDF 2종 열기</h3>
-    <p class="lede">4,900원 1개월 이용권으로 17종 카드 전체와 인쇄용 A4 PDF 2종이 바로 열려요. 레슨카드 PRO의 카드 만들기 기능도 함께 열립니다.</p>
-    <p class="pro-status" id="proStatus">무료 플랜 · 무료 맛보기 3종이 공개되어 있어요.</p>
+    <h3 id="proTitle">인쇄용 A4 PDF 2종 +<br>레슨카드 PRO 열기</h3>
+    <p class="lede">4,900원 1개월 이용권으로 인쇄용 A4 PDF 2종(수업 카드 5쪽 · 벽보 2쪽)이 바로 열리고, 레슨카드 PRO의 카드 만들기 기능도 함께 열립니다.</p>
+    <p class="pro-status" id="proStatus">무료 플랜 · 웹의 음악 기호 20종 카드를 모두 볼 수 있어요.</p>
 
     <div class="pay-notice toss-result" id="tossResult" role="status" hidden>
       <b id="tossResultTitle"></b>
@@ -1320,7 +1136,7 @@
         <code class="lic-code" id="tossLicense"></code>
         <div class="lic-row">
           <button class="btn" type="button" id="tossCopy">이용권 코드 복사</button>
-          <button class="btn btn-primary" type="button" id="tossDone">열린 카드 보기 ↓</button>
+          <button class="btn btn-primary" type="button" id="tossDone">열린 PDF 보기 ↓</button>
         </div>
         <p class="lic-note">폰을 바꾸거나 다른 PC에서 쓰실 때 이 코드를 넣으면 PRO가 열립니다. 꼭 저장해 두세요.</p>
       </div>
@@ -1329,7 +1145,7 @@
     <div class="plan-box" id="planFreeBox">
       <div class="plan-head"><span class="plan-name">Free</span><span class="plan-note">계속 무료</span></div>
       <ul class="plan-feats">
-        <li>무료 맛보기 카드 3종 공개</li>
+        <li>음악 기호 20종 카드 전체 웹 열람</li>
         <li>레슨카드 무료 기능 (월 3장 카드)</li>
       </ul>
     </div>
@@ -1338,7 +1154,6 @@
       <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">오픈 특가</span></div>
       <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원. 올해 1년권을 끊어 두면 내년 내내 월 4,083원 꼴이에요.</p>
       <ul class="plan-feats">
-        <li>음악 기호 <b>17종 카드 전체</b> 공개</li>
         <li>인쇄용 <b>A4 PDF 2종</b> (수업 카드 5쪽 · 벽보 2쪽)</li>
         <li>레슨카드 <b>PRO 전체 기능</b> (카드 무제한 · 테마 · 로고 · 문장)</li>
         <li>매달 새 선생님 자료실 업데이트</li>
@@ -1628,7 +1443,7 @@
         var exp = proExpiryMs();
         st.innerHTML = '<b>PRO 이용 중</b> · ' + (exp ? proDateText(new Date(exp).toISOString()) + '까지' : '평생 이용권') + ' · 모든 카드와 PDF가 열려 있어요';
       } else {
-        st.textContent = '아직 PRO가 아니에요 · 무료 맛보기 3종으로 먼저 확인해 보세요';
+        st.textContent = '아직 PRO가 아니에요 · 웹의 20종 카드는 무료로 볼 수 있어요';
       }
     }
     var ps = byId('proStatus');
@@ -1636,24 +1451,12 @@
       if (pro) {
         var e2 = proExpiryMs();
         ps.textContent = e2
-          ? ('Pro 이용권이 ' + proDateText(new Date(e2).toISOString()) + '까지 적용되어 있어요. 17종 카드와 A4 PDF 2종을 바로 이용할 수 있어요.')
+          ? ('Pro 이용권이 ' + proDateText(new Date(e2).toISOString()) + '까지 적용되어 있어요. 인쇄용 A4 PDF 2종을 바로 내려받을 수 있어요.')
           : 'VIP 이용권이 적용되어 있어요. 모든 카드와 PDF를 평생 이용할 수 있습니다.';
       } else {
-        ps.textContent = '무료 플랜 · 무료 맛보기 3종이 공개되어 있어요.';
+        ps.textContent = '무료 플랜 · 웹의 음악 기호 20종 카드를 모두 볼 수 있어요.';
       }
     }
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-card]'), function (card) {
-      if (pro) {
-        card.removeAttribute('role');
-        card.removeAttribute('tabindex');
-        card.removeAttribute('aria-label');
-      } else if (card.getAttribute('role') !== 'button') {
-        card.setAttribute('role', 'button');
-        card.setAttribute('tabindex', '0');
-        card.setAttribute('aria-label', (card.getAttribute('data-name') || '카드') + ' — PRO 잠금 해제 후 보기');
-      }
-    });
 
     var syncEl = byId('syncNote');
     var s = sessionLoad();
@@ -1842,10 +1645,10 @@
         applyProUntil(data.expiresAt, data.licenseCode);
         tossResult('결제가 완료됐어요 · Pro가 열렸습니다',
           (data.orderName ? data.orderName + ' · ' : '') +
-          (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요. 17종 카드와 A4 PDF 2종이 바로 열렸어요.' : '이용 기간 내내 쓸 수 있어요.'),
+          (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요. 인쇄용 A4 PDF 2종을 바로 내려받을 수 있어요.' : '이용 기간 내내 쓸 수 있어요.'),
           'ok');
         showLicenseCode(data.licenseCode);
-        toast('결제가 완료됐어요 · 17종 카드와 PDF가 열렸어요');
+        toast('결제가 완료됐어요 · 인쇄용 A4 PDF 2종이 열렸어요');
         track('purchase', { value: amount, currency: 'KRW', cycle: data.cycle || null, order_id: orderId });
       }).catch(function (err) {
         tossResult('결제를 마무리하지 못했어요',
@@ -1871,14 +1674,6 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-restore]'), function (b) {
       b.addEventListener('click', function () { track('open_restore'); openModal({ restore: true }); });
-    });
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-card]'), function (card) {
-      function act() { if (!isProNow()) openModal(); }
-      card.addEventListener('click', act);
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); act(); }
-      });
     });
 
     if (modal) {
@@ -1924,8 +1719,8 @@
     var tossDone = byId('tossDone');
     if (tossDone) tossDone.addEventListener('click', function () {
       closeModal();
-      var grid = byId('pro-grid');
-      if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var dl = byId('pro-downloads');
+      if (dl && dl.scrollIntoView) dl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-track]'), function (el) {

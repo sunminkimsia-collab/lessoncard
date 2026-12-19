@@ -677,3 +677,24 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 ### 검증 (Playwright, 로컬)
 - 4개 페이지 × 21개 너비(1920~320px): 가로 넘침 0, 탭 4개 모두 한 줄, 잘림 0.
 - 1280·390px 스크린샷 육안 확인(4개 페이지). 기능: 메인의 PRO 모달(`Pro 요금제`·오픈 특가 배너·플랜 배지·`?open=pro`) · 로그인/동기화 모달(`#syncChip`) · 사용법 모달 정상, 탭으로 4개 페이지 왕복 이동 시 활성 탭 일치, `symbols.html?open=pro` 모달, `counsel.html` 복사 → 토스트 정상, 콘솔·페이지 오류 0건.
+
+---
+
+## 14. 음악 기호 20종 웹 전체 무료 공개 · 인쇄용 A4 PDF 2종만 PRO 전용 (2026-12-19)
+
+`symbols.html`의 무료 공개 범위를 무료 3종(나머지 17종 PRO 잠금)에서 **웹 20종 전체 무료 열람**으로 넓히고, **PRO 잠금은 인쇄용 A4 PDF 2종(수업 카드 5쪽 · 벽보 2쪽) 다운로드에만** 남겼습니다.
+
+| 구분 | 이전 | 지금 |
+| --- | --- | --- |
+| 웹 카드 | 무료 3종 + PRO 잠금 17종(블러·`🔒 PRO`) | **20종 전체 무료 공개** (모든 카드 `무료 공개` 배지, 블러·잠금 없음, 텍스트 선택·복사 가능) |
+| 인쇄용 A4 PDF 2종 | PRO 전용 | PRO 전용 유지 (`🔒 PRO` 버튼 → 4,900원 결제 모달 / PRO는 다운로드 버튼) |
+| PRO 섹션 | 카드 17종 + PDF 2종 | **PDF 2종 + 레슨카드 PRO 기능** |
+
+- `work/lessoncard-symbols-build/symbols_data.py`: 20종 모두 `free=True`. `gen_page.py`: `pro_card`(잠금 카드 `.scard`·`.reveal`·`.lock-veil`) 제거, 20종 모두 `.fcard`(3열 그리드, 760px 미만 1열)로 렌더. `.pro-grid`·`.scard*`·`.reveal`·`.lock-veil`·`.stag` CSS 삭제, 앵커 `#free` → `#cards`.
+- 문구: 히어로·메타(description/OG/Twitter)·섹션·이용 방법·FAQ·푸터·하단 고정 CTA·결제/복원 모달·스크립트 토스트까지 "웹 20종 전체 무료 공개 · 인쇄용 A4 PDF 2종 PRO 전용"으로 통일. `무료 3종`·`무료 6종`·`17종`·`14종`·`무료 맛보기` 등 옛 문구 0건.
+- `build_pdf.py`(벽보): 20종 전체가 무료 공개가 되어 카드별 `릴스 공개` 배지·`data-free` 강조를 제거하고 A4 PDF 2종을 같은 파일명(`--reuse`, 토큰 유지)으로 재빌드. `og_symbols.html` → `symbols-og.png`도 "웹 20종 전체 무료 공개 · 인쇄용 A4 PDF 2종 PRO 전용"으로 재렌더(`render_og.py` 신설).
+- 유지 확인: 상단 1줄 통합 탭 바 `.site-tabs` 4개(음악기호 활성), 02 크레센도·04 데크레센도 긴 헤어핀(`.sym-wide`, `.ftile`에서 70px·`viewBox 0 0 84 32`).
+
+### 검증 (`work/lessoncard-symbols-check/run_checks_new.py`, 로컬 + `--live`)
+- 무료 상태(1280·390): `.fcard` 20장 = 1~20번 전체, `.scard` 0, 블러 0, `.fquote` `user-select:auto`, PDF 버튼 2개 클릭 → 결제 모달, PDF 링크 숨김, 가로 넘침 0(320~1440 스윕), 콘솔 오류 0.
+- PRO 상태: PDF 2종 링크 연결(`files/piano-symbols-cards-ed38c06e.pdf`·`piano-symbols-poster-71b24c81.pdf`), 실제 다운로드 `%PDF-` 636,660B·303,312B, `?open=pro` 모달, 모의 `/confirm`·`/license`·Supabase pull 해제, 토스 SDK 금액 4,900/49,000원.
