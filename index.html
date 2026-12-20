@@ -221,8 +221,8 @@
   .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
   @media (max-width:560px){
-    .site-tabs-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 10px}
-    .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.8px;letter-spacing:-.03em}
+    .site-tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 10px}
+    .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
     .site-tab .st-ico{font-size:12px}
     .site-tab .st-num{display:none}
   }
@@ -1431,13 +1431,14 @@
   </div>
 </header>
 
-<!-- ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호) ───── -->
+<!-- ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호 · 출석부) ── -->
 <nav class="site-tabs" aria-label="레슨카드 · 선생님 자료실">
   <div class="site-tabs-in">
     <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
     <a class="site-tab" href="winter.html"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
     <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">15선</span></span></a>
     <a class="site-tab" href="symbols.html"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
+    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
   </div>
 </nav>
 
@@ -2007,6 +2008,7 @@
       <a href="counsel.html">학부모 상담 멘트 15선</a>
       <a href="winter.html">겨울특강 자료실</a>
       <a href="symbols.html">음악 기호 20종</a>
+      <a href="attendance.html">무료 출석부</a>
       <button type="button" data-legal="terms">이용약관</button>
       <button type="button" data-legal="privacy" class="is-strong">개인정보처리방침</button>
       <button type="button" data-legal="refund">환불규정</button>
@@ -8688,6 +8690,7 @@
   var LS_SET = 'lessoncard.themeset.v1';
   var LS_SUBJECT = 'lessoncard.subject.v1';
   var LS_STUDENTS = 'lessoncard.students.v1';
+  var LS_ATT = 'lessoncard.attendance.v1';   // 무료 출석부(attendance.html) 기록 — 같은 계정에 함께 동기화
   var LS_LOGO = 'lessoncard.logo.v1';
   var LS_MODE = 'lessoncard.mode.v1';
   var LS_CARD_STYLE = 'lessoncard.cardStyle.v1';
@@ -12265,7 +12268,7 @@
   var SYNC_TABLE = 'user_sync';
   var LS_SYNC_SESSION = 'lessoncard.syncSession.v1';
   var LS_SYNC_META = 'lessoncard.syncMeta.v1';
-  var SYNC_KEYS = [LS_STUDENTS, LS_DRAFT, LS_LOGO, LS_ACCOUNT, LS_THEME, LS_SET, LS_SUBJECT, LS_MODE, LS_CARD_STYLE, LS_RECITAL_STYLE, LS_CUSTOM_TAGS, LS_MISSION_PHRASES, LS_NOTE_PHRASES, LS_PLAN, LS_PRO_EXP, LS_LICENSE];
+  var SYNC_KEYS = [LS_STUDENTS, LS_ATT, LS_DRAFT, LS_LOGO, LS_ACCOUNT, LS_THEME, LS_SET, LS_SUBJECT, LS_MODE, LS_CARD_STYLE, LS_RECITAL_STYLE, LS_CUSTOM_TAGS, LS_MISSION_PHRASES, LS_NOTE_PHRASES, LS_PLAN, LS_PRO_EXP, LS_LICENSE];
   var SYNC_PRO_KEYS = [LS_PLAN, LS_PRO_EXP, LS_LICENSE];
   var syncState = {
     session: null,
@@ -13297,6 +13300,34 @@
     updateDateHint();
     setMode(state.mode, { silent: true, noExample: true });
     render();
+
+    /* 출석부(attendance.html)의 '피드백 카드 쓰기 →' 링크(?student=이름)로 들어오면
+       그 학생을 바로 선택해 이어서 작성하게 한다. 한 번 쓰고 나면 주소에서 지운다. */
+    try {
+      var attFrom = qparam('student');
+      if (attFrom) {
+        var attName = String(attFrom).replace(/\s+/g, ' ').trim().slice(0, 14);
+        if (attName) {
+          var attIdx = studentIndex(attName);
+          if (attIdx >= 0) {
+            loadStudent(state.students[attIdx].name);
+          } else {
+            els.student.value = attName;
+            state.activeStudent = attName;
+            saveDraft();
+            renderStudentChips();
+            render();
+            toast(attName + ' 학생 이름을 불러왔어요');
+          }
+        }
+        try {
+          var attUrl = new URL(window.location.href);
+          attUrl.searchParams.delete('student');
+          var attQ = attUrl.searchParams.toString();
+          window.history.replaceState(null, '', attUrl.pathname + (attQ ? '?' + attQ : '') + attUrl.hash);
+        } catch (e3) { /* 주소 정리는 못 해도 괜찮다 */ }
+      }
+    } catch (e2) { /* 잘못된 주소는 무시 */ }
 
     ensureFonts().then(function () { render(); });
 
