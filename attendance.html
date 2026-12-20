@@ -122,7 +122,7 @@
     max-width:1260px;margin:0 auto;padding:7px clamp(16px,4vw,40px);
   }
   .site-tab{
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
     height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
     font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
     color:var(--ink-2);text-decoration:none;white-space:nowrap;
@@ -136,11 +136,23 @@
   .site-tab.is-on:hover{background:var(--ink);border-color:var(--ink);color:#FBF4E7}
   .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
+  .site-tab .st-new{
+    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:999px;
+    font-family:inherit;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1;
+    background:var(--gold-deep);color:#FBF4E7;transform:translateY(-2px);
+  }
+  .site-tab.is-on .st-new{background:var(--gold-soft);color:#6E4F2C}
   @media (max-width:560px){
     .site-tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 10px}
     .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
     .site-tab .st-ico{font-size:12px}
     .site-tab .st-num{display:none}
+  }
+  @media (max-width:640px){
+    .site-tab .st-new{
+      position:absolute;top:1px;right:2px;margin:0;padding:1px 3px;
+      font-size:6.8px;letter-spacing:.03em;transform:none;
+    }
   }
   @media (max-width:380px){
     .site-tabs-in{gap:2px;padding:6px 8px}
@@ -677,7 +689,7 @@
     <a class="site-tab" href="winter.html"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
     <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">15선</span></span></a>
     <a class="site-tab" href="symbols.html"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
-    <a class="site-tab is-on" href="attendance.html" aria-current="page"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
+    <a class="site-tab is-on" href="attendance.html" aria-current="page"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span><span class="st-new" aria-hidden="true">NEW</span></a>
   </div>
 </nav>
 
@@ -1154,6 +1166,16 @@
 
   function attCleanName(name) { return String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 14); }
   function attKey(name) { return attCleanName(name).toLowerCase(); }
+  // 학생 명단은 항상 한국어 가나다순으로 유지한다 (동률이면 코드 순서로 안정 정렬)
+  function sortAttStudents(list) {
+    if (!Array.isArray(list)) return list;
+    list.sort(function (a, b) {
+      var na = String((a && a.name) || ''), nb = String((b && b.name) || '');
+      var c = na.localeCompare(nb, 'ko');
+      return c || (na < nb ? -1 : na > nb ? 1 : 0);
+    });
+    return list;
+  }
   function todayDate() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function isoOf(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
   function isoDate(d) { return isoOf(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
@@ -1205,6 +1227,7 @@
     if (o && o.dismissed && typeof o.dismissed === 'object') {
       Object.keys(o.dismissed).forEach(function (k) { var t = Number(o.dismissed[k]) || 0; if (t) out.dismissed[k] = t; });
     }
+    sortAttStudents(out.students);
     return out;
   }
 
@@ -1213,12 +1236,22 @@
 
   function loadAtt() {
     var raw = get(LS_ATT);
+    var reordered = false;
     if (raw) {
-      try { var o = JSON.parse(raw); if (o && typeof o === 'object') att = normalizeAtt(o); } catch (e) { att = normalizeAtt(null); }
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          att = normalizeAtt(o);
+          // 예전 저장 데이터가 가나다순이 아니었으면 정리된 순서를 다시 저장한다
+          var before = Array.isArray(o.students) ? o.students.map(function (s) { return (s && s.name) || ''; }).join('\u0001') : '';
+          var after = att.students.map(function (s) { return s.name; }).join('\u0001');
+          reordered = before !== after;
+        } else { att = normalizeAtt(null); }
+      } catch (e) { att = normalizeAtt(null); }
     }
     // 레슨카드 '내 학생'(lessoncard.students.v1) 중 실제로 저장된 학생을 명단으로 가져온다
     var imported = importFromLesson();
-    if (imported) saveAtt({ silent: true, noSync: true });
+    if (imported || reordered) saveAtt({ silent: true, noSync: true });
   }
   function saveAtt(opts) {
     opts = opts || {};
@@ -1254,6 +1287,7 @@
       att.students.push({ name: n, days: [], qty: 4, updatedAt: Date.now() });
       changed = true;
     });
+    if (changed) sortAttStudents(att.students);
     return changed;
   }
   function addToLessonStudents(name) {
@@ -1272,6 +1306,7 @@
     if (findStudent(k) >= 0) { view.curKey = k; renderAll(); toast(n + ' 학생은 이미 명단에 있어요'); return; }
     delete att.dismissed[k];
     att.students.push({ name: n, days: (days || []).slice().sort(), qty: Math.min(31, Math.max(0, Math.round(Number(qty) || 0))) || 4, updatedAt: Date.now() });
+    sortAttStudents(att.students);
     addToLessonStudents(n);
     saveAtt();
     view.curKey = k;
@@ -1294,6 +1329,7 @@
     toast(removed.name + ' 학생을 출석부에서 지웠어요', '되돌리기', function () {
       delete att.dismissed[key];
       att.students.splice(Math.min(i, att.students.length), 0, removed);
+      sortAttStudents(att.students);
       if (savedRec) att.records[key] = savedRec;
       view.curKey = key;
       saveAtt();
@@ -1355,6 +1391,7 @@
     if (!list) return;
     var keepScroll = list.scrollTop;
     list.innerHTML = '';
+    sortAttStudents(att.students);
     byId('stuCount').textContent = att.students.length;
     if (!att.students.length) {
       var emp = document.createElement('p');

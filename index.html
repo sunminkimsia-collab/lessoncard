@@ -195,6 +195,38 @@
     .sb-sep{opacity:.45}
   }
 
+  /* ── 출석부 오픈 공지 배너 (최상단 1줄 · X로 닫으면 다시 안 뜸) ─────── */
+  .att-notice{
+    position:relative;z-index:41;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    padding:7px clamp(8px,3vw,24px) 7px clamp(12px,4vw,40px);
+    background:linear-gradient(90deg,#1F4B3F 0%,#2C6152 55%,#1F4B3F 100%);
+    color:#FBF4E7;border-bottom:1px solid rgba(0,0,0,.14);
+  }
+  .att-notice[hidden]{display:none}
+  .att-notice .an-link{
+    display:block;min-width:0;flex:1 1 auto;text-align:center;
+    font-family:inherit;font-size:12.8px;font-weight:700;letter-spacing:-.02em;line-height:1.35;
+    color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .att-notice .an-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .att-notice .an-link:focus-visible{outline:2px solid #F3E9D8;outline-offset:2px;border-radius:6px}
+  .att-notice .an-close{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:999px;border:0;padding:0;
+    background:rgba(255,255,255,.14);color:#FBF4E7;font-family:inherit;font-size:11px;line-height:1;cursor:pointer;
+  }
+  .att-notice .an-close:hover{background:rgba(255,255,255,.26)}
+  .att-notice .an-close:focus-visible{outline:2px solid #F3E9D8;outline-offset:2px}
+  @media (max-width:560px){
+    .att-notice{padding:6px 8px 6px 12px;gap:2px}
+    .att-notice .an-link{font-size:11px;letter-spacing:-.045em}
+    .att-notice .an-close{width:22px;height:22px;font-size:10.5px}
+  }
+  @media (max-width:370px){
+    .att-notice .an-link{font-size:10.2px}
+  }
+
   /* ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호) ─────── */
   .site-tabs{
     position:relative;z-index:2;
@@ -206,7 +238,7 @@
     max-width:1260px;margin:0 auto;padding:7px clamp(16px,4vw,40px);
   }
   .site-tab{
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
     height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
     font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
     color:var(--ink-2);text-decoration:none;white-space:nowrap;
@@ -220,11 +252,23 @@
   .site-tab.is-on:hover{background:var(--ink);border-color:var(--ink);color:#FBF4E7}
   .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
+  .site-tab .st-new{
+    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:999px;
+    font-family:inherit;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1;
+    background:var(--gold-deep);color:#FBF4E7;transform:translateY(-2px);
+  }
+  .site-tab.is-on .st-new{background:var(--gold-soft);color:#6E4F2C}
   @media (max-width:560px){
     .site-tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 10px}
     .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
     .site-tab .st-ico{font-size:12px}
     .site-tab .st-num{display:none}
+  }
+  @media (max-width:640px){
+    .site-tab .st-new{
+      position:absolute;top:1px;right:2px;margin:0;padding:1px 3px;
+      font-size:6.8px;letter-spacing:.03em;transform:none;
+    }
   }
   @media (max-width:380px){
     .site-tabs-in{gap:2px;padding:6px 8px}
@@ -1400,6 +1444,26 @@
 </head>
 <body>
 
+<!-- ── 최상단 공지 배너: 출석부 오픈 (X로 닫으면 localStorage에 저장되어 다시 안 뜸) ── -->
+<div class="att-notice" id="attNotice" role="region" aria-label="출석부 오픈 공지">
+  <a class="an-link" href="attendance.html">✨ NEW 출석부 오픈! 출석 체크부터 피드백·정산까지 한 번에 →</a>
+  <button class="an-close" id="attNoticeClose" type="button" aria-label="출석부 공지 닫기">✕</button>
+</div>
+<script>
+  (function () {
+    var el = document.getElementById('attNotice');
+    if (!el) return;
+    var KEY = 'lessoncard.attNoticeClosed.v1';
+    try { if (localStorage.getItem(KEY) === '1') { el.hidden = true; return; } } catch (e) {}
+    var btn = document.getElementById('attNoticeClose');
+    if (btn) btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      el.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    });
+  })();
+</script>
+
 <header class="topbar">
   <div class="brand">
     <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
@@ -1438,7 +1502,7 @@
     <a class="site-tab" href="winter.html"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
     <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">15선</span></span></a>
     <a class="site-tab" href="symbols.html"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
-    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
+    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span><span class="st-new" aria-hidden="true">NEW</span></a>
   </div>
 </nav>
 
