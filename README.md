@@ -721,3 +721,23 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 - 복사: 13·14·15 모두 클릭 → `복사됨 ✓`·토스트 표시·클립보드 원문 일치(245·228·224자). 이름 `지우` 입력 시 13~15번 `○○`도 치환, 지우면 복원.
 - 탭: `counsel.html` 1280·390 모두 4탭 한 줄·잘림 0, 데스크톱 `상담멘트 15선`/`음악기호 20종` 숫자 표시, 390에서는 숫자 숨김. 다른 3개 페이지도 탭·푸터 `15선`·한 줄·넘침 0. 콘솔·페이지 오류 0.
 - 스크린샷: `work/counsel-15-check/` (`d-*`, `m-*`, `*-el-*`).
+
+---
+
+## 16. 겨울 무료 악보 PDF 4종 — `winter-scores.html` (2026-12-21)
+
+`@work___note` 인스타 릴스 "겨울·연말 수준별 피아노 추천곡 4선"의 후속 리뉴얼로, **100% 퍼블릭 도메인(작곡가 사후 70년 경과) 겨울·연말 명곡 4곡**을 레슨용 A4 악보 PDF로 직접 편곡·조판해 무료 배포합니다.
+
+| # | 수준 | 곡 | 원작·퍼블릭 도메인 | 편곡·편집 | 쪽 | 파일 |
+| --- | --- | --- | --- | --- | --- | --- |
+| ① | 바이엘 후반 | **징글벨** `Jingle Bells` | J. L. Pierpont (1857, d.1893) | 다장조 4/4 · 오른손 C~G 5음 자리 멜로디 + 왼손 5도 2분음표 반주 (16마디) | 1 | `files/winter-score-01-jingle-bells-649d3555.pdf` |
+| ② | 체르니 100 | **고요한 밤 거룩한 밤** `Silent Night` | Franz Gruber (1818, d.1863) | 다장조 3/4 · 왼손 6개 8분음표 아르페지오 + 오른손 서정 멜로디·페달 표기 (23마디) | 2 | `files/winter-score-02-silent-night-bd0aadac.pdf` |
+| ③ | 체르니 30 | **사탕 요정의 춤** `Dance of the Sugar Plum Fairy` | P. I. Tchaikovsky (1892, d.1893) 《호두까기 인형》 Op.71 | 원곡 E단조 → **라단조** 2/4 · 전 파트 스타카토·왼손 베이스+화음, 페달 없음 (17마디) | 2 | `files/winter-score-03-sugar-plum-0a6ce8b9.pdf` |
+| ④ | 체르니 40+ · 성인반 | **12월: 크리스마스** `December: Christmas` | P. I. Tchaikovsky (1876, d.1893) 《사계》 Op.37a No.12 | 원곡 A♭장조 → **사장조** 3/4 · 왈츠 첫 주제 16마디 + 종지 1마디 · 왼손 왈츠 보이싱·페달 매 마디 표기 | 2 | `files/winter-score-04-december-cf065b6a.pdf` |
+
+- **조판**: `work/winter-scores/build_scores.py` (music21 MusicXML → verovio 6.5 SVG) + `build_pdf.py` (A4 HTML → Playwright Chromium PDF). 각 쪽 머리에 한글 곡명·레벨 배지·스펙·연습 포인트 4개, 마지막 쪽에 선생님 메모·연주 체크리스트·수업 메모란, 푸터에 `lessoncard.kr/winter-scores.html`·원곡/편곡 크레딧. 모든 시스템에 손가락 번호·스타카토·슬러·페달(`Ped.`/`*`)·조표/임시표 정리(조표와 다른 음에 내추럴/플랫/샤프 자동 보정).
+- **미리보기**: `files/winter-score-0N-*-preview.jpg` (각 PDF 1쪽 804×1137 JPEG), 카드 썸네일 클릭 → PDF 새 창.
+- **페이지**: `winter-scores.html` (winter.html의 헤더·5탭·푸터·디자인 토큰 재사용, OG `winter-scores-og.png` 1200×630). 히어로 + 4장 카드(미리보기·레벨 배지·스펙 칩·연습 포인트 3줄·다운로드 버튼) + 퍼블릭 도메인 안내 + 레슨카드 CTA.
+- **연결**: `index.html` 판매 배너 아래 1줄 스트립(`.winter-scores-strip`) + 푸터 링크, `winter.html` 히어로 골드 버튼(`🎼 무료 겨울 악보 4종 받기`) + 푸터 링크, `sitemap.xml` 추가. 상단 5탭 바는 그대로(테스트 기대값 5개 유지).
+- **검증**: `work/winter-scores/check_site.py` 로컬 20/20 (HTTP 200 10건, 모바일 390 카드 4장·이미지 로드·가로 넘침 0·탭 1줄·콘솔 오류 0, 데스크톱 1280 2열 그리드, winter/index 링크·클릭 이동). 기존 테스트: `new_badge_check.py` 73/73, `sort_check.py` 15/15, `run_checks.py` 46/48(실패 2건은 12-20 기준으로 작성된 날짜 의존 테스트), `smoke.py` 정상.
+- **검수 스크린샷**: `work/winter-scores/site-check/` (`local-mobile-top.png`, `local-mobile-card-*.png`, `local-mobile-bottom.png`, `local-desktop-top.png`, `local-desktop-full.png`, `local-mobile-winter-hero.png`, `local-mobile-index-strip.png`), PDF 쪽 미리보기 `work/winter-scores/preview/*.png`.
