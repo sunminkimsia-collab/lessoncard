@@ -9,7 +9,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>레슨카드 · LessonCard — 레슨 후 10초, 학부모님께 보내는 피드백 카드</title>
+<title>레슨카드 · LessonCard — 수업은 끝났는데, 선생님 일은 아직 남아 있죠?</title>
 <meta name="description" content="피아노·음악 강사를 위한 레슨 피드백 카드 생성기. 오늘의 곡과 잘한 점을 적으면 카카오톡으로 보낼 수 있는 1080×1350 카드가 완성됩니다.">
 <meta name="theme-color" content="#F7F4EE">
 <link rel="canonical" href="https://lessoncard.kr/">
@@ -25,8 +25,8 @@
 <meta property="og:site_name" content="레슨카드 LessonCard">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://lessoncard.kr/">
-<meta property="og:title" content="레슨카드 · LessonCard — 레슨 후 10초, 학부모님께 보내는 피드백 카드">
-<meta property="og:description" content="레슨 후 10초, 학부모님께 보내는 피드백 카드. 오늘의 곡과 잘한 점을 적으면 카카오톡으로 보낼 1080×1350 카드가 완성됩니다. 레슨비 정산과 발표회 팜플렛까지 한 곳에서.">
+<meta property="og:title" content="레슨카드 · LessonCard — 수업은 끝났는데, 선생님 일은 아직 남아 있죠?">
+<meta property="og:description" content="보내기 어려운 학부모 답장부터 오늘의 레슨 피드백, 한 달의 성장 리포트까지. 피아노 선생님의 반복되는 업무를 줄여드립니다. 레슨비 정산과 발표회 팜플렛까지 한 곳에서.">
 <meta property="og:image" content="https://lessoncard.kr/og-image.png">
 <meta property="og:image:secure_url" content="https://lessoncard.kr/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -34,8 +34,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="레슨카드 — 10초 만에 만드는 레슨 노트·레슨비 정산·발표회 팜플렛">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="레슨카드 · LessonCard — 레슨 후 10초, 학부모님께 보내는 피드백 카드">
-<meta name="twitter:description" content="레슨 후 10초, 학부모님께 보내는 피드백 카드. 레슨비 정산과 발표회 팜플렛까지 한 곳에서.">
+<meta name="twitter:title" content="레슨카드 · LessonCard — 수업은 끝났는데, 선생님 일은 아직 남아 있죠?">
+<meta name="twitter:description" content="보내기 어려운 학부모 답장부터 오늘의 레슨 피드백, 한 달의 성장 리포트까지. 피아노 선생님의 반복되는 업무를 줄여드립니다.">
 <meta name="twitter:image" content="https://lessoncard.kr/og-image.png">
 <meta name="twitter:image:alt" content="레슨카드 — 10초 만에 만드는 레슨 노트·레슨비 정산·발표회 팜플렛">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -970,6 +970,8 @@
   .plan-box.is-pro .plan-feats li::before{background:var(--gold)}
   .plan-feats li b{font-weight:700;color:var(--ink)}
   .pro-feats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .pro-feats li{padding-left:18px}
+  .pro-feats li::before{content:"";position:absolute;left:2px;top:6px;width:5px;height:9px;border:solid var(--gold-deep);border-width:0 1.8px 1.8px 0;border-radius:0;background:none;transform:rotate(40deg)}
   .buy-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .buy-btn{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -1289,7 +1291,7 @@
     .theme-picker{gap:7px}
     .swatches i{width:9px;height:9px}
     .hero h1{font-size:21px;margin-bottom:7px}
-    .hero p{font-size:12.8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .hero p{font-size:12.8px;line-height:1.6}
     .hero{margin-bottom:16px}
     .canvas-wrap{max-width:268px}
     .form-body{gap:16px}
@@ -1416,6 +1418,28 @@
     .topbar-right .btn-upgrade{padding:0 8px;font-size:10.8px}
   }
 
+  /* ── 메인 히어로 3대 바로가기 버튼 ─────────────────────────── */
+  .hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .hero-cta-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line-2);
+    background:#fff;color:var(--ink);font-family:inherit;font-size:13.2px;font-weight:700;
+    letter-spacing:-.015em;line-height:1.2;text-decoration:none;white-space:nowrap;
+    box-shadow:var(--shadow-sm);cursor:pointer;
+    transition:border-color .16s ease,background .16s ease,color .16s ease,transform .12s ease,box-shadow .16s ease;
+  }
+  .hero-cta-btn:hover{border-color:var(--gold);background:#FFFDF9;color:var(--gold-deep)}
+  .hero-cta-btn:active{transform:scale(.985)}
+  .hero-cta-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .hero-cta-btn.is-primary{background:linear-gradient(180deg,#2C2721 0%,#1B1814 100%);border-color:#141210;color:#FBF4E7;box-shadow:0 10px 22px -14px rgba(29,26,22,.75)}
+  .hero-cta-btn.is-primary:hover{background:#2C2721;color:#FBF4E7;border-color:var(--gold)}
+  .hero-cta-btn .hc-ico{font-size:15px;line-height:1}
+  #lessonForm{scroll-margin-top:74px}
+  @media (max-width:600px){
+    .hero-cta{flex-direction:column;gap:6px;margin-top:11px}
+    .hero-cta-btn{width:100%;min-height:40px;padding:0 13px;font-size:12.8px;justify-content:flex-start}
+  }
+
   /* ── 사용법 ? 아이콘 · 히어로 보조 링크 · 로고 만들기 링크 ── */
   .btn-guide.btn-guide-icon{width:34px;height:34px;padding:0;border-radius:999px;font-size:15px;font-weight:800;color:var(--gold-deep);letter-spacing:0}
   .btn-guide.btn-guide-icon:hover{color:#6E4F2C}
@@ -1495,8 +1519,13 @@
 <main class="shell">
   <section class="hero">
     <p class="eyebrow">For music teachers</p>
-    <h1>레슨 후 <em>10초</em>, 학부모님께 보내는 피드백 카드</h1>
-    <p>오늘의 곡과 잘한 점만 적으면 카카오톡에 보낼 카드가 완성됩니다. 예시로 바로 시작해 보세요.</p>
+    <h1>수업은 끝났는데, 선생님 일은 아직 남아 있죠?</h1>
+    <p>보내기 어려운 학부모 답장부터 오늘의 레슨 피드백, 한 달의 성장 리포트까지. 피아노 선생님의 반복되는 업무를 줄여드립니다.</p>
+    <div class="hero-cta" aria-label="바로 시작하기">
+      <a class="hero-cta-btn" href="counsel.html#reply-helper"><span class="hc-ico" aria-hidden="true">💬</span><span>학부모 카톡 답장 만들기</span></a>
+      <a class="hero-cta-btn is-primary" id="heroCardBtn" href="#lessonForm"><span class="hc-ico" aria-hidden="true">🎹</span><span>오늘의 레슨카드 만들기</span></a>
+      <a class="hero-cta-btn" href="monthly-report.html"><span class="hc-ico" aria-hidden="true">📊</span><span>월간 성장 리포트 보기</span></a>
+    </div>
     <div class="hero-links"><button class="hero-guide-link" type="button" data-guide-open>사용법 보기</button></div>
   </section>
 
@@ -2139,8 +2168,8 @@
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
     <span class="pro-tag">LessonCard Pro</span>
-    <h3 id="proTitle">매주 반복되는 레슨 카드,<br>Pro에서는 횟수 제한 없이</h3>
-    <p class="lede">무료로 3장을 만들어 보셨다면, Pro에서는 이용 기간 내내 무제한으로 저장하고 보낼 수 있어요.</p>
+    <h3 id="proTitle">학부모 상담부터 매달 성장 리포트까지</h3>
+    <p class="lede">선생님의 반복되는 업무를 한 곳에서 줄여드려요. 1개월 4,900원으로 제한 없이 써 보세요.</p>
     <p class="pro-status" id="proStatus"></p>
 
     <!-- 결제 결과 (TOSS_LIVE_ENABLED = true 일 때만 채워진다 · 지금은 늘 hidden) -->
@@ -2169,23 +2198,22 @@
       <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">오픈 특가</span></div>
       <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원이에요.</p>
       <ul class="plan-feats pro-feats">
-        <li>카드 생성 <b>무제한</b></li>
-        <li>녹음·녹화 타임스탬프</li>
-        <li>Cute · Classic 전체 테마</li>
-        <li>레슨비 정산 · 발표회 팜플렛</li>
-        <li>학원 로고 업로드</li>
-        <li>다정한 학부모님 문장 <b>무제한</b></li>
-        <li>학생 기록 · 자주 쓰는 문구 저장</li>
+        <li>학부모 카톡 답장 <b>무제한</b></li>
+        <li>전체 학생 월간 성장 리포트 <b>무제한</b></li>
+        <li>레슨 피드백 카드 <b>무제한</b></li>
+        <li>학생별 수업 기록 저장</li>
+        <li>학원 로고 삽입</li>
+        <li>레슨비 정산 및 발표회 팜플렛</li>
       </ul>
       <!-- 결제 버튼: 스크립트 상단 TOSS_LIVE_ENABLED = true 로 바꾸면 이 버튼이 토스 결제창을 엽니다.
            서버 주소는 TOSS_API_BASE (serverless/confirm.js), 클라이언트 키는 TOSS_CLIENT_KEY. -->
       <p class="buy-norenew" id="buyNoRenew">
         <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.6 3.6 5.2v4.4c0 3.7 2.7 6.6 6.4 7.8 3.7-1.2 6.4-4.1 6.4-7.8V5.2L10 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.2 10.1 2 2 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        자동 결제 없이 기간이 끝나면 무료로 돌아갑니다
+        자동결제 없이 한 달만 이용할 수 있어요.
       </p>
       <div class="buy-list">
         <button class="buy-btn is-primary" type="button" data-checkout="monthly" data-toss-plan="lessoncard-pro-monthly" data-toss-amount="4900">
-          <span class="buy-term">1개월 이용권 <em>첫 시작 추천</em></span>
+          <span class="buy-term">1개월 4,900원으로 시작하기 <em>첫 시작 추천</em></span>
           <span class="buy-price"><s>6,900원</s> 4,900원</span>
         </button>
         <button class="buy-btn" type="button" data-checkout="yearly" data-toss-plan="lessoncard-pro-yearly" data-toss-amount="49000">
@@ -8754,8 +8782,8 @@
   var MODE_INFO = {
     lesson: {
       title: '레슨 정보', sub: '오늘 레슨에서 기억할 것만 적어 주세요.',
-      hero: '레슨 후 <em>10초</em>, 학부모님께 보내는 피드백 카드',
-      heroP: '오늘의 곡과 잘한 점만 적으면 카카오톡에 보낼 카드가 완성됩니다. 예시로 바로 시작해 보세요.',
+      hero: '수업은 끝났는데, 선생님 일은 아직 남아 있죠?',
+      heroP: '보내기 어려운 학부모 답장부터 오늘의 레슨 피드백, 한 달의 성장 리포트까지. 피아노 선생님의 반복되는 업무를 줄여드립니다.',
       preview: '레슨 피드백 카드 미리보기',
       example: '피아노 레슨 예시를 채웠어요',
       hint: '카드에 가장 크게 들어가요'
@@ -8890,7 +8918,8 @@
     activeStudent: '',
     logo: null,
     logoImg: null,
-    lastDeleted: null
+    lastDeleted: null,
+    proSrc: ''          // ?open=pro&src=counsel|report|logo|winter 로 들어온 출처
   };
 
   var $ = function (sel) { return document.querySelector(sel); };
@@ -11028,10 +11057,21 @@
     } else if (state.plan === PLAN_BETA) {
       el.textContent = '2026년 12월 31일까지 오픈 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
     } else {
-      var left = Math.max(0, FREE_LIMIT - state.usage);
-      el.textContent = left > 0
-        ? ('무료 플랜 · 이번 달 ' + state.usage + '장 사용, ' + left + '장 남았어요.')
-        : '이번 달 무료 3장을 모두 썼어요. Pro로 계속 만들 수 있어요.';
+      var src = state.proSrc || '';
+      if (src === 'counsel') {
+        el.textContent = '무료 플랜 · 카톡 답장 도우미는 이번 달 3회까지 무료예요. Pro에서는 횟수 제한 없이 쓸 수 있어요.';
+      } else if (src === 'report') {
+        el.textContent = '무료 플랜 · 월간 성장 리포트는 이번 달 1건까지 무료예요. Pro에서는 전체 학생 무제한으로 만들 수 있어요.';
+      } else if (src === 'logo') {
+        el.textContent = '무료 플랜 · 학원 로고 삽입은 Pro 전용 기능이에요. Pro에서는 카드와 리포트에 학원 로고를 넣을 수 있어요.';
+      } else if (src === 'winter') {
+        el.textContent = '무료 플랜 · 겨울특강 PRO 자료는 Pro 이용권으로 열려요. Pro에서는 모든 기능을 제한 없이 쓸 수 있어요.';
+      } else {
+        var left = Math.max(0, FREE_LIMIT - state.usage);
+        el.textContent = left > 0
+          ? ('무료 플랜 · 이번 달 ' + state.usage + '장 사용, ' + left + '장 남았어요.')
+          : '이번 달 무료 3장을 모두 썼어요. Pro로 계속 만들 수 있어요.';
+      }
     }
   }
 
@@ -11958,6 +11998,76 @@
     return m ? decodeURIComponent(m[1]) : null;
   }
 
+  /* ── 상담·출석부 → 레슨카드 전달 (sessionStorage one-shot) ──────────
+     학생 이름·답장 내용은 주소(URL)에 절대 싣지 않고, 읽는 즉시 지우는 키로만 받는다. */
+  var COUNSEL_TRANSFER_KEY = 'lessoncard.counselTransfer.v1';
+  var ATTENDANCE_TRANSFER_KEY = 'lessoncard.attendanceTransfer.v1';
+  function takeTransfer(key) {
+    try {
+      var raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      sessionStorage.removeItem(key);
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+
+  /* 상담(counsel.html)의 답장 → 편지 카드. 기존 예시곡·회차·연습 미션·피드백 태그는
+     모두 비우고, 넘어온 학생 이름과 답장 문구만 담는다. */
+  function applyCounselTransfer(t) {
+    if (!t) return false;
+    var name = String(t.student || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    var msg = String(t.msg || '').replace(/\r/g, '').trim().slice(0, 800);
+    setMode('lesson', { silent: true, noExample: true });
+    els.student.value = name;
+    els.date.value = todayISO();
+    els.session.value = '';
+    els.piece.value = '';
+    els.mission.value = '';
+    els.note.value = '';
+    els.coachNote.value = '';
+    state.tags = [];
+    state.improveTags = [];
+    state.stamps = [];
+    state.warmText = '';
+    state.warmInserted = '';
+    if (msg) setWarmText(msg, { render: false, save: false });
+    state.cardStyle = msg ? 'letter' : 'summary';
+    safeSet(LS_CARD_STYLE, state.cardStyle);
+    renderCardStyleUI();
+    renderChips();
+    renderStampList();
+    syncNotePresetState();
+    syncPresetStates();
+    syncCounters();
+    updateDateHint();
+    syncNoteFoldFromValue();
+    state.activeStudent = name;
+    renderStudentChips();
+    render();
+    saveDraft();
+    return true;
+  }
+
+  /* 출석부(attendance.html)의 '피드백 카드 쓰기' → 학생 이름만 받아 불러온다 */
+  function applyAttendanceTransfer(t) {
+    if (!t) return false;
+    var name = String(t.student || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    if (!name) return false;
+    var idx = studentIndex(name);
+    if (idx >= 0) {
+      loadStudent(state.students[idx].name);
+    } else {
+      els.student.value = name;
+      state.activeStudent = name;
+      saveDraft();
+      renderStudentChips();
+      render();
+      toast(name + ' 학생 이름을 불러왔어요');
+    }
+    return true;
+  }
+
   function cleanTossQuery() {
     try {
       var url = new URL(window.location.href);
@@ -12262,6 +12372,15 @@
     });
 
     els.upgradeBtn.addEventListener('click', function () { openModal('header_btn'); });
+    var heroCardBtn = document.getElementById('heroCardBtn');
+    if (heroCardBtn) heroCardBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (state.mode !== 'lesson') setMode('lesson', { silent: true, noExample: true });
+      var formEl = document.getElementById('lessonForm');
+      if (formEl && formEl.scrollIntoView) {
+        try { formEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { formEl.scrollIntoView(); }
+      }
+    });
     if (els.planBadge) els.planBadge.addEventListener('click', function () { openModal('plan_badge'); });
     if (els.saleBanner) els.saleBanner.addEventListener('click', function () { openModal('sale_banner'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (el) {
@@ -13407,15 +13526,18 @@
     initTossUi();
     handleTossRedirect();
 
-    /* 자료실(winter.html)의 'PRO 열기' 버튼처럼 ?open=pro 로 들어오면
-       결제·요금제 모달을 바로 열어 준다. */
+    /* 상담·리포트·로고 등 다른 기능에서 'Pro 열기'로 들어오면(?open=pro&src=...)
+       결제·요금제 모달을 바로 열어 주고, 무료 안내 문구를 그 기능에 맞게 보여준다. */
     try {
-      if (new URLSearchParams(window.location.search).get('open') === 'pro') {
+      var openQs = new URLSearchParams(window.location.search);
+      var openSrc = String(openQs.get('src') || '').toLowerCase();
+      state.proSrc = ['counsel', 'report', 'logo', 'winter'].indexOf(openSrc) >= 0 ? openSrc : '';
+      if (openQs.get('open') === 'pro') {
         setTimeout(function () {
           openModal('link');
           try {
             window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'pro_modal_open', source: 'link' });
+            window.dataLayer.push({ event: 'pro_modal_open', source: 'link', src: state.proSrc || '' });
           } catch (e2) {}
         }, 80);
       }
@@ -13452,49 +13574,16 @@
     setMode(state.mode, { silent: true, noExample: true });
     render();
 
-    /* 출석부(attendance.html)의 '피드백 카드 쓰기 →' 링크(?student=이름), 그리고
-       상담멘트(counsel.html)의 '레슨카드에서 직접 꾸미기'(?msg=멘트&student=이름)로 들어오면
-       학생 이름과 한마디를 폼에 채운다. 한 번 채우고 나면 주소에서 지운다. */
-    try {
-      var attFrom = qparam('student');
-      var msgFrom = qparam('msg');
-      if (attFrom) {
-        var attName = String(attFrom).replace(/\s+/g, ' ').trim().slice(0, 14);
-        if (attName) {
-          var attIdx = studentIndex(attName);
-          if (attIdx >= 0) {
-            loadStudent(state.students[attIdx].name);
-          } else {
-            els.student.value = attName;
-            state.activeStudent = attName;
-            saveDraft();
-            renderStudentChips();
-            render();
-            toast(attName + ' 학생 이름을 불러왔어요');
-          }
-        }
-      }
-      if (msgFrom) {
-        var noteFrom = String(msgFrom).replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX_CHARS);
-        if (noteFrom) {
-          els.note.value = noteFrom;
-          syncNoteFoldFromValue();
-          syncCounters();
-          saveDraft();
-          render();
-          toast('상담 멘트를 한마디에 담아 뒀어요 · 자유롭게 고쳐 보세요');
-        }
-      }
-      if (attFrom || msgFrom) {
-        try {
-          var attUrl = new URL(window.location.href);
-          attUrl.searchParams.delete('student');
-          attUrl.searchParams.delete('msg');
-          var attQ = attUrl.searchParams.toString();
-          window.history.replaceState(null, '', attUrl.pathname + (attQ ? '?' + attQ : '') + attUrl.hash);
-        } catch (e3) { /* 주소 정리는 못 해도 괜찮다 */ }
-      }
-    } catch (e2) { /* 잘못된 주소는 무시 */ }
+    /* 상담(counsel.html)·출석부(attendance.html)에서 오면 sessionStorage one-shot 키로만
+       학생 이름·답장을 받는다. 주소(URL)에는 개인정보를 싣지 않는다. 읽는 즉시 지운다. */
+    var counselT = takeTransfer(COUNSEL_TRANSFER_KEY);
+    if (counselT) {
+      applyCounselTransfer(counselT);
+      toast('답장을 편지 카드에 담아 뒀어요 · 자유롭게 고쳐 보세요');
+    } else {
+      var attT = takeTransfer(ATTENDANCE_TRANSFER_KEY);
+      if (attT) applyAttendanceTransfer(attT);
+    }
 
     ensureFonts().then(function () { render(); });
 

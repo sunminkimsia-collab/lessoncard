@@ -1147,6 +1147,13 @@
     var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
     return m ? decodeURIComponent(m[1]) : null;
   }
+  /* index.html로 학생 이름을 넘길 때는 주소(?student=)가 아니라 sessionStorage one-shot 키로만 쓴다 */
+  var ATT_TRANSFER_KEY = 'lessoncard.attendanceTransfer.v1';
+  function writeAttTransfer(name) {
+    try {
+      sessionStorage.setItem(ATT_TRANSFER_KEY, JSON.stringify({ v: 1, student: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 14), savedAt: Date.now() }));
+    } catch (e) {}
+  }
   function track(name, extra) {
     try {
       window.dataLayer = window.dataLayer || [];
@@ -1427,9 +1434,9 @@
       acts.className = 'stu-actions';
       var fb = document.createElement('a');
       fb.className = 'stu-fb';
-      fb.href = 'index.html?student=' + encodeURIComponent(s.name);
+      fb.href = 'index.html?from=attendance';
       fb.textContent = '피드백 카드 쓰기 →';
-      fb.addEventListener('click', function () { track('goto_feedback'); });
+      fb.addEventListener('click', function () { writeAttTransfer(s.name); track('goto_feedback'); });
       var dl = document.createElement('button');
       dl.type = 'button';
       dl.className = 'stu-del';
@@ -1453,7 +1460,8 @@
     if (cur) {
       hName.textContent = cur.name;
       hMeta.textContent = studentMetaText(cur);
-      calFb.href = 'index.html?student=' + encodeURIComponent(cur.name);
+      calFb.href = 'index.html?from=attendance';
+      calFb.onclick = function () { writeAttTransfer(cur.name); };
       calFb.hidden = false;
     } else {
       hName.textContent = '학생을 선택해 주세요';
@@ -1565,7 +1573,8 @@
       var s = b.getAttribute('data-set');
       b.classList.toggle('is-on', s === 'n' ? !curSt : curSt === s);
     });
-    fb.href = 'index.html?student=' + encodeURIComponent(cur.name);
+    fb.href = 'index.html?from=attendance';
+    fb.onclick = function () { writeAttTransfer(cur.name); };
     saved.textContent = rec ? '저장됨' : '';
   }
 

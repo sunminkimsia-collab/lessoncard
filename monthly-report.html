@@ -456,7 +456,7 @@
     <div class="hero-inner">
       <span class="gift-kicker"><span class="gi" aria-hidden="true">📊</span> 레슨카드에 저장한 기록으로 만드는 월간 성장 리포트</span>
       <h1>한 달의 성장을 <em>리포트 한 장</em>으로</h1>
-      <p class="lede">이번 달 배운 곡, 지난달보다 좋아진 부분, 아직 연습 중인 포인트, 다음 달 지도 계획까지 자동으로 정리해 드려요. 마음에 안 드는 문장은 그 자리에서 고치고, <b>1080×1350 리포트 카드 PNG</b>와 <b>학부모 카톡 인사 문구</b>로 바로 보내 보세요.</p>
+      <p class="lede">이번 달 배운 곡, 이번 달 잘한 부분, 아직 연습 중인 포인트, 다음 달 지도 계획까지 자동으로 정리해 드려요. 마음에 안 드는 문장은 그 자리에서 고치고, <b>1080×1350 리포트 카드 PNG</b>와 <b>학부모 카톡 인사 문구</b>로 바로 보내 보세요.</p>
       <ul class="facts">
         <li>레슨 기록 자동 요약</li>
         <li>1080×1350 PNG 카드</li>
@@ -518,7 +518,7 @@
         <span class="lp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
       </div>
       <div class="locked-actions">
-        <a class="btn btn-primary btn-lg" id="lockedGoPro" href="index.html?open=pro">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+        <a class="btn btn-primary btn-lg" id="lockedGoPro" href="index.html?open=pro&src=report">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
         <button class="btn btn-outline" id="lockedBackBtn" type="button">무료로 본 리포트 다시 보기</button>
       </div>
     </div>
@@ -547,7 +547,7 @@
             </div>
           </li>
           <li class="rs-sec">
-            <h3><span class="num" aria-hidden="true">2</span>지난달보다 좋아진 부분</h3>
+            <h3><span class="num" aria-hidden="true">2</span><span id="secGoodTitle">이번 달 잘한 부분</span></h3>
             <div class="rs-body">
               <div class="tag-freq" id="secGood"></div>
               <p class="rs-line" id="secGoodLine"></p>
@@ -659,7 +659,7 @@
       <span class="pp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
     </div>
     <div class="pmodal-actions">
-      <a class="btn btn-primary btn-lg" id="pgGoPro" href="index.html?open=pro">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+      <a class="btn btn-primary btn-lg" id="pgGoPro" href="index.html?open=pro&src=report">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
       <button class="pmodal-later" type="button" data-pg-close>다음에 할게요</button>
     </div>
   </div>
@@ -947,8 +947,63 @@
     list.forEach(function (t) { m[t.text] = t.count; });
     return m;
   }
-  function quotedCountList(top) {
-    return top.map(function (t) { return "'" + t.text + "' (" + t.count + '회)'; }).join(', ');
+  /* ── 자연스러운 문장용 말 다듬기 헬퍼 ────────────────────────
+     태그 이름을 학부모가 읽기 편한 말로 바꾸고, 횟수는 '세 번'처럼 한국어 수사로 쓴다. */
+  var KO_NUM = ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무'];
+  function koCount(n) {
+    n = parseInt(n, 10);
+    if (!n || n < 1) return '';
+    return n <= 20 ? KO_NUM[n] : String(n);
+  }
+  function callNameOf(name) {
+    var n = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+    if (/^[가-힣]{3,4}$/.test(n)) return n.slice(1);   // 김민서 → 민서 (성 제외한 이름)
+    return n;
+  }
+  var GOOD_PHRASE = {
+    '박자감이 좋아요': '박자감',
+    '표현력이 자랐어요': '표현력',
+    '집중력이 좋아요': '집중력',
+    '음정이 안정적이에요': '안정적인 음정',
+    '기본기가 탄탄해졌어요': '탄탄한 기본기',
+    '지난주보다 늘었어요': '지난주보다 나아진 실력',
+    '성실하게 연습했어요': '꾸준한 연습 태도',
+    '자신감이 붙었어요': '자신감'
+  };
+  var GOOD_TAIL_RE = /^(.+?)(?:이|가)?\s*(?:좋아요|자랐어요|붙었어요|안정적이에요|늘었어요|탄탄해졌어요)$/;
+  function goodPhrase(text) {
+    var t = String(text == null ? '' : text).trim();
+    if (GOOD_PHRASE[t]) return GOOD_PHRASE[t];
+    var m = t.match(GOOD_TAIL_RE);
+    return m ? m[1].trim() : t;
+  }
+  var GROW_PHRASE = {
+    '프레이즈 연결 다듬기': '프레이즈를 자연스럽게 연결하는 것',
+    '호흡·페달 타이밍 점검': '호흡과 페달을 바꾸는 타이밍',
+    '느린 템포로 정확히': '느린 템포로 정확하게 짚는 것',
+    '자세·손 모양 체크': '자세와 손 모양',
+    '어려운 마디 반복 연습': '어려운 마디를 반복해서 연습하는 것',
+    '박자를 조금 더 일정하게': '박자를 조금 더 일정하게 잡는 것',
+    '힘을 빼고 편안하게': '힘을 빼고 편안하게 연주하는 것',
+    '음정·악보 다시 확인': '음정과 악보를 다시 확인하는 것'
+  };
+  function growPhrase(text) {
+    var t = String(text == null ? '' : text).trim();
+    return GROW_PHRASE[t] || t;
+  }
+  /* ['A','B'] → "A와 B" (끝에 조사를 붙이지 않음) */
+  function pairPlain(items) {
+    var a = items.filter(Boolean);
+    if (!a.length) return '';
+    if (a.length === 1) return a[0];
+    return josa(a[0], '와과') + ' ' + a[1];
+  }
+  /* ['A','B'] → "A, B는" — 마지막 항목에만 조사를 붙여 나열 */
+  function listLastJosa(items, pair) {
+    var a = items.filter(Boolean).slice();
+    if (!a.length) return '';
+    a[a.length - 1] = josa(a[a.length - 1], pair);
+    return a.join(', ');
   }
 
   function buildReport(records, name, month, opts) {
@@ -993,57 +1048,78 @@
       var news = goodAll.filter(function (t) { return !prevGood[t.text]; });
       var eased = growAll.filter(function (t) { return prevGrow[t.text] && t.count < prevGrow[t.text]; });
       gains.slice(0, 2).forEach(function (t) {
-        compareLines.push(qJosa(t.text, '은는') + ' 지난달 ' + (prevGood[t.text] || 0) + '번에서 이번 달 ' + t.count + '번으로 더 자주 들었어요.');
+        compareLines.push(josa(goodPhrase(t.text), '은는') + ' 지난달에는 ' + koCount(prevGood[t.text] || 0) + ' 번 들었는데 이번 달에는 ' + koCount(t.count) + ' 번으로 더 자주 들었어요.');
       });
-      if (news.length) compareLines.push(qJosa(news[0].text, '이가') + ' 이번 달 새로 칭찬으로 더해졌어요.');
+      if (news.length) compareLines.push(josa(goodPhrase(news[0].text), '은는') + ' 이번 달에 새로 보인 좋은 모습이에요.');
       eased.slice(0, 1).forEach(function (t) {
-        compareLines.push(qJosa(t.text, '을를') + ' 짚어 드린 횟수가 지난달 ' + prevGrow[t.text] + '번에서 이번 달 ' + t.count + '번으로 줄었어요.');
+        compareLines.push(josa(growPhrase(t.text), '은는') + ' 지난달에는 ' + koCount(prevGrow[t.text]) + ' 번 짚어 드렸는데 이번 달에는 ' + koCount(t.count) + ' 번으로 줄어서 한결 나아졌어요.');
       });
-      if (!compareLines.length) compareLines.push('지난달과 비슷하게 꾸준한 흐름을 이어 가고 있어요.');
+      if (!compareLines.length) compareLines.push('지난달과 비슷하게 꾸준히 좋은 흐름을 이어 가고 있어요. 다음 달에도 이 흐름을 차분히 이어 가 보려고 합니다.');
     } else {
-      compareLines.push('이번 달 처음 남긴 기록이라, 다음 달부터 지난달과 비교해 달라진 점을 짚어 드려요.');
+      compareLines.push('이번 달이 첫 기록이에요. 다음 달부터는 이번 달과 비교해 얼마나 더 자랐는지 함께 짚어 볼게요.');
     }
 
-    var goodLine = goodTop.length
-      ? ('이번 달 ' + nameJosa(name, '가') + ' 가장 많이 들은 칭찬은 ' + quotedCountList(goodTop) + '예요.')
-      : '이번 달에는 따로 적은 칭찬 태그가 없어요.';
+    var nick = callNameOf(name);
+    var goodPhrases = goodTop.map(function (t) { return goodPhrase(t.text); });
+    var growPhrases = growTop.map(function (t) { return growPhrase(t.text); });
+    var goodPair = pairPlain(goodPhrases.slice(0, 2));
+
+    var goodLine;
+    if (goodTop.length) {
+      var topCount = goodTop[0].count;
+      var s1;
+      if (sorted.length > 1 && topCount >= sorted.length) {
+        s1 = '이번 달 ' + nameJosa(nick, '는') + ' ' + koCount(sorted.length) + ' 번의 수업 모두에서 ' + goodPair + '에서 좋은 모습을 보여주었어요.';
+      } else if (sorted.length > 1 && topCount > 1) {
+        s1 = '이번 달 ' + nameJosa(nick, '는') + ' ' + koCount(sorted.length) + ' 번의 수업 중 ' + koCount(topCount) + ' 번이나 ' + goodPair + '에서 좋은 모습을 보여주었어요.';
+      } else if (sorted.length > 1) {
+        s1 = '이번 달 ' + nameJosa(nick, '는') + ' ' + koCount(sorted.length) + ' 번의 수업에서 ' + listLastJosa(goodPhrases.slice(0, 2), '이가') + ' 특히 빛났어요.';
+      } else {
+        s1 = '이번 달 수업에서 ' + nameJosa(nick, '는') + ' ' + goodPair + '에서 좋은 모습을 보여주었어요.';
+      }
+      var s2 = growTop.length
+        ? ('다음 달에는 ' + listLastJosa(growPhrases.slice(0, 2), '을를') + ' 좀 더 세심하게 다듬어 보려고 합니다.')
+        : '다음 달에는 이번 달에 배운 곡을 더 다듬으며 즐겁게 이어 가려고 합니다.';
+      goodLine = s1 + ' ' + s2;
+    } else {
+      goodLine = '이번 달에는 따로 적어 둔 칭찬이 없었어요. 다음 달에는 아이의 좋은 점을 한 가지씩 꼼꼼히 남겨 보려고 합니다.';
+    }
+
     var growLine = growTop.length
-      ? ('아직 연습 중인 포인트는 ' + quotedCountList(growTop) + '예요.')
-      : '이번 달에는 따로 적은 보완 포인트가 없어요. 흐름이 아주 좋아요!';
+      ? ('아직 조금 더 다듬고 싶은 부분은 ' + listLastJosa(growPhrases.slice(0, 3), '이가') + '에요.')
+      : '이번 달에는 따로 적어 둔 보완 포인트가 없었어요. 지금 흐름을 그대로 이어 가면 되겠습니다.';
 
     // ④ 다음 달 지도 계획 초안
     var pieceNames = pieces.slice(0, 3).map(function (p) { return p.title; });
     var pieceStr = pieceNames.join(', ');
-    var qGood = goodTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
-    var qGrow = growTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
-    var qMission = missionTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
+    var goodFocus = goodTop.length ? goodPair + '에서 좋은 모습을 보여준 한 달이었어요.' : '레슨을 꾸준히 잘 따라와 주었어요.';
 
     var planParts = [];
-    if (pieceStr) planParts.push(monthShort + '에는 ' + josa(pieceStr, '을를') + ' 다루며 ' + (qGood ? qGood + ' 칭찬이 가장 많이 나왔어요.' : '레슨을 꾸준히 잘 따라와 주었어요.'));
-    else planParts.push(monthShort + '에는 ' + (qGood ? qGood + ' 칭찬이 가장 많이 나왔어요.' : '레슨을 꾸준히 잘 따라와 주었어요.'));
-    if (qGrow) planParts.push('다음 달에는 ' + josa(qGrow, '을를') + ' 중심으로 연습하며, 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
-    else planParts.push('다음 달에는 이번 달 곡을 더 다듬어 완성도를 높이고, 새 곡도 한 곡 시작해 볼 계획이에요.');
+    if (pieceStr) planParts.push(monthShort + '에는 ' + josa(pieceStr, '을를') + ' 다루며 ' + goodFocus);
+    else planParts.push(monthShort + '에는 ' + goodFocus);
+    if (growTop.length) planParts.push('다음 달에는 ' + listLastJosa(growPhrases.slice(0, 2), '을를') + ' 중심으로 연습하며, 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
+    else planParts.push('다음 달에는 이번 달에 배운 곡을 더 다듬어 완성도를 높이고, 새 곡도 한 곡 시작해 볼 계획이에요.');
     var planDraft = planParts.join('\n');
 
     // ⑤ 가정에서 도와주실 부분 초안
     var helpParts = [];
-    if (qMission) helpParts.push('가정에서는 ' + josa(qMission, '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 됩니다.');
-    else helpParts.push('가정에서는 아이가 스스로 연습 시간을 정해 매일 짧게라도 피아노 앞에 앉을 수 있게 도와주세요.');
-    if (qGrow) helpParts.push('특히 ' + qGrow + ' 부분은 혼자 연습할 때 놓치기 쉬우니, 연습한 날 한 번씩 들어 주시면 좋아요.');
-    helpParts.push('연습이 잘 된 날은 짧게라도 칭찬해 주시면 아이가 자신감을 갖는 데 큰 도움이 됩니다.');
+    if (missionTop.length) helpParts.push('가정에서는 ' + listLastJosa(missionTop.slice(0, 2).map(function (m) { return m.text; }), '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 돼요.');
+    else helpParts.push('가정에서는 아이가 스스로 연습 시간을 정해, 매일 짧게라도 피아노 앞에 앉을 수 있게 도와주세요.');
+    if (growTop.length) helpParts.push('특히 ' + listLastJosa(growPhrases.slice(0, 2), '은는') + ' 혼자 연습할 때 놓치기 쉬운 부분이라, 연습한 날 한 번씩 들어 주시면 좋아요.');
+    helpParts.push('연습이 잘 된 날은 짧게라도 칭찬해 주시면 아이가 자신감을 갖는 데 큰 도움이 돼요.');
     var helpDraft = helpParts.join('\n');
 
     // 학부모 카톡 인사 문구 초안
     var k = [];
-    k.push('안녕하세요, ' + name + ' 어머님! 🌿');
-    k.push(monthLabel + ' 한 달 동안 ' + nameJosa(name, '가') + ' 레슨을 정말 잘 따라와 주었어요.');
+    k.push('안녕하세요, ' + nick + ' 어머님! 🌿');
+    k.push(monthLabel + ' 한 달 동안 ' + nameJosa(nick, '는') + ' 레슨을 정말 즐겁게 잘 따라와 주었어요.');
     var pieceLead = '';
-    if (pieceNames.length > 1) pieceLead = "'" + pieceNames[0] + "' 등을 다루며 ";
-    else if (pieceNames.length === 1) pieceLead = qJosa(pieceNames[0], '을를') + ' 다루며 ';
-    if (goodTop.length) k.push('이번 달에는 ' + pieceLead + qJosa(goodTop[0].text, '을를') + ' 가장 많이 칭찬했어요.');
+    if (pieceNames.length > 1) pieceLead = listLastJosa(pieceNames.slice(0, 2), '을를') + ' 다루며 ';
+    else if (pieceNames.length === 1) pieceLead = josa(pieceNames[0], '을를') + ' 다루며 ';
+    if (goodTop.length) k.push('이번 달에는 ' + pieceLead + goodPair + '에서 좋은 모습을 보여주었어요.');
     else k.push('이번 달에는 ' + (pieceLead || '') + '레슨에 꾸준히 참여해 주었어요.');
-    var nextLine = '다음 달에는 ' + (growTop.length ? qJosa(growTop[0].text, '을를') + ' 함께 연습해 볼게요.' : '이번 달 곡을 더 다듬어 볼게요.');
-    if (missionTop.length) nextLine += ' 가정에서도 ' + qJosa(missionTop[0].text, '으로로') + ' 도와주시면 큰 힘이 됩니다.';
+    var nextLine = '다음 달에는 ' + (growTop.length ? listLastJosa(growPhrases.slice(0, 2), '을를') + ' 함께 연습해 볼게요.' : '이번 달 곡을 더 다듬어 볼게요.');
+    if (missionTop.length) nextLine += ' 가정에서도 ' + josa(missionTop[0].text, '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 돼요.';
     k.push(nextLine);
     k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
     var kakaoDraft = k.join('\n');
@@ -1112,7 +1188,7 @@
       lockedPanel: $('lockedPanel'), lockedLede: $('lockedLede'), lockedBackBtn: $('lockedBackBtn'),
       reportGrid: $('reportGrid'), reportSheet: $('reportSheet'),
       rsTitle: $('rsTitle'), rsSub: $('rsSub'), rsStamp: $('rsStamp'), rsSample: $('rsSample'),
-      secPieces: $('secPieces'), secGood: $('secGood'), secGoodLine: $('secGoodLine'),
+      secPieces: $('secPieces'), secGood: $('secGood'), secGoodTitle: $('secGoodTitle'), secGoodLine: $('secGoodLine'),
       secCompare: $('secCompare'), secNote: $('secNote'),
       secGrow: $('secGrow'), secGrowLine: $('secGrowLine'), secMission: $('secMission'),
       planInput: $('planInput'), helpInput: $('helpInput'),
@@ -1293,7 +1369,8 @@
       els.secPieces.appendChild(chip);
     });
 
-    // ② 좋아진 부분
+    // ② 좋아진 부분 — 지난달 기록이 없는 첫 달은 '이번 달 잘한 부분'
+    if (els.secGoodTitle) els.secGoodTitle.textContent = r.hasPrev ? '지난달보다 좋아진 부분' : '이번 달 잘한 부분';
     renderFreqChips(els.secGood, r.goodTop, '');
     els.secGoodLine.textContent = r.goodLine;
     els.secCompare.textContent = r.compareLines.join(' ');
@@ -1642,15 +1719,16 @@
     }
     y += 20;
 
-    // ② 지난달보다 좋아진 부분
-    y = sectionTitle(2, '지난달보다 좋아진 부분', y);
+    // ② 지난달보다 좋아진 부분 — 첫 달에는 '이번 달 잘한 부분'
+    var sec2Title = r.hasPrev ? '지난달보다 좋아진 부분' : '이번 달 잘한 부분';
+    y = sectionTitle(2, sec2Title, y);
     var goodItems = r.goodTop.map(function (t) { return { label: t.text, sub: t.count + '회' }; });
     if (goodItems.length) {
       y = drawChips(ctx, goodItems, X, y, RIGHT, CHIP, PAL.good);
       y += 10;
     }
     ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#494238'; ctx.textBaseline = 'top';
-    var goodLines = capLines(ctx, wrapCanvasLines(ctx, r.goodLine, MAXW), 2, MAXW);
+    var goodLines = capLines(ctx, wrapCanvasLines(ctx, r.goodLine, MAXW), 3, MAXW);
     y = drawLines(ctx, goodLines, X, y, LH);
     ctx.fillStyle = '#83633E';
     var cmpLines = capLines(ctx, wrapCanvasLines(ctx, r.compareLines.join(' '), MAXW), 2, MAXW);
@@ -1715,8 +1793,9 @@
 
     // 테스트·검증용 요약
     window.__lastCardDrawn = {
-      w: W, h: H, title: title, sectionsBottom: Math.round(y + helpLines.length * LH), footLine: FOOT_LINE,
-      maxPlan: maxPlan, helpLines: helpLines.length
+      w: W, h: H, title: title, sec2Title: sec2Title, goodLine: r.goodLine, compareText: r.compareLines.join(' '),
+      sectionsBottom: Math.round(y + helpLines.length * LH), footLine: FOOT_LINE,
+      maxPlan: maxPlan, helpLines: helpLines.length, goodLines: goodLines.length
     };
   }
 

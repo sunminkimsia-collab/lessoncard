@@ -631,7 +631,7 @@
         <div class="rh-head">
           <p class="sec-eyebrow">kakao reply helper</p>
           <h2 id="rhTitle">학부모 카톡, 뭐라고 답할지 막막할 때</h2>
-          <p class="rh-lede">상황과 말투만 고르면 학원장님·선생님이 학부모 카톡에 바로 보낼 수 있는 답장을 만들어 드려요. <b>학생 이름과 메모는 이 기기 안에서만 쓰이고, 어디에도 전송되지 않아요.</b></p>
+          <p class="rh-lede">상황과 대응 방향, 말투만 고르면 학원장님·선생님이 학부모 카톡에 바로 보낼 수 있는 답장을 만들어 드려요. <b>학생 이름과 메모는 이 기기 안에서만 쓰이고, 어디에도 전송되지 않아요.</b></p>
         </div>
 
         <div class="rh-step">
@@ -647,7 +647,12 @@
         </div>
 
         <div class="rh-step">
-          <div class="rh-label" id="rhToneLabel"><span class="rh-num" aria-hidden="true">2</span> 어떤 말투로 답할까요?</div>
+          <div class="rh-label" id="rhDirLabel"><span class="rh-num" aria-hidden="true">2</span> 어떻게 대응할까요?</div>
+          <div class="rh-chips rh-dirs" id="rhDirections" role="radiogroup" aria-labelledby="rhDirLabel"></div>
+        </div>
+
+        <div class="rh-step">
+          <div class="rh-label" id="rhToneLabel"><span class="rh-num" aria-hidden="true">3</span> 어떤 말투로 답할까요?</div>
           <div class="rh-chips rh-tones" id="rhTones" role="radiogroup" aria-labelledby="rhToneLabel">
             <button class="rh-chip is-on" type="button" role="radio" aria-checked="true" data-tone="soft"><b>부드럽고 다정하게</b></button>
             <button class="rh-chip" type="button" role="radio" aria-checked="false" data-tone="pro"><b>전문적이고 신뢰감 있게</b></button>
@@ -657,18 +662,18 @@
         </div>
 
         <div class="rh-step">
-          <div class="rh-label"><span class="rh-num" aria-hidden="true">3</span> 이름과 받은 메시지를 넣으면 더 자연스러워요 <span class="rh-opt">(선택)</span></div>
+          <div class="rh-label"><span class="rh-num" aria-hidden="true">4</span> 이름과 받은 메시지를 넣으면 더 자연스러워요 <span class="rh-opt">(선택)</span></div>
           <div class="rh-fields">
             <div class="rh-field">
               <label for="rhName">학생 이름</label>
               <input id="rhName" type="text" maxlength="12" inputmode="text" autocomplete="off" placeholder="예: 민서">
             </div>
             <div class="rh-field">
-              <label for="rhMemo">학부모 카톡 한 줄 메모 <span>(선택)</span></label>
+              <label for="rhMemo">학부모 카톡 한 줄 메모 <span>(선택 · 답장에 그대로 인용하지 않아요)</span></label>
               <textarea id="rhMemo" rows="2" maxlength="80" placeholder="예: 친구는 벌써 체르니 들어갔다는데 우리 아이는 너무 느린 것 같아요"></textarea>
             </div>
           </div>
-          <p class="rh-privacy"><span aria-hidden="true">🔒</span><span>입력하신 이름·메모는 <b>어디에도 전송되지 않고 이 기기 안에서만</b> 답장 문장에 조합돼요.</span></p>
+          <p class="rh-privacy"><span aria-hidden="true">🔒</span><span>입력하신 이름·메모는 <b>어디에도 전송되지 않고 이 기기 안에서만</b> 쓰여요. 메모 원문은 답장에 그대로 옮기지 않아요.</span></p>
         </div>
 
         <div class="rh-go">
@@ -1126,7 +1131,7 @@
     <p class="pv-note">실제 레슨카드에서는 곡·잘한 점·테마까지 함께 넣어 더 예쁘게 꾸밀 수 있어요.</p>
     <div class="pv-actions">
       <button class="btn btn-primary" type="button" id="pvCopy">멘트 복사</button>
-      <a class="btn btn-gold" id="pvGo" href="index.html">레슨카드에서 직접 꾸미기 <span class="arw" aria-hidden="true">→</span></a>
+      <a class="btn btn-gold" id="pvGo" href="index.html?from=counsel">레슨카드에서 직접 꾸미기 <span class="arw" aria-hidden="true">→</span></a>
     </div>
   </div>
 </div>
@@ -1147,7 +1152,7 @@
       <span class="rh-price-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
     </div>
     <div class="rh-limit-actions">
-      <a class="btn btn-primary btn-lg" id="rhGoPro" href="index.html?open=pro">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+      <a class="btn btn-primary btn-lg" id="rhGoPro" href="index.html?open=pro&src=counsel">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
       <button class="rh-later" type="button" data-rh-close>다음에 할게요</button>
     </div>
   </div>
@@ -1326,12 +1331,32 @@
     return String(s || '').replace(/^\s*[“"]+/, '').replace(/[”"]+\s*$/, '');
   }
 
+  /* 상담 → 레슨카드 전달은 sessionStorage one-shot 키로만 한다.
+     주소(URL)에는 학생 이름·답장 내용을 절대 싣지 않는다. */
+  var COUNSEL_TRANSFER_KEY = 'lessoncard.counselTransfer.v1';
+  function saveCounselTransfer() {
+    try {
+      var payload = {
+        v: 1,
+        student: String(pvState.name || '').replace(/\s+/g, ' ').trim().slice(0, 14),
+        msg: String(pvState.text || '').trim().slice(0, 800),
+        source: pvState.source || 'moment',
+        situation: pvState.situation || '',
+        direction: pvState.direction || '',
+        tone: pvState.tone || '',
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem(COUNSEL_TRANSFER_KEY, JSON.stringify(payload));
+    } catch (e) { /* 저장소를 못 쓰는 브라우저면 깨끗한 주소로만 넘어간다 */ }
+  }
+
   function openPreview(opts) {
     pvState = {
       text: opts.text || '',
       name: opts.name || '',
       source: opts.source || 'moment',
       situation: opts.situation || '',
+      direction: opts.direction || '',
       tone: opts.tone || ''
     };
     pvTitle.textContent = opts.title || '이 멘트로 만든 카드';
@@ -1339,9 +1364,7 @@
     pvStudent.textContent = pvState.name || '○○';
     pvDate.textContent = todayDot();
     pvMsg.textContent = stripOuterQuotes(pvState.text);
-    var href = 'index.html?msg=' + encodeURIComponent(pvState.text);
-    if (pvState.name) href += '&student=' + encodeURIComponent(pvState.name);
-    pvGo.setAttribute('href', href);
+    pvGo.setAttribute('href', 'index.html?from=counsel');
     pvLastFocus = document.activeElement;
     pvModal.classList.add('is-open');
     pvModal.setAttribute('aria-hidden', 'false');
@@ -1358,6 +1381,7 @@
   Array.prototype.forEach.call(pvModal.querySelectorAll('[data-pv-close]'), function (el) {
     el.addEventListener('click', closePreview);
   });
+  pvGo.addEventListener('click', saveCounselTransfer);
   pvCopy.addEventListener('click', function () {
     var text = pvState.text;
     if (!text) return;
@@ -1365,7 +1389,7 @@
       if (ok) {
         showToast(pvState.source === 'reply_helper' ? '복사됨 · 답장이 복사됐어요' : '복사됨 · 상담 멘트가 복사됐어요');
         if (pvState.source === 'reply_helper') {
-          trackEvent('reply_helper_copy', { situation: pvState.situation, tone: pvState.tone });
+          trackEvent('reply_helper_copy', { situation: pvState.situation, direction: pvState.direction, tone: pvState.tone });
         } else {
           trackEvent('counsel_copy', { situation: pvState.situation });
         }
@@ -1387,7 +1411,7 @@
   });
 
   /* ══════════════════════════════════════════════════════════
-     학부모 카톡 답장 도우미 — 상황 6 × 말투 4 = 24개 템플릿
+     학부모 카톡 답장 도우미 — 상황 6 × 대응 방향 3 × 말투 4 = 72개 템플릿
      외부 API 없이 브라우저 안에서만 조합한다(이름·메모 전송 없음).
      무료는 한 달 3회, Pro는 제한 없음.
      ══════════════════════════════════════════════════════════ */
@@ -1406,54 +1430,174 @@
     boundary: '예의 있게 선 긋기',
     firm: '단호하지만 관계 유지하기'
   };
-  var RH_MEMO_LEAD = {
-    soft: '보내주신 “{memo}” 메시지, 바로 답장 드려요. ',
-    pro: '보내주신 “{memo}” 내용 확인했습니다. ',
-    boundary: '“{memo}” 남겨 주신 부분, 차분히 짚고 넘어가야 할 것 같아요. ',
-    firm: '“{memo}” 남겨 주신 말씀, 핵심부터 말씀드릴게요. '
+  /* 상황별 대응 방향 3가지 — (상황 × 대응 방향 × 말투) 조합마다 문장을 따로 쓴다 */
+  var RH_DIRS = {
+    compare: [
+      { id: 'practice', label: '연습 부족', desc: '연습량이 진도의 바탕이에요' },
+      { id: 'basics', label: '기초 보완', desc: '손 모양·음정부터 탄탄히' },
+      { id: 'pace', label: '신중한 진도 진행', desc: '한 곡 완성도부터' }
+    ],
+    practice: [
+      { id: 'habit', label: '연습 습관 만들기', desc: '하루 10~15분 정하기' },
+      { id: 'home', label: '가정 협조 요청', desc: '악보 펴는 것만 도와주세요' },
+      { id: 'adjust', label: '진도 조정 제안', desc: '분량을 줄여 지치지 않게' }
+    ],
+    attitude: [
+      { id: 'first', label: '첫 안내', desc: '처음이라 가볍게 짚기' },
+      { id: 'warn', label: '재발 경고', desc: '반복되면 분명하게' },
+      { id: 'stop', label: '수업 중단 논의', desc: '상담 자리 잡기' }
+    ],
+    absence: [
+      { id: 'refuse', label: '거절', desc: '보강 없이 결석 처리' },
+      { id: 'once', label: '이번만 허용', desc: '이번 한 번만 보강' },
+      { id: 'check', label: '일정 확인', desc: '빈자리 먼저 확인' }
+    ],
+    quit: [
+      { id: 'consult', label: '상담 유도', desc: '한 번 만나 이야기' },
+      { id: 'keep', label: '유지 설득', desc: '기간 정해 마무리 곡' },
+      { id: 'close', label: '원만한 마무리', desc: '정산·마무리 곡 안내' }
+    ],
+    tuition: [
+      { id: 'raise', label: '인상 안내', desc: '다음 달 인상 미리 안내' },
+      { id: 'discount', label: '할인 문의', desc: '형제·다자녀 할인 안내' },
+      { id: 'unpaid', label: '미납 안내', desc: '입금 확인 부탁' }
+    ]
+  };
+  /* 인사 + 메모 입력 시에만 붙는 확인 문장 — 학부모가 보낸 원문은 절대 그대로 인용하지 않는다 */
+  var RH_GREET = '안녕하세요, 학부모님. ';
+  var RH_MEMO_ACK = {
+    soft: '보내주신 메시지 잘 읽었어요. ',
+    pro: '보내주신 내용 확인했습니다. ',
+    boundary: '남겨 주신 말씀 차분히 읽어 봤어요. ',
+    firm: '남겨 주신 말씀, 핵심부터 말씀드릴게요. '
   };
   /* {n} 이름 · {t} 이름+은/는 · {s} 이름+이/가 · {o} 이름+을/를 · {v} 이름+아/야 */
   var RH_T = {
     compare: {
-      soft: '그 말씀 마음에 오래 남았어요. 아이마다 손이 자라는 시기도, 악보를 읽는 속도도 정말 달라요. {t} 지금 자기 자리에서 한 걸음씩 쌓고 있어요. 꽃도 피는 시기가 다르듯 {n}만의 속도를 지켜봐 주시면 좋겠어요. 다음 레슨 때 요즘 달라진 점 꼭 말씀드릴게요.',
-      pro: '진도 걱정 많이 되실 만해요. 다만 레슨에서는 곡 목록보다 지금 어느 단계를 익히고 있는지가 더 중요해요. {t} 지금 자기 단계를 하나씩 밟는 중이에요. 다음 상담 때 {n}의 다음 단계 기준을 정리해서 보여드릴게요. 서두르기보다 정확히 익히는 쪽이 결국 더 빨라요.',
-      boundary: '알려 주셔서 감사해요. 다만 다른 아이와 진도를 맞춰 드리기는 어려워요. 아이마다 지금 필요한 게 달라서요. 저는 늘 {n}의 지난달과 이번 달을 비교하며 가르치고 있어요. 궁금한 점은 다음 상담 때 편하게 여쭤봐 주세요.',
-      firm: '진도는 아이마다 다를 수밖에 없어요. 저는 다른 친구 기준에 맞춰 속도를 올리지는 않아요. 대신 {t} 어디까지 왔고 다음에 뭘 배우는지 상담 때 분명하게 말씀드릴게요. 그 위에서 함께 판단해요. 그게 아이한테 제일 좋은 길이라고 생각해요.'
+      practice: {
+        soft: '그 말씀 마음에 오래 남았어요. {t} 지금 곡을 서둘러 넘기기보다, 하루에 조금씩 손이 기억할 만큼 연습하는 게 더 중요한 시기예요. 이번 주는 연습할 부분을 제가 짧게 정해 줄게요. 집에서는 “오늘 여기까지 했어?” 한 번만 물어봐 주시면 돼요.',
+        pro: '진도 걱정 많이 되실 만해요. 다만 지금 단계에서는 곡을 많이 나가는 것보다 연습량이 쌓여야 다음 곡에서 실수가 줄어요. {t} 지금 곡의 어려운 마디를 하루 열 번씩만 연습해도 금방 달라져요. 다음 달에는 연습한 시간을 제가 확인해서 진도 조정을 말씀드릴게요.',
+        boundary: '알려 주셔서 감사해요. 다만 다른 아이와 진도를 맞추기보다, {s} 지금 연습한 만큼 정확히 소화하는 게 먼저예요. 연습이 덜 된 채로 다음 곡으로 넘어가면 오히려 더 느려져요. 이번 주 연습 분량은 제가 정해 드릴게요. 그 위에서 진도를 함께 판단해요.',
+        firm: '진도는 아이마다 다를 수밖에 없어요. 지금 {t} 곡을 끝까지 쳐 보는 데 시간이 걸리는 건 연습량이 쌓이지 않아서예요. 솔직하게 말씀드리면, 연습이 쌓이면 진도는 저절로 따라옵니다. 이번 주부터 정해 드리는 연습을 꼭 지켜 주세요. 그때 다시 진도를 이야기해요.'
+      },
+      basics: {
+        soft: '그 말씀 마음에 오래 남았어요. 아이마다 손이 자라는 시기도, 악보를 읽는 속도도 정말 달라요. {t} 지금 다음 곡을 서두르기보다 손 모양과 음정을 탄탄하게 잡는 시기예요. 기초가 잡히면 다음 곡은 훨씬 수월하게 나아가요. 다음 레슨 때 달라진 점 꼭 말씀드릴게요.',
+        pro: '진도 걱정 많이 되실 만해요. 다만 저는 곡 목록보다 지금 어느 단계를 정확히 익히고 있는지가 더 중요해요. {t} 지금 배우는 곡의 손 모양과 음정을 다지는 과정이에요. 기초를 탄탄히 해 두면 다음 단계로 넘어갈 때 훨씬 빠르고 안정적으로 갈 수 있어요. 다음 상담 때 단계표를 정리해서 보여드릴게요.',
+        boundary: '알려 주셔서 감사해요. 다만 다른 아이와 진도를 맞춰 드리기는 어려워요. {t} 지금 새 곡을 많이 나가기보다 기초를 다시 잡는 게 필요한 시점이에요. 기본이 흔들리면 뒤에서 더 오래 막혀요. 지금 한 달은 기초 보완에 집중하고, 그다음 진도를 함께 정해요.',
+        firm: '진도는 아이마다 다를 수밖에 없어요. 지금 {n}의 소리가 흔들리는 건 빠르게 진도를 나가서가 아니라, 기초가 조금 덜 잡혀 있어서예요. 저는 다음 곡을 서두르기보다 기본기를 정확히 잡아 주겠습니다. 기초가 잡히면 진도는 금방 따라옵니다. 그때 다시 이야기해요.'
+      },
+      pace: {
+        soft: '그 말씀 마음에 오래 남았어요. {t} 지금 곡을 끝까지 완성해 본 경험이 한 번 더 쌓이면 좋겠어요. 속도를 올리기보다 한 곡을 제대로 마무리하는 연습을 먼저 하려고 해요. 다음 레슨 때 지금 곡의 어느 부분까지 왔는지 사진으로 보여드릴게요.',
+        pro: '진도 걱정 많이 되실 만해요. 저는 곡 수보다 완성도를 기준으로 진도를 정하고 있어요. {t} 지금 한 곡을 처음부터 끝까지 혼자 칠 수 있을 때까지 다듬는 단계예요. 다음 상담 때 다음 단계 기준을 정리해서 보여드릴게요. 서두르기보다 정확히 익히는 쪽이 결국 더 빨라요.',
+        boundary: '알려 주셔서 감사해요. 다만 다른 아이의 진도에 맞춰 속도를 올려 드리기는 어려워요. {t} 지금 곡을 처음부터 끝까지 혼자 연주할 수 있게 다듬고 있어요. 다음 달에는 그다음 단계로 넘어갈지 상담 때 함께 정해요. 궁금한 점은 편하게 여쭤봐 주세요.',
+        firm: '진도는 아이마다 다를 수밖에 없어요. 저는 다른 친구 기준에 맞춰 속도를 올리지는 않아요. 대신 {t} 어디까지 왔고 다음에 뭘 배우는지 상담 때 분명하게 말씀드릴게요. 그 위에서 함께 판단해요. 그게 아이한테 제일 좋은 길이라고 생각해요.'
+      }
     },
     practice: {
-      soft: '집에서 연습 얘기 하시는 것도 힘드시잖아요. 그런 날도 편하게 보내주세요. 이번 주는 제가 아이랑 연습할 부분을 짧게 정해 줄게요. 집에서는 “오늘 여기까지 했어?” 한 번만 물어봐 주시면 돼요. 나머지는 제가 챙길게요.',
-      pro: '연습은 길이보다 횟수가 중요해요. 하루 10분이라도 악보를 펴는 습관이 먼저예요. 이번 주부터 제가 연습 기록표를 드릴게요. {t} 집에서 채워 오면 다음 레슨에서 확인하고 바로 조정할게요. 한 주만 함께 해 보세요.',
-      boundary: '솔직하게 말씀드리면, 연습이 계속 안 되면 레슨에서 같은 곳을 되풀이하게 돼서 아이가 더 지칠 수 있어요. 연습은 아이 몫이고, 자리를 잡아 주시는 건 부모님 몫이라고 생각해요. 이번 주 연습 양은 제가 딱 정해 드릴게요. 하루 15분이면 충분해요.',
-      firm: '진도는 결국 연습 양을 따라가요. 연습이 안 된 채로 레슨을 이어 가면 아이가 “나 잘 못해”라는 느낌을 키우기 쉬워요. 이번 주부터 제가 연습 미션을 정해 꼭 확인할게요. 집에서는 악보 펴는 시간만 한 번 챙겨 주세요. 약속이 지켜지면 아이 실력이 달라져요.'
+      habit: {
+        soft: '집에서 연습 얘기 하시는 것도 힘드시잖아요. 그런 날도 편하게 보내주세요. 하루 10분이라도 악보를 펴는 습관이 먼저예요. 이번 주는 제가 {n}에게 연습할 부분을 짧게 정해 줄게요. 집에서는 “오늘 여기까지 했어?” 한 번만 물어봐 주시면 돼요.',
+        pro: '연습은 길이보다 횟수가 중요해요. 하루 10분이라도 악보를 펴는 습관이 먼저예요. 이번 주부터 제가 연습 기록표를 드릴게요. {t} 집에서 채워 오면 다음 레슨에서 확인하고 바로 조정할게요. 한 주만 함께 해 보세요.',
+        boundary: '솔직하게 말씀드리면, 연습이 계속 안 되면 레슨에서 같은 곳을 되풀이하게 돼서 아이가 더 지칠 수 있어요. 이번 주부터 제가 연습할 부분과 횟수를 딱 정해 드릴게요. 하루 15분이면 충분해요. 집에서는 악보 펴는지만 한 번 봐 주세요.',
+        firm: '진도는 결국 연습 양을 따라가요. 연습이 안 된 채로 레슨을 이어 가면 아이가 “나 잘 못해”라는 느낌을 키우기 쉬워요. 이번 주부터 제가 연습 미션을 정해 꼭 확인할게요. 집에서는 악보 펴는 시간만 한 번 챙겨 주세요. 약속이 지켜지면 아이 실력이 달라져요.'
+      },
+      home: {
+        soft: '집에서 연습을 챙기시는 게 쉽지 않으실 거예요. 그래도 5분만이라도 같이 악보를 펴 주시면 아이가 훨씬 수월해져요. 이번 주는 제가 연습할 부분을 아주 짧게 정해 드릴게요. 아이가 연습한 날 스티커 하나 붙여 주시면 좋아요.',
+        pro: '가정에서의 협조가 꼭 필요한 시기예요. 아이가 스스로 연습 시간을 정하고 지킬 수 있도록, 정해진 시간에 악보를 펴는 것만 도와주세요. 이번 주는 하루 15분으로 정해 드릴게요. 연습한 날 체크만 해 주시면 제가 다음 레슨에서 확인하겠습니다.',
+        boundary: '연습은 아이 몫이고, 자리를 잡아 주시는 건 부모님 몫이라고 생각해요. 가정에서 정한 시간에 악보를 펴게 도와주시면 좋겠습니다. 매일 15분, 한 가지 부분만 해도 충분해요. 다음 주에 연습한 날이 며칠인지 알려 주세요.',
+        firm: '연습이 안 되면 수업 효과를 기대하기 어려워요. 집에서 악보를 펴는 시간과 장소를 정해 주시고, 하루 한 번은 확인해 주셔야 해요. 제가 이번 주 연습 미션을 정해 드릴게요. 다음 레슨 때 {t} 어디까지 했는지 함께 확인하겠습니다.'
+      },
+      adjust: {
+        soft: '연습이 잘 안 되는 날이 이어지면 아이도 마음이 앞서서 지칠 수 있어요. 그래서 이번 주는 분량을 확 줄여서 정해 볼게요. 한 곡 전체가 아니라 두 마디만 다듬는 정도면 충분해요. 잘했을 때 바로 칭찬해 주시면 자신감도 함께 자라요.',
+        pro: '연습량이 확보되지 않으면 진도를 욕심내기보다 조정하는 게 낫습니다. 이번 달은 새 곡을 늘리지 않고 지금 곡의 어려운 두 마디만 반복하는 쪽으로 바꿔 보겠습니다. 집에서는 짧게라도 매일 악보를 펴게만 도와주세요. 다음 달에 진도를 다시 조정하겠습니다.',
+        boundary: '솔직하게 말씀드리면, 연습이 안 되는 상태로 진도를 나가면 수업이 되풀이만 될 수 있어요. 이번 달은 진도를 잠시 멈추고 지금 곡의 기본 자세와 손 모양만 다듬으려고 해요. 집에서는 하루 10분만 함께 봐 주시면 좋겠습니다.',
+        firm: '연습이 안 되는데 진도만 나가면 아이가 금방 지쳐요. 그래서 이번 달은 진도를 조금 늦추고 지금 곡의 두 마디만 완성하는 걸 목표로 하겠습니다. 연습은 하루 15분으로 정해 드릴게요. 다음 달에 아이 상태를 보고 다시 진도를 정해요.'
+      }
     },
     attitude: {
-      soft: '오늘 수업 중에 {t} 조금 지친 모습이었어요. 화난 마음이 말보다 먼저 나온 것 같아요. 저는 아이를 나무라지 않고 “그 말 들으니 속상했어. 이렇게 말해 주면 좋겠어”라고만 이야기했어요. 집에서 오늘 있었던 일 한 번만 가볍게 물어봐 주세요.',
-      pro: '오늘 수업에서 지켜야 할 규칙을 한 번 짚었어요. 저희는 서로 존중하는 말로 수업한다는 약속이 있어요. 그런 말이 나오면 잠깐 멈추고 다시 이야기한 뒤 수업을 이어 가요. 가정에서도 “선생님께는 그렇게 말하면 안 돼” 한마디만 전해 주시면 충분해요.',
-      boundary: '오늘 수업 중에 {t} 선생님께 무례한 말을 했어요. 저희 수업은 서로 존중하는 말로 한다는 규칙이 있어서, 그런 말이 나오면 잠깐 멈추고 이유를 이야기해요. 오늘은 첫 일이라 가볍게 전해 드렸어요. 집에서도 그런 말투는 안 된다고 한 번 짚어 주시면 좋겠습니다.',
-      firm: '오늘 {t} 수업 중에 선생님께 무례한 말을 했어요. 그런 말투는 어디에 가서도 손해를 보는 습관이에요. 수업 규칙을 다시 이야기했고, 가정에서도 한 번 짚어 주셔야 해요. 같은 일이 반복되면 수업을 이어 가기 어려울 수 있어서 미리 솔직하게 말씀드려요.'
+      first: {
+        soft: '오늘 수업 중에 {t} 조금 지친 모습이었어요. 화난 마음이 말보다 먼저 나온 것 같아요. 저는 아이를 나무라지 않고 “그 말 들으니 속상했어. 이렇게 말해 주면 좋겠어”라고만 이야기했어요. 집에서 오늘 있었던 일 한 번만 가볍게 물어봐 주세요.',
+        pro: '오늘 수업에서 지켜야 할 규칙을 한 번 짚었어요. 저희는 서로 존중하는 말로 수업한다는 약속이 있어요. 오늘은 처음 있는 일이라 이유를 차분히 설명하고 바로 수업을 이어 갔습니다. 가정에서도 한 번만 가볍게 이야기해 주시면 좋겠어요.',
+        boundary: '오늘 수업 중에 {t} 선생님께 무례한 말을 했어요. 저희 수업은 서로 존중하는 말로 한다는 규칙이 있어서, 그런 말이 나오면 잠깐 멈추고 이유를 이야기해요. 오늘은 첫 일이라 가볍게 전해 드렸어요. 집에서도 그런 말투는 안 된다고 한 번 짚어 주시면 좋겠습니다.',
+        firm: '오늘 {t} 수업 중에 선생님께 무례한 말을 했어요. 처음 있는 일이라 오늘은 수업 규칙을 다시 이야기하는 선에서 마무리했어요. 가정에서도 한 번 짚어 주시면 좋겠어요. 같은 일이 반복되면 그때는 따로 말씀드리겠습니다.'
+      },
+      warn: {
+        soft: '오늘 수업 중에 {t} 다시 선생님께 무례한 말을 했어요. 지난번에 이야기했던 일이라 저도 조금 마음이 무거워요. 아이와 한참 이야기를 나눴고, 다음 수업부터는 같은 일이 없도록 함께 약속했어요. 집에서도 한 번만 더 따뜻하게 짚어 주시면 감사해요.',
+        pro: '오늘 {t} 수업 중에 같은 무례한 말이 다시 나왔어요. 지난 수업에서 규칙을 안내드렸기 때문에, 오늘은 그 규칙을 다시 확인하고 수업 흐름을 잠시 멈추었습니다. 가정에서도 함께 짚어 주셔야 반복을 막을 수 있어요. 다음 수업 전까지 이야기 나눠 주시면 감사하겠습니다.',
+        boundary: '오늘 {t} 수업 중에 같은 말이 또 나왔어요. 지난번에 한 번 안내드렸기 때문에, 이번에는 그냥 넘기기 어려워요. 가정에서도 단단하게 한 번 짚어 주셔야 해요. 다음 수업부터는 같은 일이 있으면 수업을 잠시 멈추고 별도로 이야기하겠습니다.',
+        firm: '오늘 {t} 수업 중에 같은 무례한 말이 또 나왔습니다. 이미 한 번 안내드린 규칙을 다시 어긴 것이라, 가정에서도 분명하게 짚어 주셔야 해요. 같은 일이 한 번 더 반복되면 수업을 잠시 멈추고 상담을 진행할 수밖에 없어요. 아이와 꼭 이야기해 주세요.'
+      },
+      stop: {
+        soft: '오늘 수업 중에 {t} 선생님께 무례한 말이 또 나왔어요. 여러 번 이야기해도 같은 일이 반복되어서, 이 상태로는 수업을 이어 가기 어렵다는 생각이 들었어요. 죄송하지만 한 번 만나서 앞으로 어떻게 할지 함께 정했으면 해요. 편하신 시간 알려 주세요.',
+        pro: '오늘 {t} 수업 중에 같은 무례한 말이 반복되어, 수업을 이어 가는 데 한계가 있다고 판단했습니다. 서로 존중하는 말이 바탕이 되지 않으면 수업 효과도 기대하기 어려워요. 짧게라도 상담을 잡아 다음 진행 방향을 정했으면 합니다. 가능하신 시간을 알려 주세요.',
+        boundary: '오늘 {t} 수업 중에 무례한 말이 또 반복되었어요. 여러 차례 안내드렸지만 개선되지 않아서, 지금 상태로는 수업을 계속하기 어렵다는 점 솔직하게 말씀드려요. 한 번 만나서 앞으로의 수업을 이어 갈지 함께 정하면 좋겠습니다.',
+        firm: '오늘 {t} 수업 중에 같은 무례한 말이 또 나왔습니다. 이미 여러 번 안내드렸고 개선되지 않아서, 지금 상태로는 수업을 이어 가기 어렵다는 말씀을 드립니다. 이번 주 안에 상담 자리를 잡아 주시면 진행 여부를 함께 정하겠습니다.'
+      }
     },
     absence: {
-      soft: '오늘 못 오신다고 하셔서 아이 몸은 괜찮은지 걱정돼요. 오늘 수업은 이번 주 안에 빈자리가 하나 있어서 그 시간으로 보강해 드릴게요. 아이가 편한 날 알려 주세요. 서두르지 않으셔도 돼요.',
-      pro: '오늘 결석은 보강으로 잡아 드릴게요. 저희 보강은 이번 달 안에, 빈자리가 있을 때 한 번 진행해요. 가능하신 시간 두 개를 알려 주시면 맞춰 볼게요. 다음부터는 하루 전에 말씀 주시면 자리를 잡아 두기 쉬워요.',
-      boundary: '오늘은 보강으로 한 번 잡아 드릴게요. 다만 당일 결석은 그 시간이 그대로 지나가는 거라, 보강을 계속 당일로 잡아 드리기는 어려워요. 수업 전날까지 알려 주시면 빈자리를 미리 확인해 두겠습니다. 양해 부탁드려요.',
-      firm: '수업은 그 시간을 아이를 위해 비워 둔 것이라, 당일 결석은 그대로 결석으로 처리돼요. 오늘처럼 당일 연락이면 보강 자리를 잡기 어려워요. 이번 한 번은 제가 빈자리로 맞춰 드릴게요. 다음부터는 수업 전날까지 꼭 알려 주세요.'
+      refuse: {
+        soft: '오늘 못 오신다는 연락 잘 받았어요. 다만 당일 결석은 보강으로 따로 잡아 드리기 어려운 점, 너무 죄송해요. 아이 몸이 괜찮은지만 확인해 주시고, 다음 수업 때 뵙겠습니다.',
+        pro: '오늘 결석은 수업 시간이 이미 비워진 뒤라 보강 없이 결석으로 처리돼요. 저희는 수업 전날까지 연락 주신 경우에만 빈자리를 확인해 일정을 조정해 드리고 있어요. 다음부터는 하루 전에 알려 주시면 도와드리겠습니다.',
+        boundary: '오늘 연락은 잘 받았어요. 다만 당일 결석은 보강 없이 결석으로 처리되는 점 양해 부탁드려요. 수업 전날까지 알려 주시면 빈자리를 미리 확인해 두겠습니다. 다음 수업 때 뵙겠습니다.',
+        firm: '오늘 당일 결석은 보강 없이 결석으로 처리돼요. 수업 시간은 {o} 위해 비워 둔 시간이라 당일에 바꾸기는 어려워요. 다음부터는 수업 전날까지 꼭 알려 주세요. 오늘 연락은 감사해요.'
+      },
+      once: {
+        soft: '오늘 못 오신다는 연락 받았어요. 이번 한 번은 저희가 빈자리를 맞춰서 보강해 드릴게요. 아이가 편한 날과 시간 두 가지만 알려 주시면 맞춰 볼게요. 다음부터는 하루 전에 미리 말씀 주시면 더 수월해요.',
+        pro: '오늘 결석은 이번 한 번만 보강으로 잡아 드릴게요. 가능하신 날짜와 시간 두 가지를 알려 주시면 빈자리와 맞춰 볼게요. 다만 당일 결석이 반복되면 보강이 어려워지는 점은 미리 양해 부탁드려요.',
+        boundary: '오늘 연락은 잘 받았어요. 이번 한 번은 예외로 보강 자리를 하나 잡아 드릴게요. 이번 주 안에 가능하신 시간 두 개만 알려 주세요. 다음부터는 당일 결석이면 보강이 어렵다는 점 기억해 주시면 감사해요.',
+        firm: '오늘 결석은 이번 한 번만 보강으로 맞춰 드릴게요. 편하신 시간을 두 개 알려 주시면 그중으로 잡아 드릴게요. 다만 다음부터는 당일 결석이면 보강이 어려워요. 이번 한 번만 예외로 생각해 주세요.'
+      },
+      check: {
+        soft: '오늘 못 오신다는 연락 잘 받았어요. 보강은 가능한 시간을 먼저 확인해야 해서요. 이번 주 남은 시간과 다음 주 빈자리를 제가 확인해 보고, 맞는 시간이 있으면 바로 연락드릴게요. 아이가 편한 요일도 알려 주세요.',
+        pro: '오늘 결석 연락 확인했습니다. 보강 가능 여부는 그 주의 수업 일정과 빈자리에 따라 달라져서요. 가능하신 시간대 두 가지를 알려 주시면 빈자리와 맞춰 보고 다시 안내드리겠습니다.',
+        boundary: '오늘 연락은 잘 받았어요. 보강은 그날의 수업 일정을 확인한 뒤에 정할 수 있어서요. 이번 주 안에 가능하신 시간 두 개를 보내 주시면 빈자리를 확인해 보고 말씀드릴게요.',
+        firm: '오늘 결석 연락은 확인했어요. 보강은 일정을 조정한 뒤에 정할 수 있어서, 지금 바로 확정해 드리기는 어려워요. 가능하신 시간 두 개를 알려 주시면 빈자리와 맞는지 확인해서 답장드릴게요.'
+      }
     },
     quit: {
-      soft: '솔직하게 말씀해 주셔서 고마워요. {t} 요즘 어디서 힘들었는지 저도 꼭 듣고 싶었어요. 그만두기 전에 한 번 만나서 어떤 부분이 싫어졌는지 같이 들어볼 수 있을까요? 아이가 피아노를 “못해서” 그만뒀다는 기억만은 안 남았으면 해요.',
-      pro: '이야기 잘 들었어요. 그만두고 싶다는 말 뒤에는 보통 “안 되는데 맞춰야 하는” 구간이 하나 있어요. 상담 한 번 잡아 어디가 힘든지, 곡을 바꿀지 방향을 조정할지 정해 보면 좋겠어요. 한 달만 조정해서 해 보고 판단하셔도 늦지 않아요.',
-      boundary: '고민 말씀해 주셔서 감사해요. 아이 의사를 존중하는 건 맞지만, 중간에 멈추면 지금까지 익힌 게 풀리기 쉬워서요. 기간을 정해 놓고 마무리 곡을 하나 완성한 뒤 결정하시는 게 어떨까요? 그때까지는 제가 아이랑 따로 한 번 이야기해 볼게요.',
-      firm: '그만두고 싶다는 말은 아이 입장에서 충분히 나올 수 있어요. 다만 지금 멈추면 이제까지 배운 것들이 흐트러질 수 있어요. 이번 달은 방향을 바꿔서 한 번 더 해 보고, 다음 상담에서 최종적으로 정하시죠. 아이랑은 제가 먼저 이야기해 볼게요.'
+      consult: {
+        soft: '솔직하게 말씀해 주셔서 고마워요. {t} 요즘 어디서 힘들었는지 저도 꼭 듣고 싶었어요. 그만두기 전에 한 번 만나서 어떤 부분이 아쉬웠는지 같이 들어볼 수 있을까요? 아이가 피아노를 “못해서” 그만뒀다는 기억만은 안 남았으면 해요.',
+        pro: '이야기 잘 들었어요. 그만두고 싶다는 말 뒤에는 보통 힘든 구간이 하나 있어요. 짧게라도 상담을 잡아 어디가 어려운지, 곡을 바꿀지 방향을 조정할지 같이 정해 보면 좋겠어요. 가능하신 시간 두 가지를 알려 주시면 맞춰 보겠습니다.',
+        boundary: '고민 말씀해 주셔서 감사해요. 결정을 서두르기 전에 한 번 이야기 나눠 보면 좋겠어요. 지금 어디가 가장 힘든지, 어떻게 바꾸면 좋을지 제가 정리해 드릴게요. 편하게 시간 알려 주시면 상담 자리를 잡아 볼게요.',
+        firm: '그만두고 싶다는 말은 아이 입장에서 충분히 나올 수 있어요. 다만 결정 전에 한 번은 이야기 나눠 보는 게 좋겠어요. 문제가 되는 부분이 뭔지 제가 직접 듣고 방향을 정리해 드릴게요. 상담 시간을 알려 주시면 맞춰 보겠습니다.'
+      },
+      keep: {
+        soft: '고민 말씀해 주셔서 고마워요. {t} 지금까지 정말 잘 따라와 준 게 있어서, 여기서 멈추기엔 아까운 마음이 커요. 기간을 정해 놓고 마무리 곡을 하나 완성한 뒤에 다시 생각해 보시는 건 어떨까요? 그때까지는 제가 아이랑 더 가까이 살펴볼게요.',
+        pro: '이야기 잘 들었어요. 지금 멈추면 익혀 온 것이 흐트러지기 쉬워서, 한 달만 방향을 바꿔서 해 보고 결정하셔도 늦지 않아요. 어려운 곡을 쉬운 곡으로 바꿔 자신감을 회복하는 방식도 있어요. 상담 때 {n}에게 맞는 방향을 정리해 드릴게요.',
+        boundary: '마음은 충분히 이해해요. 다만 중간에 멈추면 지금까지 익힌 게 풀리기 쉬워서요. 기간을 정해 놓고 마무리 곡을 하나 완성한 뒤 결정하시는 게 어떨까요? 그때까지는 제가 아이랑 따로 한 번 이야기해 볼게요.',
+        firm: '그만두고 싶다는 말, 충분히 나올 수 있다고 생각해요. 다만 지금 멈추면 이제까지 배운 것이 흐트러질 수 있어요. 이번 달은 방향을 바꿔서 한 번 더 해 보고, 다음 상담에서 최종적으로 정하시죠. 아이랑은 제가 먼저 이야기해 볼게요.'
+      },
+      close: {
+        soft: '솔직하게 말씀해 주셔서 정말 고마워요. {t} 그동안 레슨을 즐거워해 줘서 저도 행복했어요. 남은 수업 동안 마무리 곡을 잘 다듬어서 멋지게 끝낼 수 있게 도와드릴게요. 나중에 다시 시작하고 싶어지면 언제든 편하게 연락 주세요.',
+        pro: '결정 말씀해 주셔서 감사해요. 남은 수업은 지금까지 배운 것을 정리하는 시간으로 채워, 아이가 마무리 곡을 완성하고 끝낼 수 있게 하겠습니다. 환불이나 남은 회차 정산은 정해진 기준대로 정리해서 안내드릴게요. 그동안 정말 감사했습니다.',
+        boundary: '결정 말씀해 주셔서 감사해요. 남은 수업은 마무리 곡을 정리하는 데 집중하고, 남은 회차와 교재비 정산은 기준대로 정리해서 알려 드릴게요. 짧은 기간이었지만 {t} 성실하게 잘 따라와 줬어요. 나중에 다시 시작하고 싶으실 때 편하게 연락 주세요.',
+        firm: '결정 말씀해 주셔서 감사해요. 남은 회차는 예정대로 진행하고, 환불과 정산은 정해진 기준대로 정리해서 안내드리겠습니다. 아이가 지금까지 배운 건 잘 챙겨서 마무리해 주세요. 그동안 믿고 맡겨 주셔서 감사했습니다.'
+      }
     },
     tuition: {
-      soft: '늘 믿고 맡겨 주셔서 정말 감사해요. 다음 달부터 수강료를 조금 인상하게 됐어요. 죄송한 마음이 커서 이렇게 먼저 말씀드려요. 한 달 전에 미리 안내드리는 거예요. 궁금하신 점은 편하게 여쭤봐 주세요.',
-      pro: '다음 달부터 수강료가 조정됩니다. 임대료와 교재·악보 비용이 올라서 부득이하게 인상하게 된 점 양해 부탁드려요. 이번 달까지는 기존 금액 그대로이고, 새 금액은 정리해서 따로 보내드릴게요. 궁금하신 점은 편하게 말씀해 주세요.',
-      boundary: '다음 달부터 수강료가 인상될 예정이에요. 미리 알려드리는 건데, 오래 다녀 주신 분들은 1년 단위로 기존 금액을 유지하는 선택지도 열어 두었어요. 원하시면 이번 주 안에 알려 주세요. 궁금한 점은 편하게 물어보세요.',
-      firm: '다음 달부터 수강료가 인상됩니다. 안내드리는 시점부터 새 금액이 적용되고, 이번 달까지는 기존 금액을 그대로 내시면 돼요. 부득이한 결정인 만큼 양해 부탁드려요. 조정 기간에 대해 궁금하신 점은 편하게 여쭤봐 주세요.'
+      raise: {
+        soft: '늘 믿고 맡겨 주셔서 정말 감사해요. 다음 달부터 수강료를 조금 인상하게 되어 먼저 말씀드려요. 한 달 전에 미리 안내드리는 거고, 새 금액은 정리해서 따로 보내드릴게요. 부담드려 죄송한 마음이고, 궁금하신 점은 편하게 여쭤봐 주세요.',
+        pro: '다음 달부터 수강료가 조정됩니다. 임대료와 교재·악보 비용이 올라서 부득이하게 인상하게 된 점 양해 부탁드려요. 이번 달까지는 기존 금액 그대로이고, 새 금액표는 따로 정리해 보내드릴게요. 궁금하신 점은 편하게 말씀해 주세요.',
+        boundary: '다음 달부터 수강료가 인상될 예정이에요. 미리 알려드리는 건데, 오래 다녀 주신 분들은 기존 금액을 유지할 수 있는 선택지도 열어 두었어요. 원하시면 이번 주 안에 알려 주세요. 궁금한 점은 편하게 물어보세요.',
+        firm: '다음 달부터 수강료가 인상됩니다. 안내드리는 시점부터 새 금액이 적용되고, 이번 달까지는 기존 금액을 그대로 내시면 돼요. 부득이한 결정인 만큼 양해 부탁드려요. 조정 기간에 대해 궁금하신 점은 편하게 여쭤봐 주세요.'
+      },
+      discount: {
+        soft: '네, 형제가 함께 등록하시면 할인을 적용해 드리고 있어요. 두 분이 함께 다니시면 부담이 훨씬 덜해지죠. 다만 할인 금액은 수업 횟수와 시간에 따라 달라져서, 원하시는 요일과 시간을 알려 주시면 정확하게 정리해서 안내드릴게요.',
+        pro: '네, 형제가 함께 등록하시는 경우 할인을 적용할 수 있어요. 할인율은 수업 횟수와 시간표에 따라 달라지기 때문에, 가능한 요일과 시간을 알려 주시면 정확한 금액을 계산해 안내드리겠습니다.',
+        boundary: '할인 문의 감사해요. 형제가 함께 등록하시는 경우에만 할인을 적용해 드릴 수 있어요. 할인 폭은 수업 횟수와 시간에 따라 달라지니, 가능한 요일과 시간을 먼저 알려 주시면 정리해서 말씀드릴게요.',
+        firm: '네, 형제 할인은 두 분이 함께 등록하실 때 적용돼요. 다만 할인율은 수업 횟수와 시간에 따라 달라서, 요일과 시간을 정해 주시면 그때 정확한 금액을 안내드릴게요. 정해진 기준대로 투명하게 적용해 드리겠습니다.'
+      },
+      unpaid: {
+        soft: '이번 달 수강료가 아직 입금되지 않아서 조심스럽게 연락드려요. 혹시 확인하지 못하신 부분이 있으실까 봐요. 입금하시고 알려 주시면 바로 확인해 둘게요. 궁금한 점 있으시면 편하게 말씀 주세요.',
+        pro: '이번 달 수강료가 아직 미납으로 확인되어 안내드립니다. 입금 내역을 확인하지 못하신 경우가 있는지 한 번 봐 주시면 좋겠어요. 납부하신 날짜만 알려 주시면 바로 대조해서 확인해 드리겠습니다.',
+        boundary: '이번 달 수강료가 아직 납부되지 않아 연락드려요. 기한이 지나면 다음 달 레슨 안내에도 함께 표시되어서요. 확인하시고 이번 주 안에 입금 부탁드립니다. 이미 보내셨다면 입금 날짜를 알려 주세요.',
+        firm: '이번 달 수강료가 아직 입금되지 않았습니다. 레슨이 정상적으로 이어질 수 있도록 오늘 안으로 확인해 주시면 감사하겠습니다. 이미 입금하셨다면 입금자명과 날짜를 알려 주세요. 바로 확인해서 정리해 드리겠습니다.'
+      }
     }
   };
 
-  var rhSit = 'compare', rhTone = 'soft';
+  var rhSit = 'compare', rhDir = 'practice', rhTone = 'soft';
   var rhSitWrap = document.getElementById('rhSituations');
+  var rhDirWrap = document.getElementById('rhDirections');
   var rhToneWrap = document.getElementById('rhTones');
   var rhNameInput = document.getElementById('rhName');
   var rhMemo = document.getElementById('rhMemo');
@@ -1522,11 +1666,36 @@
       v: n + (jong ? '아' : '야')
     };
   }
-  function rhBuildText(sit, tone, name, memo) {
-    var tpl = (RH_T[sit] && RH_T[sit][tone]) || '';
+  function rhDirLabel(sit, dir) {
+    var list = RH_DIRS[sit] || [];
+    for (var i = 0; i < list.length; i++) { if (list[i].id === dir) return list[i].label; }
+    return '';
+  }
+  function rhRenderDirs() {
+    if (!rhDirWrap) return;
+    var list = RH_DIRS[rhSit] || [];
+    var found = false;
+    list.forEach(function (d) { if (d.id === rhDir) found = true; });
+    if (!found) rhDir = list[0] ? list[0].id : '';
+    rhDirWrap.innerHTML = '';
+    list.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rh-chip' + (d.id === rhDir ? ' is-on' : '');
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', d.id === rhDir ? 'true' : 'false');
+      b.setAttribute('data-dir', d.id);
+      var bb = document.createElement('b'); bb.textContent = d.label; b.appendChild(bb);
+      if (d.desc) { var sm = document.createElement('small'); sm.textContent = d.desc; b.appendChild(sm); }
+      rhDirWrap.appendChild(b);
+    });
+  }
+  function rhBuildText(sit, dir, tone, name, memo) {
+    var tpl = (RH_T[sit] && RH_T[sit][dir] && RH_T[sit][dir][tone]) || '';
     if (!tpl) return '';
-    var m = String(memo || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    var lead = m ? RH_MEMO_LEAD[tone].split('{memo}').join(m) : '';
+    /* 메모는 '받은 메시지가 있다'는 확인 인사에만 쓰고, 원문은 답장에 절대 인용하지 않는다 */
+    var hasMemo = !!String(memo || '').replace(/\s+/g, ' ').trim();
+    var lead = RH_GREET + (hasMemo ? (RH_MEMO_ACK[tone] || '') : '');
     var forms = rhNameForms(name);
     var body = tpl.replace(/\{(n|t|s|o|v)\}/g, function (all, k) { return forms[k]; });
     return (lead + body).replace(/\s+/g, ' ').trim();
@@ -1556,7 +1725,17 @@
     if (!b) return;
     rhSit = b.getAttribute('data-sit');
     rhSelectChip(rhSitWrap, 'data-sit', rhSit);
+    rhDir = '';
+    rhRenderDirs();
   });
+  if (rhDirWrap) {
+    rhDirWrap.addEventListener('click', function (e) {
+      var b = rhFindChip(e);
+      if (!b) return;
+      rhDir = b.getAttribute('data-dir');
+      rhSelectChip(rhDirWrap, 'data-dir', rhDir);
+    });
+  }
   rhToneWrap.addEventListener('click', function (e) {
     var b = rhFindChip(e);
     if (!b) return;
@@ -1580,15 +1759,15 @@
       openRhLimit();
       return;
     }
-    var text = rhBuildText(rhSit, rhTone, rhNameInput.value, rhMemo.value);
+    var text = rhBuildText(rhSit, rhDir, rhTone, rhNameInput.value, rhMemo.value);
     if (!text) return;
     rhText.value = text;
-    rhOutMeta.textContent = RH_SITS[rhSit] + ' · ' + RH_TONES[rhTone];
+    rhOutMeta.textContent = RH_SITS[rhSit] + ' · ' + rhDirLabel(rhSit, rhDir) + ' · ' + RH_TONES[rhTone];
     rhOut.hidden = false;
     if (!pro) rhWriteUsed(used + 1);
     rhRenderLeft();
     rhAutoGrow();
-    trackEvent('reply_helper_generate', { situation: rhSit, tone: rhTone });
+    trackEvent('reply_helper_generate', { situation: rhSit, direction: rhDir, tone: rhTone });
     try { rhOut.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
   });
 
@@ -1603,7 +1782,7 @@
         rhCopy.classList.add('is-copied');
         label.textContent = '복사됨 ✓';
         showToast('복사됨 · 답장이 복사됐어요');
-        trackEvent('reply_helper_copy', { situation: rhSit, tone: rhTone });
+        trackEvent('reply_helper_copy', { situation: rhSit, direction: rhDir, tone: rhTone });
         clearTimeout(rhCopy._t);
         rhCopy._t = setTimeout(function () {
           rhCopy.classList.remove('is-copied');
@@ -1618,8 +1797,8 @@
   rhCard.addEventListener('click', function () {
     var text = rhText.value.trim();
     if (!text) return;
-    trackEvent('card_preview_click', { source: 'reply_helper', situation: rhSit, tone: rhTone });
-    openPreview({ text: text, name: rhNameInput.value, title: '이 답장으로 만든 카드', source: 'reply_helper', situation: rhSit, tone: rhTone });
+    trackEvent('card_preview_click', { source: 'reply_helper', situation: rhSit, direction: rhDir, tone: rhTone });
+    openPreview({ text: text, name: rhNameInput.value, title: '이 답장으로 만든 카드', source: 'reply_helper', situation: rhSit, direction: rhDir, tone: rhTone });
   });
 
   /* ── 무료 3회 소진 → Pro 안내 모달 ────────────────── */
@@ -1629,7 +1808,7 @@
     rhLimit.classList.add('is-open');
     rhLimit.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    trackEvent('reply_helper_limit_hit', { situation: rhSit, tone: rhTone });
+    trackEvent('reply_helper_limit_hit', { situation: rhSit, direction: rhDir, tone: rhTone });
     var c = rhLimit.querySelector('.pv-close');
     if (c) c.focus();
   }
@@ -1663,6 +1842,7 @@
 
   applyName();
   rhRenderLeft();
+  rhRenderDirs();
 })();
 </script>
 
