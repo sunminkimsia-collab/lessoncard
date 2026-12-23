@@ -507,6 +507,9 @@
   .students-title .label{font-size:12.3px;font-weight:600;color:var(--ink-2);letter-spacing:.005em}
   .students-title .hint{font-size:11.2px;color:var(--muted);font-weight:400}
   .students-head .btn{flex:none;margin-left:auto}
+  .students-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .students-actions .btn{margin-left:0}
+  .students-actions a.btn{text-decoration:none}
   .student-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
   .student-chip{
     display:inline-flex;align-items:stretch;
@@ -1588,7 +1591,10 @@
               <span class="label" id="studentsLabel">내 학생</span>
               <span class="hint" id="studentsHint">누르면 지난 기록 + 회차 1 올려서 불러와요</span>
             </div>
-            <button class="btn btn-sm btn-outline" id="saveRecordBtn" type="button" title="지금 입력한 내용을 이 학생의 최근 기록으로 저장">학생 기록 저장</button>
+            <div class="students-actions">
+              <a class="btn btn-sm btn-outline" id="monthlyReportLink" href="monthly-report.html" title="저장한 기록으로 이번 달 성장 리포트 만들기">📊 월간 리포트</a>
+              <button class="btn btn-sm btn-outline" id="saveRecordBtn" type="button" title="지금 입력한 내용을 이 학생의 최근 기록으로 저장">학생 기록 저장</button>
+            </div>
           </div>
           <div class="student-chips" id="studentChips" role="group" aria-labelledby="studentsLabel"></div>
         </div>
@@ -2083,6 +2089,7 @@
       <a href="winter-scores.html">겨울 악보 8종 (무료4+PRO4)</a>
       <a href="symbols.html">음악 기호 20종</a>
       <a href="attendance.html">무료 출석부</a>
+      <a href="monthly-report.html">월간 성장 리포트</a>
       <button type="button" data-legal="terms">이용약관</button>
       <button type="button" data-legal="privacy" class="is-strong">개인정보처리방침</button>
       <button type="button" data-legal="refund">환불규정</button>
@@ -8768,6 +8775,8 @@
   var LS_SET = 'lessoncard.themeset.v1';
   var LS_SUBJECT = 'lessoncard.subject.v1';
   var LS_STUDENTS = 'lessoncard.students.v1';
+  var LS_HISTORY = 'lessoncard.history.v1';   // 월간 성장 리포트용 누적 기록 — '학생 기록 저장' 때마다 날짜·회차 단위로 쌓인다
+  var HISTORY_MAX = 500;
   var LS_ATT = 'lessoncard.attendance.v1';   // 무료 출석부(attendance.html) 기록 — 같은 계정에 함께 동기화
   var LS_LOGO = 'lessoncard.logo.v1';
   var LS_MODE = 'lessoncard.mode.v1';
@@ -10031,6 +10040,68 @@
     state.activeStudent = rec.name;
     renderStudentChips();
     if (!silent) toast(rec.name + ' 학생의 ' + (rec.session || '오늘') + ' 기록을 저장했어요');
+    return true;
+  }
+
+  /* ── 월간 성장 리포트용 누적 히스토리 (lessoncard.history.v1) ──────────
+     '학생 기록 저장' 버튼을 누를 때마다 lessoncard.students.v1(학생별 최근 1건)과 함께
+     날짜·회차 단위 기록을 쌓아 둔다. 같은 학생·같은 날짜·같은 회차는 새로 만들지 않고 갱신한다. */
+  function readHistory() {
+    var raw = safeGet(LS_HISTORY);
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function historyKey(name, date, session) {
+    return [studentKey(name).toLowerCase(), String(date || ''), String(session || '').replace(/\s+/g, ' ').trim().toLowerCase()].join('|');
+  }
+
+  function buildHistoryEntry(d) {
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) ? d.date : todayISO();
+    var name = studentKey(d.student);
+    var session = String(d.session || '').replace(/\s+/g, ' ').trim();
+    var good = cleanTagList(d.tags);
+    var grow = cleanTagList(d.improveTags);
+    return {
+      id: historyKey(name, date, session),
+      savedAt: new Date().toISOString(),
+      date: date,
+      month: date.slice(0, 7),
+      name: name,
+      studio: String(d.studio || ''),
+      teacher: String(d.teacher || ''),
+      session: session,
+      piece: String(d.piece || '').trim(),
+      goodTags: good,
+      growTags: grow,
+      mission: String(d.mission || '').trim(),
+      note: String(d.note || '').trim(),
+      stamps: (d.stamps || []).map(function (s) { return { sec: s.sec, text: s.text }; })
+    };
+  }
+
+  function recordHistory(d) {
+    if (!d || !studentKey(d.student)) return false;
+    var entry = buildHistoryEntry(d);
+    var list = readHistory();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || typeof it !== 'object') continue;
+      if (it.id === entry.id || historyKey(it.name, it.date, it.session) === entry.id) { idx = i; break; }
+    }
+    if (idx > -1) list[idx] = entry;
+    else list.push(entry);
+    if (list.length > HISTORY_MAX) {
+      list.sort(function (a, b) {
+        return String(a.date || '').localeCompare(String(b.date || '')) || String(a.savedAt || '').localeCompare(String(b.savedAt || ''));
+      });
+      list = list.slice(list.length - HISTORY_MAX);
+    }
+    safeSet(LS_HISTORY, JSON.stringify(list));
     return true;
   }
 
@@ -12127,7 +12198,7 @@
         els.student.focus();
         return;
       }
-      persistStudent(false);
+      if (persistStudent(false)) recordHistory(readData());
     });
 
     els.logoPick.addEventListener('click', function () {
@@ -12366,7 +12437,7 @@
   var SYNC_TABLE = 'user_sync';
   var LS_SYNC_SESSION = 'lessoncard.syncSession.v1';
   var LS_SYNC_META = 'lessoncard.syncMeta.v1';
-  var SYNC_KEYS = [LS_STUDENTS, LS_ATT, LS_DRAFT, LS_LOGO, LS_ACCOUNT, LS_THEME, LS_SET, LS_SUBJECT, LS_MODE, LS_CARD_STYLE, LS_RECITAL_STYLE, LS_CUSTOM_TAGS, LS_MISSION_PHRASES, LS_NOTE_PHRASES, LS_PLAN, LS_PRO_EXP, LS_LICENSE];
+  var SYNC_KEYS = [LS_STUDENTS, LS_HISTORY, LS_ATT, LS_DRAFT, LS_LOGO, LS_ACCOUNT, LS_THEME, LS_SET, LS_SUBJECT, LS_MODE, LS_CARD_STYLE, LS_RECITAL_STYLE, LS_CUSTOM_TAGS, LS_MISSION_PHRASES, LS_NOTE_PHRASES, LS_PLAN, LS_PRO_EXP, LS_LICENSE];
   var SYNC_PRO_KEYS = [LS_PLAN, LS_PRO_EXP, LS_LICENSE];
   var syncState = {
     session: null,
@@ -12563,6 +12634,7 @@
     if (key === LS_SUBJECT) return raw === SUBJECTS[0].id;
     if (key === LS_CARD_STYLE) return raw === 'summary';
     if (key === LS_STUDENTS) return syncIsSeedStudents(raw);
+    if (key === LS_HISTORY) return raw === '[]';
     if (key === LS_DRAFT) return syncIsExampleDraft(raw);
     return false;
   }
@@ -12666,9 +12738,43 @@
       }
     }
 
+    // 월간 리포트용 누적 히스토리: id(학생·날짜·회차) 기준 합치기 (같은 id 는 savedAt 이 더 큰 기록)
+    var hasHist = syncHas(lData, LS_HISTORY) || syncHas(sData, LS_HISTORY) || syncNum(lTs[LS_HISTORY]) || syncNum(sTs[LS_HISTORY]);
+    if (hasHist) {
+      var lHist = syncHas(lData, LS_HISTORY) ? syncParse(lData[LS_HISTORY], []) : [];
+      var sHist = syncHas(sData, LS_HISTORY) ? syncParse(sData[LS_HISTORY], []) : [];
+      if (!Array.isArray(lHist)) lHist = [];
+      if (!Array.isArray(sHist)) sHist = [];
+      var histMap = {}, histOut = [];
+      var histKeyOf = function (h) {
+        return String(h.id || '') || [syncStuKey(h.name), String(h.date || ''), String(h.session || '').trim().toLowerCase()].join('|');
+      };
+      var histTime = function (h) { var t = Date.parse(h.savedAt || ''); return isNaN(t) ? 0 : t; };
+      var addHist = function (arr) {
+        arr.forEach(function (h) {
+          if (!h || typeof h !== 'object') return;
+          var k = histKeyOf(h);
+          if (!k) return;
+          if (!(k in histMap)) { histMap[k] = histOut.length; histOut.push(h); }
+          else if (histTime(h) > histTime(histOut[histMap[k]])) histOut[histMap[k]] = h;
+        });
+      };
+      addHist(sHist);
+      addHist(lHist);
+      histOut.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || histTime(a) - histTime(b); });
+      if (histOut.length > 500) histOut = histOut.slice(histOut.length - 500);
+      var ltH = syncNum(lTs[LS_HISTORY]), stH = syncNum(sTs[LS_HISTORY]);
+      if (histOut.length || syncHas(lData, LS_HISTORY) || syncHas(sData, LS_HISTORY)) {
+        out.data[LS_HISTORY] = JSON.stringify(histOut);
+        out.ts[LS_HISTORY] = Math.max(ltH, stH) || now;
+      } else if (ltH || stH) {
+        out.ts[LS_HISTORY] = Math.max(ltH, stH);
+      }
+    }
+
     // 나머지 값: 더 늦게 바꾼 쪽, 한쪽에만 있으면 있는 쪽 (단 상대가 지운 표시가 더 늦으면 지운다)
     SYNC_KEYS.forEach(function (k) {
-      if (k === LS_STUDENTS) return;
+      if (k === LS_STUDENTS || k === LS_HISTORY) return;
       if (SYNC_PRO_KEYS.indexOf(k) >= 0) return;
       var hl = syncHas(lData, k), hs = syncHas(sData, k);
       var lt = syncNum(lTs[k]), st = syncNum(sTs[k]);
@@ -13487,7 +13593,8 @@
       saveStudentRecord: function () { return persistStudent(true); },
       bumpSession: bumpSession,
       removeLogo: removeLogo,
-      keys: { students: LS_STUDENTS, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, cardStyle: LS_CARD_STYLE, account: LS_ACCOUNT, draft: LS_DRAFT, customTags: LS_CUSTOM_TAGS, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
+      keys: { students: LS_STUDENTS, history: LS_HISTORY, logo: LS_LOGO, subject: LS_SUBJECT, theme: LS_THEME, themeSet: LS_SET, mode: LS_MODE, cardStyle: LS_CARD_STYLE, account: LS_ACCOUNT, draft: LS_DRAFT, customTags: LS_CUSTOM_TAGS, recitalStyle: LS_RECITAL_STYLE, plan: LS_PLAN, proExpiresAt: LS_PRO_EXP, license: LS_LICENSE },
+      history: function () { return readHistory(); },
       letterText: function () { return state.warmText; },
       setCardStyle: setCardStyle,
       cardStyle: function () { return state.cardStyle; },

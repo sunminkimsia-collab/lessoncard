@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MRKCP46T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>월간 성장 리포트 — 레슨카드 무료 도구</title>
+<meta name="description" content="한 달 동안 레슨카드에 저장한 기록으로 이번 달 배운 곡·좋아진 부분·연습 포인트·다음 달 지도 계획·가정 도움말을 자동으로 정리해 드려요. 1080×1350 리포트 카드 PNG와 학부모 카톡 문구까지 무료로 만들어 보세요.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="canonical" href="https://lessoncard.kr/monthly-report.html">
+
+<!-- 아이콘 -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<!-- 링크 미리보기 -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="레슨카드 LessonCard">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://lessoncard.kr/monthly-report.html">
+<meta property="og:title" content="월간 성장 리포트 — 한 달의 성장을 리포트 한 장으로">
+<meta property="og:description" content="이번 달 배운 곡·좋아진 부분·연습 중인 포인트·다음 달 지도 계획을 자동으로 정리하고, 1080×1350 리포트 카드 PNG와 학부모 카톡 문구로 보내 보세요.">
+<meta property="og:image" content="https://lessoncard.kr/og-image.png">
+<meta property="og:image:secure_url" content="https://lessoncard.kr/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="레슨카드 월간 성장 리포트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="월간 성장 리포트 — 레슨카드">
+<meta name="twitter:description" content="한 달 동안 저장한 레슨 기록으로 성장 리포트 카드 PNG와 학부모 카톡 문구를 자동으로 만들어 보세요.">
+<meta name="twitter:image" content="https://lessoncard.kr/og-image.png">
+<meta name="twitter:image:alt" content="레슨카드 월간 성장 리포트">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── 디자인 토큰 ─────────────────────────────────────────── */
+  :root{
+    --bg:#F7F4EE;
+    --surface:#FFFFFF;
+    --surface-2:#FBF9F5;
+    --ink:#1D1A16;
+    --ink-2:#494238;
+    --muted:#8A8075;
+    --line:#E8E1D6;
+    --line-2:#DBD2C4;
+    --gold:#A9835A;
+    --gold-deep:#83633E;
+    --gold-soft:#F3E9D8;
+    --gold-line:rgba(169,131,90,.28);
+    --pine:#1F4B3F;
+    --pine-2:#2C6152;
+    --pine-soft:#EBF1EC;
+    --pine-line:rgba(31,75,63,.18);
+    --ember:#C2703B;
+    --shadow-sm:0 1px 2px rgba(29,26,22,.04), 0 2px 8px -4px rgba(29,26,22,.10);
+    --shadow:0 1px 2px rgba(29,26,22,.04), 0 18px 40px -22px rgba(29,26,22,.32);
+    --r-lg:22px;
+    --r-md:14px;
+    --r-sm:11px;
+    --font-ui:"Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    --font-display:"Noto Serif KR","Noto Serif CJK KR",serif;
+    --font-latin:"Cormorant Garamond","Noto Serif KR",serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--font-ui);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 480px at 12% -10%, #FFFDF8 0%, rgba(255,253,248,0) 62%),
+      radial-gradient(880px 420px at 98% -4%, #EDF3EF 0%, rgba(237,243,239,0) 60%),
+      var(--bg);
+    font-size:15px;line-height:1.6;letter-spacing:-.01em;
+    word-break:keep-all;overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  [hidden]{display:none !important}
+  ::selection{background:rgba(169,131,90,.22)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  a{color:inherit}
+  img{max-width:100%;height:auto}
+
+  /* ── 상단 바 ─────────────────────────────────────────────── */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px clamp(16px,4vw,40px);
+    background:rgba(250,247,241,.86);
+    backdrop-filter:saturate(150%) blur(14px);
+    -webkit-backdrop-filter:saturate(150%) blur(14px);
+    border-bottom:1px solid rgba(232,225,214,.9);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+  .brand-mark{color:var(--ink);flex:none;display:block}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand-name{font-family:var(--font-display);font-weight:700;font-size:16.5px;letter-spacing:.02em}
+  .brand-sub{font-family:var(--font-latin);font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:1px}
+  .topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+  .plan-chip{
+    display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+    border:1px solid var(--gold-line);background:#FFFCF5;color:var(--gold-deep);
+    font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .plan-chip.is-pro{border-color:var(--pine-line);background:var(--pine-soft);color:var(--pine)}
+  @media (max-width:600px){
+    .brand-sub{display:none}
+    .plan-chip{display:none}
+  }
+
+  /* ── 상단 통합 탭 바 ─────────────────────────────────────── */
+  .site-tabs{position:relative;z-index:2;background:linear-gradient(180deg,#FFFDF9 0%,#F8F3EA 100%);border-bottom:1px solid var(--line)}
+  .site-tabs-in{display:flex;align-items:center;justify-content:center;gap:4px;max-width:1260px;margin:0 auto;padding:7px clamp(16px,4vw,40px)}
+  .site-tab{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
+    color:var(--ink-2);text-decoration:none;white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .site-tab:hover{background:#fff;border-color:var(--line-2);color:var(--ink)}
+  .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
+  .site-tab .st-new{
+    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:999px;
+    font-family:inherit;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1;
+    background:var(--gold-deep);color:#FBF4E7;transform:translateY(-2px);
+  }
+  @media (max-width:560px){
+    .site-tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 10px}
+    .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
+    .site-tab .st-ico{font-size:12px}
+    .site-tab .st-num{display:none}
+  }
+  @media (max-width:640px){
+    .site-tab .st-new{position:absolute;top:1px;right:2px;margin:0;padding:1px 3px;font-size:6.8px;letter-spacing:.03em;transform:none}
+  }
+
+  /* ── 공통 ───────────────────────────────────────────────── */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;
+    font-family:inherit;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+    text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--ink);color:#FBF4E7;border-color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 10px 22px -14px rgba(29,26,22,.9)}
+  .btn-primary:hover{background:#2C2721;box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 14px 26px -12px rgba(29,26,22,.8),0 0 0 3px rgba(169,131,90,.16)}
+  .btn-gold{background:linear-gradient(180deg,#C79B64,#A9835A);color:#fff;border-color:#9C7852;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 26px -14px rgba(131,99,62,.9)}
+  .btn-gold:hover{background:linear-gradient(180deg,#CFA46D,#B18B60);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 16px 30px -12px rgba(131,99,62,.85)}
+  .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
+  .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:13px}
+  .btn-sm{height:38px;padding:0 14px;font-size:13px;border-radius:10px}
+
+  /* ── 히어로 ─────────────────────────────────────────────── */
+  .hero{position:relative;overflow:hidden;padding:clamp(26px,4.4vw,46px) 0 clamp(12px,2vw,20px)}
+  .hero-inner{position:relative;max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+  .gift-kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:7px 14px 7px 11px;border-radius:999px;
+    background:#FFFDF9;border:1px solid var(--gold-line);
+    font-size:12.8px;font-weight:700;color:#6E4F2C;letter-spacing:-.01em;
+    box-shadow:var(--shadow-sm);
+  }
+  .gift-kicker .gi{font-size:15px;line-height:1}
+  .hero h1{
+    font-family:var(--font-display);font-weight:700;
+    font-size:clamp(26px,5.2vw,44px);line-height:1.28;letter-spacing:-.035em;
+    margin:16px 0 0;max-width:800px;
+  }
+  .hero h1 em{font-style:normal;color:var(--pine)}
+  .hero .lede{margin:14px 0 0;max-width:680px;color:var(--ink-2);font-size:clamp(13.8px,2.2vw,15.6px);line-height:1.7}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+  .facts li{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72);
+    border:1px solid var(--line);font-size:12.2px;font-weight:600;color:var(--ink-2);
+  }
+  .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pine-2);opacity:.55}
+  .facts li.is-gold{border-color:var(--gold-line);background:#FFFCF5;color:#6E4F2C}
+  .facts li.is-gold::before{background:var(--gold);opacity:.8}
+
+  /* ── 설정 카드 (샘플 / 내 학생 기록) ─────────────────────── */
+  .report-wrap{padding-top:clamp(8px,1.4vw,14px);padding-bottom:clamp(30px,5vw,60px)}
+  .ctrl-card{
+    background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:clamp(13px,2vw,18px);box-shadow:var(--shadow-sm);margin-bottom:14px;
+  }
+  .src-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .src-tab{
+    display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;
+    border:1px solid var(--line-2);background:#fff;cursor:pointer;font:inherit;text-align:left;color:var(--ink);
+    transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .src-tab:hover{border-color:var(--gold);background:#FFFDF9}
+  .src-tab .st-ico{font-size:18px;line-height:1;flex:none}
+  .src-tab .st-txt{display:flex;flex-direction:column;line-height:1.32;min-width:0}
+  .src-tab b{font-size:13.6px;font-weight:700;letter-spacing:-.01em}
+  .src-tab small{font-size:11.2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src-tab.is-on{background:var(--ink);border-color:var(--ink);color:#FBF4E7;box-shadow:0 10px 20px -14px rgba(29,26,22,.8)}
+  .src-tab.is-on small{color:rgba(251,244,231,.72)}
+  .src-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .ctrl-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .ctrl-field{display:flex;flex-direction:column;gap:4px;flex:1 1 180px;min-width:0}
+  .ctrl-field label{font-size:11.6px;font-weight:700;color:var(--ink-2)}
+  .select{
+    height:42px;border:1px solid var(--line-2);border-radius:11px;background:#fff;
+    padding:0 10px;font:inherit;font-size:13.6px;font-weight:600;color:var(--ink);width:100%;
+  }
+  .select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,131,90,.16)}
+  .select:disabled{background:#F3EFE7;color:var(--ink-2);opacity:1}
+  .quota-pill{
+    display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 14px;border-radius:11px;
+    border:1px solid var(--gold-line);background:#FFFCF5;color:var(--gold-deep);
+    font-size:12.2px;font-weight:700;white-space:nowrap;
+  }
+  .quota-pill.is-pro{background:var(--pine-soft);border-color:var(--pine-line);color:var(--pine)}
+  .quota-pill.is-out{background:#FBF1EC;border-color:rgba(194,112,59,.3);color:#9A5224}
+  .src-note{margin:10px 2px 0;font-size:12px;line-height:1.55;color:var(--muted)}
+  .src-note b{color:var(--ink-2);font-weight:700}
+
+  /* ── 비어 있음 / 잠김 안내 카드 ───────────────────────────── */
+  .empty-card,.locked-card{
+    position:relative;overflow:hidden;text-align:center;
+    background:linear-gradient(180deg,#FFFDF9 0%,#FBF6EC 100%);
+    border:1px solid var(--gold-line);border-radius:var(--r-lg);
+    padding:clamp(26px,4vw,40px) clamp(18px,3vw,32px);box-shadow:var(--shadow);
+  }
+  .empty-card::before,.locked-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--pine) 0%,var(--pine-2) 45%,var(--gold) 100%);opacity:.9;
+  }
+  .empty-ico,.lock-ico{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--pine-soft);border:1px solid var(--pine-line);font-size:26px}
+  .empty-card h2,.locked-card h2{margin:14px 0 0;font-family:var(--font-display);font-weight:700;font-size:clamp(19px,3vw,24px);letter-spacing:-.025em;line-height:1.38}
+  .empty-card p,.locked-card p{margin:10px auto 0;max-width:560px;font-size:13.6px;line-height:1.72;color:var(--ink-2)}
+  .empty-card p b,.locked-card p b{color:var(--pine);font-weight:700}
+  .empty-actions,.locked-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0}
+  .empty-tip{margin:14px auto 0 !important;font-size:11.8px !important;color:var(--muted) !important}
+  .locked-price{
+    display:inline-flex;flex-direction:column;gap:2px;margin:14px auto 0;padding:12px 22px;border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF8 0%,#FAF2E4 100%);border:1px solid var(--gold-line);text-align:left;
+  }
+  .locked-price .lp-name{font-size:11.6px;font-weight:700;color:var(--gold-deep)}
+  .locked-price .lp-num{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .locked-price .lp-num s{font-weight:500;font-size:12.5px;color:var(--muted);margin-right:4px}
+  .locked-price .lp-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
+
+  /* ── 리포트 그리드 ────────────────────────────────────────── */
+  .report-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+  @media (min-width:1000px){
+    .report-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:18px}
+  }
+
+  /* 리포트 요약 시트 */
+  .report-sheet{
+    position:relative;overflow:hidden;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:clamp(16px,2.4vw,26px);box-shadow:var(--shadow);min-width:0;
+  }
+  .report-sheet::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--pine) 0%,var(--pine-2) 45%,var(--gold) 100%);opacity:.9;
+  }
+  .rs-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .rs-head-main{min-width:0}
+  .rs-kicker{
+    display:inline-flex;align-items:center;gap:8px;margin:0;
+    font-family:var(--font-latin);font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);
+  }
+  .rs-kicker::before{content:"";width:18px;height:1px;background:var(--gold);opacity:.7}
+  .rs-head h2{margin:6px 0 0;font-family:var(--font-display);font-weight:700;font-size:clamp(20px,3vw,26px);letter-spacing:-.025em;line-height:1.32}
+  .rs-sub{margin:5px 0 0;font-size:12.4px;color:var(--muted)}
+  .rs-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .rs-month{font-family:var(--font-latin);font-size:14px;font-weight:600;letter-spacing:.08em;color:var(--gold-deep);padding:5px 12px;border:1px solid var(--gold-line);border-radius:999px;background:#FFFCF5;white-space:nowrap}
+  .rs-sample{font-size:10.8px;font-weight:800;color:#fff;background:var(--ember);border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
+
+  .rs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .rs-sec{padding:16px 0;border-bottom:1px dashed var(--line)}
+  .rs-sec:last-child{border-bottom:0;padding-bottom:6px}
+  .rs-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:14.6px;font-weight:700;letter-spacing:-.02em;color:var(--ink);flex-wrap:wrap}
+  .rs-sec h3 .num{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pine);color:#FBF4E7;font-family:var(--font-latin);font-size:13px;font-weight:600;line-height:1}
+  .edit-chip{font-style:normal;font-size:10.6px;font-weight:700;color:var(--gold-deep);background:var(--gold-soft);border-radius:999px;padding:2px 8px;margin-left:2px}
+  .rs-body{padding-left:30px}
+  @media (max-width:600px){.rs-body{padding-left:0}}
+
+  .piece-wrap,.tag-freq,.mission-wrap{display:flex;flex-wrap:wrap;gap:7px}
+  .piece-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;background:#F7F2E8;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink);line-height:1.4}
+  .piece-chip small{font-size:10.8px;font-weight:700;color:var(--gold-deep);background:#fff;border:1px solid var(--gold-line);border-radius:999px;padding:1px 6px;white-space:nowrap}
+  .tag-freq{margin-bottom:9px}
+  .freq-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--pine-soft);color:var(--pine);font-size:12.6px;font-weight:700;line-height:1.4}
+  .freq-chip small{font-family:var(--font-latin);font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.78}
+  .tag-freq.is-grow .freq-chip{background:var(--gold-soft);color:#6E4F2C}
+  .rs-line{margin:0 0 6px;font-size:13.4px;line-height:1.7;color:var(--ink-2)}
+  .rs-line:last-child{margin-bottom:0}
+  .rs-compare{color:var(--gold-deep);font-weight:600}
+  .rs-note{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surface-2);border-radius:0 10px 10px 0;font-family:var(--font-display);font-size:12.8px;line-height:1.68;color:var(--ink-2)}
+  .mission-label{flex:0 0 100%;font-size:11.4px;font-weight:700;color:var(--muted);margin-top:3px}
+  .mission-chip{display:inline-flex;padding:5px 10px;border-radius:8px;background:#FBF9F5;border:1px dashed var(--line-2);font-size:12.2px;font-weight:600;color:var(--ink-2);line-height:1.45}
+  .rs-empty{font-size:13px;color:var(--muted)}
+
+  .rs-textarea{
+    width:100%;border:1px solid var(--line-2);border-radius:12px;background:#FFFDF9;
+    padding:11px 12px;font:inherit;font-size:13.4px;line-height:1.68;color:var(--ink);
+    resize:vertical;min-height:86px;letter-spacing:-.01em;
+    transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .rs-textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,131,90,.16);background:#fff}
+  .rs-hint{margin:6px 2px 0;font-size:11.2px;color:var(--muted)}
+
+  .rs-details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .rs-details summary{cursor:pointer;font-size:12.6px;font-weight:700;color:var(--ink-2);list-style:none;display:inline-flex;align-items:center;gap:6px}
+  .rs-details summary::-webkit-details-marker{display:none}
+  .rs-details summary::before{content:"▸";color:var(--gold);font-size:12px}
+  .rs-details[open] summary::before{content:"▾"}
+  .rs-details summary span{color:var(--muted);font-weight:600}
+  .rs-log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .rs-log li{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:12.4px;color:var(--ink-2);line-height:1.55;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+  .rs-log .lg-date{font-family:var(--font-latin);font-weight:600;letter-spacing:.03em;color:var(--gold-deep);font-size:13px}
+  .rs-log .lg-session{font-weight:700;color:var(--ink)}
+  .rs-log .lg-tags{flex:0 0 100%;font-size:11.6px;color:var(--muted)}
+
+  /* ── 오른쪽: 카드 미리보기 + 카톡 문구 ───────────────────── */
+  .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(14px,2vw,20px);box-shadow:var(--shadow-sm);min-width:0}
+  .box-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .box-head h3{margin:0;font-size:14.4px;font-weight:700;letter-spacing:-.02em}
+  .box-meta{font-size:11.4px;color:var(--muted);font-weight:600}
+  .canvas-wrap{background:#F1ECE2;border-radius:16px;padding:10px;border:1px solid var(--line)}
+  .canvas-wrap canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 14px 30px -18px rgba(60,45,20,.45);background:#FFFDF9}
+  .box-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .box-actions .btn{flex:1 1 140px}
+  .box-note{margin:9px 2px 0;font-size:11.4px;line-height:1.55;color:var(--muted)}
+  .box-note a{color:var(--gold-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .pro-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--gold-deep);color:#FBF4E7;font-size:9.5px;font-weight:800;letter-spacing:.06em}
+  .kakao-text{width:100%;border:1px solid #EFDFC2;border-radius:14px;background:#FEF6E7;padding:12px 13px;font:inherit;font-size:13.4px;line-height:1.7;color:var(--ink);resize:vertical;min-height:150px;letter-spacing:-.01em}
+  .kakao-text:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,131,90,.16)}
+
+  /* ── Pro 안내 모달 ───────────────────────────────────────── */
+  .pmodal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;visibility:hidden;opacity:0;transition:opacity .2s ease,visibility .2s ease}
+  .pmodal.is-open{visibility:visible;opacity:1}
+  .pmodal-backdrop{position:absolute;inset:0;background:rgba(29,26,22,.46);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .pmodal-card{
+    position:relative;width:100%;max-width:430px;max-height:calc(100vh - 32px);overflow:auto;
+    background:#FBF8F1;border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px;
+    box-shadow:0 30px 70px -28px rgba(29,26,22,.6);
+    transform:translateY(10px) scale(.985);transition:transform .22s cubic-bezier(.2,.8,.3,1);
+  }
+  .pmodal.is-open .pmodal-card{transform:none}
+  .pmodal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:20px;line-height:1}
+  .pmodal-close:hover{background:rgba(29,26,22,.06);color:var(--ink)}
+  .pmodal-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--font-latin);font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
+  .pmodal-kicker::before{content:"";width:18px;height:1px;background:var(--gold);opacity:.7}
+  .pmodal-title{margin:0 6px 0 0;font-family:var(--font-display);font-weight:700;font-size:clamp(18px,4.6vw,21px);line-height:1.36;letter-spacing:-.025em;color:var(--ink)}
+  .pmodal-lede{margin:8px 0 0;font-size:12.8px;line-height:1.65;color:var(--ink-2)}
+  .pmodal-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .pmodal-list li{position:relative;padding-left:18px;font-size:12.6px;line-height:1.55;color:var(--ink-2);font-weight:600}
+  .pmodal-list li::before{content:"✓";position:absolute;left:0;top:0;color:var(--pine);font-weight:800}
+  .pmodal-price{display:flex;flex-direction:column;gap:2px;margin:14px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#FFFDF8 0%,#FAF2E4 100%);border:1px solid var(--gold-line)}
+  .pmodal-price .pp-name{font-size:11.6px;font-weight:700;color:var(--gold-deep)}
+  .pmodal-price .pp-num{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .pmodal-price .pp-num s{font-weight:500;font-size:12.5px;color:var(--muted);margin-right:4px;text-decoration-thickness:1px}
+  .pmodal-price .pp-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
+  .pmodal-actions{display:flex;flex-direction:column;gap:6px}
+  .pmodal-actions .btn{width:100%}
+  .pmodal-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .pmodal-later:hover{color:var(--ink-2)}
+
+  /* ── 토스트 ─────────────────────────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:100;
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 18px;border-radius:999px;
+    background:var(--ink);color:#FBF4E7;font-size:13.4px;font-weight:700;letter-spacing:-.01em;
+    box-shadow:0 14px 34px -14px rgba(29,26,22,.75);
+    transition:opacity .22s ease,transform .22s ease;
+    max-width:calc(100vw - 32px);white-space:nowrap;
+  }
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+  .toast .tk{color:#E9D8B7}
+
+  /* ── 푸터 ───────────────────────────────────────────────── */
+  .site-footer{margin-top:10px;border-top:1px solid var(--line);background:rgba(255,253,249,.72)}
+  .footer-inner{max-width:1180px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 34px;display:flex;flex-direction:column;gap:11px}
+  .footer-brand{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .footer-brand .footer-name{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:.02em}
+  .footer-brand .footer-tag{font-family:var(--font-latin);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .footer-biz p{margin:0;font-size:11.9px;line-height:1.8;color:var(--muted)}
+  .footer-biz b{font-weight:600;color:var(--ink-2)}
+  .footer-biz a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+  .footer-biz a:hover{color:var(--gold-deep);border-color:var(--gold-line)}
+  .footer-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 0}
+  .footer-links a{font-size:12px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent}
+  .footer-links a:hover{color:var(--gold-deep);border-color:var(--gold-line)}
+  .footer-copy{margin:2px 0 0;font-size:11.2px;color:var(--muted);line-height:1.7}
+
+  @media (max-width:640px){
+    .src-tabs{grid-template-columns:1fr}
+    .quota-pill{width:100%}
+    .box-actions .btn{flex:1 1 100%}
+    .empty-actions .btn,.locked-actions .btn{flex:1 1 100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="레슨카드 홈으로">
+    <svg class="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="28" height="28" rx="8.5" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
+      <path d="M11.4 20.6V10.1l7.9-1.6v9.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="9.8" cy="20.8" r="2.05" stroke="currentColor" stroke-width="1.45"/>
+      <circle cx="17.7" cy="19.2" r="2.05" stroke="currentColor" stroke-width="1.45"/>
+    </svg>
+    <span class="brand-text">
+      <span class="brand-name">레슨카드</span>
+      <span class="brand-sub">LessonCard</span>
+    </span>
+  </a>
+  <div class="topbar-right">
+    <span class="plan-chip" id="planChip">무료 플랜</span>
+    <a class="btn btn-outline btn-sm" href="index.html">← 레슨카드</a>
+  </div>
+</header>
+
+<!-- ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호 · 출석부) ── -->
+<nav class="site-tabs" aria-label="레슨카드 · 선생님 자료실">
+  <div class="site-tabs-in">
+    <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
+    <a class="site-tab" href="winter.html"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
+    <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">15선</span></span></a>
+    <a class="site-tab" href="symbols.html"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
+    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span><span class="st-new" aria-hidden="true">NEW</span></a>
+  </div>
+</nav>
+
+<main>
+  <!-- ── 히어로 ─────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="gift-kicker"><span class="gi" aria-hidden="true">📊</span> 레슨카드에 저장한 기록으로 만드는 월간 성장 리포트</span>
+      <h1>한 달의 성장을 <em>리포트 한 장</em>으로</h1>
+      <p class="lede">이번 달 배운 곡, 지난달보다 좋아진 부분, 아직 연습 중인 포인트, 다음 달 지도 계획까지 자동으로 정리해 드려요. 마음에 안 드는 문장은 그 자리에서 고치고, <b>1080×1350 리포트 카드 PNG</b>와 <b>학부모 카톡 인사 문구</b>로 바로 보내 보세요.</p>
+      <ul class="facts">
+        <li>서버·AI 비용 없는 자동 요약</li>
+        <li>1080×1350 PNG 카드</li>
+        <li>학부모 카톡 문구 복사</li>
+        <li>이 기기 안에서만 처리</li>
+        <li class="is-gold">미리보기 · 샘플 체험 무료</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap report-wrap" aria-label="월간 성장 리포트 만들기">
+
+    <!-- ── 설정: 샘플 체험 / 내 학생 기록 ─────────────────── -->
+    <div class="ctrl-card">
+      <div class="src-tabs" role="tablist" aria-label="리포트에 쓸 기록">
+        <button class="src-tab" id="tabSample" type="button" role="tab" aria-selected="false" data-source="sample">
+          <span class="st-ico" aria-hidden="true">🧪</span>
+          <span class="st-txt"><b>샘플 체험</b><small>김민서(샘플) · 2026년 12월 · 4회</small></span>
+        </button>
+        <button class="src-tab" id="tabMine" type="button" role="tab" aria-selected="false" data-source="mine">
+          <span class="st-ico" aria-hidden="true">🗂️</span>
+          <span class="st-txt"><b>내 학생 기록</b><small id="tabMineSub">저장된 기록 불러오기</small></span>
+        </button>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-field" id="monthField">
+          <label for="monthSelect">리포트 월</label>
+          <select id="monthSelect" class="select" aria-label="리포트 월 선택"></select>
+        </div>
+        <div class="ctrl-field" id="studentField">
+          <label for="studentSelect">학생</label>
+          <select id="studentSelect" class="select" aria-label="학생 선택"></select>
+        </div>
+        <div class="quota-pill" id="quotaPill">무료 플랜 · 이번 달 1건 무료</div>
+      </div>
+      <p class="src-note" id="srcNote">지금 보고 있는 것은 체험용 샘플이에요.</p>
+    </div>
+
+    <!-- ── 내 학생 기록이 아직 없을 때 ─────────────────────── -->
+    <div class="empty-card" id="emptyState" hidden>
+      <span class="empty-ico" aria-hidden="true">🗂️</span>
+      <h2>아직 쌓인 레슨 기록이 없어요</h2>
+      <p>레슨카드에서 레슨을 마치고 <b>‘학생 기록 저장’</b>을 누르면 날짜·회차별 기록이 차곡차곡 쌓여요. 한 달 치 기록이 모이면 여기서 성장 리포트가 자동으로 만들어집니다.</p>
+      <div class="empty-actions">
+        <a class="btn btn-primary" href="index.html">레슨카드에서 기록 저장하러 가기 →</a>
+        <button class="btn btn-outline" id="emptySampleBtn" type="button">샘플로 먼저 체험해 보기</button>
+      </div>
+      <p class="empty-tip">💡 저장한 기록은 이 기기(브라우저)에만 보관되고, 레슨카드에 로그인하면 내 계정으로 함께 동기화돼요.</p>
+    </div>
+
+    <!-- ── 무료 1건 소진 → Pro 안내 잠금 패널 ───────────────── -->
+    <div class="locked-card" id="lockedPanel" hidden>
+      <span class="lock-ico" aria-hidden="true">🔒</span>
+      <h2>이번 달 무료 리포트 1건을 모두 썼어요</h2>
+      <p id="lockedLede">무료 플랜에서는 실제 내 학생 리포트를 한 달에 1건까지 만들 수 있어요. <b>Pro</b>에서는 학생 전체 무제한 생성과 학원 로고 삽입이 열려요.</p>
+      <div class="locked-price">
+        <span class="lp-name">1개월 이용권 · 첫 시작 추천</span>
+        <span class="lp-num"><s>6,900원</s> 4,900원</span>
+        <span class="lp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
+      </div>
+      <div class="locked-actions">
+        <a class="btn btn-primary btn-lg" id="lockedGoPro" href="index.html?open=pro">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+        <button class="btn btn-outline" id="lockedBackBtn" type="button">무료로 본 리포트 다시 보기</button>
+      </div>
+    </div>
+
+    <!-- ── 리포트 본문 + 카드/카톡 ─────────────────────────── -->
+    <div class="report-grid" id="reportGrid">
+
+      <article class="report-sheet" id="reportSheet" aria-label="월간 성장 리포트 자동 요약">
+        <header class="rs-head">
+          <div class="rs-head-main">
+            <p class="rs-kicker">Monthly growth report</p>
+            <h2 id="rsTitle">김민서의 12월 성장 리포트</h2>
+            <p class="rs-sub" id="rsSub"></p>
+          </div>
+          <div class="rs-side">
+            <span class="rs-month" id="rsStamp">2026 · 12</span>
+            <span class="rs-sample" id="rsSample" hidden>샘플 데이터</span>
+          </div>
+        </header>
+
+        <ol class="rs-list">
+          <li class="rs-sec">
+            <h3><span class="num" aria-hidden="true">1</span>이번 달 배운 곡</h3>
+            <div class="rs-body">
+              <div class="piece-wrap" id="secPieces"></div>
+            </div>
+          </li>
+          <li class="rs-sec">
+            <h3><span class="num" aria-hidden="true">2</span>지난달보다 좋아진 부분</h3>
+            <div class="rs-body">
+              <div class="tag-freq" id="secGood"></div>
+              <p class="rs-line" id="secGoodLine"></p>
+              <p class="rs-line rs-compare" id="secCompare"></p>
+              <blockquote class="rs-note" id="secNote" hidden></blockquote>
+            </div>
+          </li>
+          <li class="rs-sec">
+            <h3><span class="num" aria-hidden="true">3</span>아직 어려워하는 부분 · 연습 중인 포인트</h3>
+            <div class="rs-body">
+              <div class="tag-freq is-grow" id="secGrow"></div>
+              <p class="rs-line" id="secGrowLine"></p>
+              <div class="mission-wrap" id="secMission"></div>
+            </div>
+          </li>
+          <li class="rs-sec">
+            <h3><span class="num" aria-hidden="true">4</span>다음 달 지도 계획 <em class="edit-chip">수정 가능</em></h3>
+            <div class="rs-body">
+              <textarea class="rs-textarea" id="planInput" rows="3" aria-label="다음 달 지도 계획 — 자유롭게 수정하세요"></textarea>
+              <p class="rs-hint">고친 내용이 그대로 리포트 카드에 들어가요.</p>
+            </div>
+          </li>
+          <li class="rs-sec">
+            <h3><span class="num" aria-hidden="true">5</span>가정에서 도와주실 부분 <em class="edit-chip">수정 가능</em></h3>
+            <div class="rs-body">
+              <textarea class="rs-textarea" id="helpInput" rows="3" aria-label="가정에서 도와주실 부분 — 자유롭게 수정하세요"></textarea>
+              <p class="rs-hint">고친 내용이 그대로 리포트 카드에 들어가요.</p>
+            </div>
+          </li>
+        </ol>
+
+        <details class="rs-details" id="secLog">
+          <summary>레슨별 기록 보기 <span id="secLogCount"></span></summary>
+          <ul class="rs-log" id="secLogList"></ul>
+        </details>
+      </article>
+
+      <aside class="side-col">
+        <section class="card-box" aria-label="리포트 카드 미리보기">
+          <div class="box-head">
+            <h3>리포트 카드 미리보기</h3>
+            <span class="box-meta">1080 × 1350 PNG</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="reportCanvas" width="1080" height="1350" aria-label="월간 성장 리포트 카드 미리보기"></canvas>
+          </div>
+          <div class="box-actions">
+            <button class="btn btn-gold" id="downloadBtn" type="button">⬇ PNG 카드 저장</button>
+            <button class="btn btn-outline" id="logoBtn" type="button">학원 로고 넣기 <span class="pro-tag">Pro</span></button>
+          </div>
+          <p class="box-note" id="logoNote">학원 로고는 Pro 전용이에요. 레슨카드에서 올린 로고가 있으면 리포트 카드 위쪽에 함께 들어가요.</p>
+        </section>
+
+        <section class="card-box" aria-label="학부모 카톡 인사 문구">
+          <div class="box-head">
+            <h3>학부모 카톡 인사 문구</h3>
+            <span class="box-meta">복사해서 바로 보내세요</span>
+          </div>
+          <textarea id="kakaoText" class="kakao-text" rows="7" aria-label="학부모 카톡 인사 문구 — 자유롭게 수정하세요"></textarea>
+          <div class="box-actions">
+            <button class="btn btn-primary" id="copyBtn" type="button">📋 문구 복사</button>
+            <button class="btn btn-outline" id="regenBtn" type="button">다시 만들기</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-name">레슨카드</span>
+      <span class="footer-tag">LessonCard</span>
+    </div>
+    <div class="footer-biz">
+      <p><b>프리레버리</b> · 대표 김선민</p>
+      <p>사업자등록번호 607-63-18835 · 통신판매업 신고 제2026-서울서초-3793호</p>
+      <p>사업장 주소 서울특별시 서초구 매헌로 16, 13층 1312호 B06-B (양재동, 하이브랜드)</p>
+      <p>문의 <a href="mailto:lessoncard@gmail.com">lessoncard@gmail.com</a></p>
+    </div>
+    <nav class="footer-links" aria-label="관련 링크">
+      <a href="index.html">레슨카드 홈</a>
+      <a href="counsel.html">상담 멘트 15선</a>
+      <a href="winter.html">겨울특강 자료실</a>
+      <a href="symbols.html">음악 기호 20종</a>
+      <a href="attendance.html">무료 출석부</a>
+    </nav>
+    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 리포트는 이 기기(브라우저) 안에서만 만들어지며, 학생 이름·기록이 서버로 전송되지 않습니다.</p>
+  </div>
+</footer>
+
+<!-- ── Pro 안내 모달 ───────────────────────────────────────── -->
+<div class="pmodal" id="proGate" role="dialog" aria-modal="true" aria-labelledby="pgTitle" aria-hidden="true">
+  <div class="pmodal-backdrop" data-pg-close></div>
+  <div class="pmodal-card" role="document">
+    <button class="pmodal-close" type="button" data-pg-close aria-label="닫기">×</button>
+    <p class="pmodal-kicker">LessonCard Pro</p>
+    <h2 class="pmodal-title" id="pgTitle">월간 성장 리포트를<br>제한 없이 만들고 싶다면</h2>
+    <p class="pmodal-lede" id="pgLede">무료 플랜에서는 이번 달 실제 리포트 1건까지 만들 수 있어요. Pro에서는 학생 전체 무제한으로 생성하고 학원 로고를 카드에 넣을 수 있어요.</p>
+    <ul class="pmodal-list">
+      <li>학생 전체 무제한 월간 리포트 생성</li>
+      <li>학원 로고 삽입 · 1080×1350 PNG 카드</li>
+      <li>레슨카드 카드 생성·상담 답장 도우미도 함께 무제한</li>
+    </ul>
+    <div class="pmodal-price">
+      <span class="pp-name">1개월 이용권 · 첫 시작 추천</span>
+      <span class="pp-num"><s>6,900원</s> 4,900원</span>
+      <span class="pp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
+    </div>
+    <div class="pmodal-actions">
+      <a class="btn btn-primary btn-lg" id="pgGoPro" href="index.html?open=pro">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+      <button class="pmodal-later" type="button" data-pg-close>다음에 할게요</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="tk" aria-hidden="true">✓</span><span id="toastText">복사됨</span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════
+     1. 저장소 키 · 상수
+     ══════════════════════════════════════════════════════════ */
+  var LS_HISTORY = 'lessoncard.history.v1';
+  var LS_PLAN = 'lessoncard.plan.v1';
+  var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
+  var LS_LOGO = 'lessoncard.logo.v1';
+  var LS_QUOTA = 'lessoncard.monthlyReportQuota.v1';
+  var BETA_OPEN = false;
+  var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
+  var FREE_REPORT_LIMIT = 1;        // 무료 플랜: 한 달에 실제 내 학생 리포트 1건
+
+  var CARD_W = 1080, CARD_H = 1350;
+  var FONT_SANS = '"Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif';
+  var FONT_SERIF = '"Noto Serif KR","Noto Serif CJK KR",serif';
+  var FONT_LATIN = '"Cormorant Garamond","Noto Serif KR",serif';
+
+  /* ── 첫 방문 체험용 샘플 — 김민서(샘플) 4회분 (2026-12) ──────
+     실제 lessoncard.history.v1 에는 절대 섞어 쓰지 않는다. */
+  var SAMPLE = {
+    name: '김민서',
+    label: '김민서(샘플)',
+    month: '2026-12',
+    records: [
+      {
+        id: 'sample|2026-12-02|9회차', savedAt: '2026-12-02T09:00:00+09:00', date: '2026-12-02', month: '2026-12',
+        name: '김민서', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '9회차',
+        piece: '체르니 30번 No.15 — 오른손 스타카토 / 쇼팽 왈츠 Op.64 No.2 — 오른손 프레이즈',
+        goodTags: ['박자감이 좋아요', '성실하게 연습했어요'],
+        growTags: ['느린 템포로 정확히', '자세·손 모양 체크'],
+        mission: '매일 15분 연습하기',
+        note: '새 곡에 잘 적응했어요. 왼손 반주는 한 손씩 천천히 익혀 와요!'
+      },
+      {
+        id: 'sample|2026-12-09|10회차', savedAt: '2026-12-09T09:00:00+09:00', date: '2026-12-09', month: '2026-12',
+        name: '김민서', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '10회차',
+        piece: '쇼팽 왈츠 Op.64 No.2 — 왼손 반주와 페달',
+        goodTags: ['표현력이 자랐어요', '집중력이 좋아요'],
+        growTags: ['호흡·페달 타이밍 점검', '느린 템포로 정확히'],
+        mission: '페달 떼고 소리 확인하기',
+        note: '페달을 한 박자 늦게 밟는 연습이 잘 되고 있어요.'
+      },
+      {
+        id: 'sample|2026-12-16|11회차', savedAt: '2026-12-16T09:00:00+09:00', date: '2026-12-16', month: '2026-12',
+        name: '김민서', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '11회차',
+        piece: '부르크뮐러 Op.100 No.2 — 아르페지오 표현',
+        goodTags: ['표현력이 자랐어요', '박자감이 좋아요'],
+        growTags: ['프레이즈 연결 다듬기', '어려운 마디 반복 연습'],
+        mission: '느린 템포로 한 손씩 따로',
+        note: '아르페지오가 물 흐르듯 이어졌어요. 8마디 전환만 더 다듬어요.'
+      },
+      {
+        id: 'sample|2026-12-23|12회차', savedAt: '2026-12-23T09:00:00+09:00', date: '2026-12-23', month: '2026-12',
+        name: '김민서', studio: '하모니 피아노 스튜디오', teacher: '이서연', session: '12회차',
+        piece: '쇼팽 왈츠 Op.64 No.2 — 전체 연결 / 부르크뮐러 Op.100 No.2 — 셈여림',
+        goodTags: ['표현력이 자랐어요', '자신감이 붙었어요', '박자감이 좋아요', '집중력이 좋아요'],
+        growTags: ['프레이즈 연결 다듬기', '호흡·페달 타이밍 점검'],
+        mission: '어려운 마디 5번 반복',
+        note: '12월 한 달 정말 많이 컸어요. 겨울 방학 동안 곡을 더 완성해 봐요!'
+      }
+    ]
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     2. 작은 유틸 — 저장소 · 월 계산 · 조사(받침) 판정
+     ══════════════════════════════════════════════════════════ */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function currentMonthKey() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function monthLabelOf(m) {
+    var y = String(m || '').slice(0, 4), mo = parseInt(String(m || '').slice(5, 7), 10);
+    return isNaN(mo) ? String(m || '') : (y + '년 ' + mo + '월');
+  }
+  function prevMonthKey(m) {
+    var y = parseInt(String(m).slice(0, 4), 10), mo = parseInt(String(m).slice(5, 7), 10);
+    if (isNaN(y) || isNaN(mo)) return '';
+    mo -= 1; if (mo < 1) { mo = 12; y -= 1; }
+    return y + '-' + pad2(mo);
+  }
+  function fmtMD(date) {
+    var p = String(date || '').split('-');
+    return p.length === 3 ? (parseInt(p[1], 10) + '.' + p[2]) : '';
+  }
+  function normName(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function cleanList(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (t) {
+      if (typeof t !== 'string') return;
+      var s = t.replace(/\s+/g, ' ').trim();
+      if (s && out.indexOf(s) === -1) out.push(s);
+    });
+    return out;
+  }
+
+  /* ── 이름·단어 받침에 따른 조사 자동 교정 ───────────────────
+     민서(받침 없음) → 민서가 · 민서는 · 민서를 · 민서와
+     하은(ㄴ 받침)  → 하은이가 · 하은이는 · 하은이를 · 하은이와 (이름에 '이'를 붙이는 친근한 형태)
+     일반 단어(josa)는 표준 조사: '표현력이 자랐어요'는 / '호흡·페달 타이밍 점검'을 / '느린 템포로 정확히'를 */
+  var HANGUL_FIRST = 0xAC00, HANGUL_LAST = 0xD7A3;
+  var DIGIT_BATCHIM = { '0': 21, '1': 8, '2': 0, '3': 16, '4': 0, '5': 0, '6': 1, '7': 8, '8': 8, '9': 0 };
+  var TRAIL_CLOSERS = ')]}」』”’\'"';
+
+  function batchimIndexOf(word) {
+    var s = String(word == null ? '' : word).replace(/\s+$/, '');
+    // 닫는 괄호·따옴표는 그 앞 글자로 판정 ("'표현력이 자랐어요'" → 요)
+    var i = s.length - 1;
+    while (i >= 0 && TRAIL_CLOSERS.indexOf(s.charAt(i)) >= 0) i--;
+    if (i < 0) return 0;
+    var ch = s.charAt(i);
+    var code = ch.charCodeAt(0);
+    if (code >= HANGUL_FIRST && code <= HANGUL_LAST) return (code - HANGUL_FIRST) % 28;
+    if (ch >= '0' && ch <= '9') return DIGIT_BATCHIM[ch] || 0;
+    return 0;
+  }
+  function hasBatchim(word) { return batchimIndexOf(word) !== 0; }
+
+  /* 표준 조사 — pair: '이가' | '은는' | '을를' | '와과' | '야아' | '으로로' */
+  function josa(word, pair) {
+    var w = String(word == null ? '' : word);
+    var b = hasBatchim(w);
+    if (pair === '이가') return w + (b ? '이' : '가');
+    if (pair === '은는') return w + (b ? '은' : '는');
+    if (pair === '을를') return w + (b ? '을' : '를');
+    if (pair === '와과') return w + (b ? '과' : '와');
+    if (pair === '야아') return w + (b ? '아' : '야');
+    if (pair === '으로로') return w + ((b && batchimIndexOf(w) !== 8) ? '으로' : '로');
+    return w;
+  }
+  /* 이름 전용 — 받침 있으면 '하은이가 / 하은이는 / 하은이를 / 하은이와' */
+  function nameJosa(name, kind) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return '';
+    var b = hasBatchim(n);
+    if (kind === '가') return n + (b ? '이가' : '가');
+    if (kind === '는') return n + (b ? '이는' : '는');
+    if (kind === '를') return n + (b ? '이를' : '를');
+    if (kind === '와') return n + (b ? '이와' : '와');
+    return n;
+  }
+  /* 인용한 단어 뒤에 조사: '표현력이 자랐어요'는 */
+  function qJosa(word, pair) {
+    var w = String(word == null ? '' : word);
+    var full = josa(w, pair);
+    return "'" + full.slice(0, w.length) + "'" + full.slice(w.length);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     3. 저장 데이터 읽기 — 히스토리 · 요금제 · 할당량 · 로고
+     ══════════════════════════════════════════════════════════ */
+  function normalizeEntry(h) {
+    if (!h || typeof h !== 'object') return null;
+    var name = String(h.name || '').replace(/\s+/g, ' ').trim();
+    var date = String(h.date || '').slice(0, 10);
+    if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var good = Array.isArray(h.goodTags) ? h.goodTags : (Array.isArray(h.tags) ? h.tags : []);
+    var grow = Array.isArray(h.growTags) ? h.growTags : (Array.isArray(h.improveTags) ? h.improveTags : []);
+    return {
+      id: String(h.id || [normName(name), date, String(h.session || '').trim().toLowerCase()].join('|')),
+      savedAt: String(h.savedAt || ''),
+      date: date, month: h.month && /^\d{4}-\d{2}$/.test(h.month) ? h.month : date.slice(0, 7),
+      name: name,
+      studio: String(h.studio || '').trim(),
+      teacher: String(h.teacher || '').trim(),
+      session: String(h.session || '').trim(),
+      piece: String(h.piece || '').trim(),
+      goodTags: cleanList(good),
+      growTags: cleanList(grow),
+      mission: String(h.mission || '').trim(),
+      note: String(h.note || '').trim()
+    };
+  }
+
+  function loadHistory() {
+    var raw = lsGet(LS_HISTORY);
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function (h) { var n = normalizeEntry(h); if (n) out.push(n); });
+      return out;
+    } catch (e) { return []; }
+  }
+
+  function isProActive() {
+    var saved = lsGet(LS_PLAN);
+    if (saved === 'pro') {
+      var raw = lsGet(LS_PRO_EXP);
+      if (!raw) return true;                     // VIP 평생 Pro
+      var t = Date.parse(raw);
+      if (isNaN(t)) return true;
+      return t > Date.now();
+    }
+    if (saved === 'beta') {
+      if (BETA_OPEN) return true;
+      var grace = Date.parse(BETA_GRACE_UNTIL);
+      return !isNaN(grace) && grace > Date.now();
+    }
+    return false;
+  }
+
+  function readQuota() {
+    var m = currentMonthKey(), obj = null;
+    try { obj = JSON.parse(lsGet(LS_QUOTA) || 'null'); } catch (e) { obj = null; }
+    if (!obj || obj.m !== m) return { m: m, n: 0, ids: [] };
+    var ids = Array.isArray(obj.ids) ? obj.ids.filter(function (x) { return typeof x === 'string'; }) : [];
+    var n = typeof obj.n === 'number' && obj.n >= 0 ? obj.n : ids.length;
+    return { m: m, n: Math.max(n, ids.length), ids: ids };
+  }
+  function writeQuota(q) { lsSet(LS_QUOTA, JSON.stringify(q)); }
+
+  function reportKey(name, month) { return normName(name) + '|' + month; }
+
+  /* 실제 내 학생 리포트 접근 확인 — 무료는 한 달에 1건(학생+월 단위로 기억) */
+  function ensureAccess(key) {
+    if (isProActive()) return { ok: true, pro: true };
+    var q = readQuota();
+    if (q.ids.indexOf(key) >= 0) return { ok: true, reused: true };
+    if (q.n < FREE_REPORT_LIMIT) {
+      q.n += 1;
+      q.ids.push(key);
+      q.m = currentMonthKey();
+      writeQuota(q);
+      return { ok: true, consumed: true };
+    }
+    return { ok: false, reason: 'student_limit' };
+  }
+
+  function loadLogoDataUrl() {
+    var raw = lsGet(LS_LOGO);
+    if (!raw) return '';
+    try {
+      var o = JSON.parse(raw);
+      return (o && typeof o.dataUrl === 'string' && o.dataUrl.indexOf('data:image') === 0) ? o.dataUrl : '';
+    } catch (e) { return ''; }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     4. 자동 요약 — 순수 규칙 기반 (서버·AI 호출 없음)
+     ══════════════════════════════════════════════════════════ */
+  function parsePieceEntries(pieceStr) {
+    var chunks = String(pieceStr || '').split(/\r?\n|\s+\/\s+|[;；]/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    var out = [];
+    chunks.forEach(function (ch) {
+      var parts = ch.split(/\s+[—–―]\s+|\s+-\s+|\s*[:：]\s*/);
+      var title = (parts.shift() || '').trim();
+      var detail = parts.join(' · ').trim();
+      if (title) out.push({ title: title, detail: detail });
+    });
+    return out;
+  }
+
+  function countField(records, prop) {
+    var map = {}, list = [];
+    records.forEach(function (r) {
+      var vals = Array.isArray(r[prop]) ? r[prop] : (r[prop] ? [r[prop]] : []);
+      vals.forEach(function (raw) {
+        if (typeof raw !== 'string') return;
+        var k = raw.replace(/\s+/g, ' ').trim();
+        if (!k) return;
+        if (!map[k]) { map[k] = { text: k, count: 0 }; list.push(map[k]); }
+        map[k].count++;
+      });
+    });
+    list.sort(function (a, b) { return b.count - a.count; });
+    return list;
+  }
+  function mapOf(list) {
+    var m = {};
+    list.forEach(function (t) { m[t.text] = t.count; });
+    return m;
+  }
+  function quotedCountList(top) {
+    return top.map(function (t) { return "'" + t.text + "' (" + t.count + '회)'; }).join(', ');
+  }
+
+  function buildReport(records, name, month, opts) {
+    opts = opts || {};
+    var sorted = records.slice().sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date)) || String(a.savedAt || '').localeCompare(String(b.savedAt || ''));
+    });
+    var year = String(month).slice(0, 4);
+    var mon = parseInt(String(month).slice(5, 7), 10);
+    var monthLabel = year + '년 ' + mon + '월';
+    var monthShort = mon + '월';
+
+    // ① 이번 달 배운 곡 — 곡 제목 기준 중복 제거
+    var pieceMap = {}, pieces = [];
+    sorted.forEach(function (rec) {
+      parsePieceEntries(rec.piece).forEach(function (p) {
+        var k = p.title.replace(/\s+/g, ' ').toLowerCase();
+        if (!pieceMap[k]) { pieceMap[k] = { title: p.title, count: 0, details: [] }; pieces.push(pieceMap[k]); }
+        pieceMap[k].count++;
+        if (p.detail && pieceMap[k].details.indexOf(p.detail) === -1) pieceMap[k].details.push(p.detail);
+      });
+    });
+
+    // ② 잘한 점 태그 · ③ 보완 태그 · 연습 미션 빈도
+    var goodAll = countField(sorted, 'goodTags');
+    var growAll = countField(sorted, 'growTags');
+    var missionAll = countField(sorted, 'mission');
+    var goodTop = goodAll.slice(0, 3);
+    var growTop = growAll.slice(0, 3);
+    var missionTop = missionAll.slice(0, 3);
+
+    // ② 지난달 비교
+    var prevMonth = prevMonthKey(month);
+    var pool = opts.allRecords || records;
+    var prev = pool.filter(function (r) { return r.month === prevMonth && normName(r.name) === normName(name); });
+    var compareLines = [];
+    if (prev.length) {
+      var prevGood = mapOf(countField(prev, 'goodTags'));
+      var prevGrow = mapOf(countField(prev, 'growTags'));
+      var gains = goodAll.filter(function (t) { return prevGood[t.text] > 0 && t.count > prevGood[t.text]; })
+        .sort(function (a, b) { return (b.count - prevGood[b.text]) - (a.count - prevGood[a.text]); });
+      var news = goodAll.filter(function (t) { return !prevGood[t.text]; });
+      var eased = growAll.filter(function (t) { return prevGrow[t.text] && t.count < prevGrow[t.text]; });
+      gains.slice(0, 2).forEach(function (t) {
+        compareLines.push(qJosa(t.text, '은는') + ' 지난달 ' + (prevGood[t.text] || 0) + '번에서 이번 달 ' + t.count + '번으로 더 자주 들었어요.');
+      });
+      if (news.length) compareLines.push(qJosa(news[0].text, '이가') + ' 이번 달 새로 칭찬으로 더해졌어요.');
+      eased.slice(0, 1).forEach(function (t) {
+        compareLines.push(qJosa(t.text, '을를') + ' 짚어 드린 횟수가 지난달 ' + prevGrow[t.text] + '번에서 이번 달 ' + t.count + '번으로 줄었어요.');
+      });
+      if (!compareLines.length) compareLines.push('지난달과 비슷하게 꾸준한 흐름을 이어 가고 있어요.');
+    } else {
+      compareLines.push('이번 달 처음 남긴 기록이라, 다음 달부터 지난달과 비교해 달라진 점을 짚어 드려요.');
+    }
+
+    var goodLine = goodTop.length
+      ? ('이번 달 ' + nameJosa(name, '가') + ' 가장 많이 들은 칭찬은 ' + quotedCountList(goodTop) + '예요.')
+      : '이번 달에는 따로 적은 칭찬 태그가 없어요.';
+    var growLine = growTop.length
+      ? ('아직 연습 중인 포인트는 ' + quotedCountList(growTop) + '예요.')
+      : '이번 달에는 따로 적은 보완 포인트가 없어요. 흐름이 아주 좋아요!';
+
+    // ④ 다음 달 지도 계획 초안
+    var pieceNames = pieces.slice(0, 3).map(function (p) { return p.title; });
+    var pieceStr = pieceNames.join(', ');
+    var qGood = goodTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
+    var qGrow = growTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
+    var qMission = missionTop.slice(0, 2).map(function (t) { return "'" + t.text + "'"; }).join(', ');
+
+    var planParts = [];
+    if (pieceStr) planParts.push(monthShort + '에는 ' + josa(pieceStr, '을를') + ' 다루며 ' + (qGood ? qGood + ' 칭찬이 가장 많이 나왔어요.' : '레슨을 꾸준히 잘 따라와 주었어요.'));
+    else planParts.push(monthShort + '에는 ' + (qGood ? qGood + ' 칭찬이 가장 많이 나왔어요.' : '레슨을 꾸준히 잘 따라와 주었어요.'));
+    if (qGrow) planParts.push('다음 달에는 ' + josa(qGrow, '을를') + ' 중심으로 연습하며, 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
+    else planParts.push('다음 달에는 이번 달 곡을 더 다듬어 완성도를 높이고, 새 곡도 한 곡 시작해 볼 계획이에요.');
+    var planDraft = planParts.join('\n');
+
+    // ⑤ 가정에서 도와주실 부분 초안
+    var helpParts = [];
+    if (qMission) helpParts.push('가정에서는 ' + josa(qMission, '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 됩니다.');
+    else helpParts.push('가정에서는 아이가 스스로 연습 시간을 정해 매일 짧게라도 피아노 앞에 앉을 수 있게 도와주세요.');
+    if (qGrow) helpParts.push('특히 ' + qGrow + ' 부분은 혼자 연습할 때 놓치기 쉬우니, 연습한 날 한 번씩 들어 주시면 좋아요.');
+    helpParts.push('연습이 잘 된 날은 짧게라도 칭찬해 주시면 아이가 자신감을 갖는 데 큰 도움이 됩니다.');
+    var helpDraft = helpParts.join('\n');
+
+    // 학부모 카톡 인사 문구 초안
+    var k = [];
+    k.push('안녕하세요, ' + name + ' 어머님! 🌿');
+    k.push(monthLabel + ' 한 달 동안 ' + nameJosa(name, '가') + ' 레슨을 정말 잘 따라와 주었어요.');
+    var pieceLead = '';
+    if (pieceNames.length > 1) pieceLead = "'" + pieceNames[0] + "' 등을 다루며 ";
+    else if (pieceNames.length === 1) pieceLead = qJosa(pieceNames[0], '을를') + ' 다루며 ';
+    if (goodTop.length) k.push('이번 달에는 ' + pieceLead + qJosa(goodTop[0].text, '을를') + ' 가장 많이 칭찬했어요.');
+    else k.push('이번 달에는 ' + (pieceLead || '') + '레슨에 꾸준히 참여해 주었어요.');
+    var nextLine = '다음 달에는 ' + (growTop.length ? qJosa(growTop[0].text, '을를') + ' 함께 연습해 볼게요.' : '이번 달 곡을 더 다듬어 볼게요.');
+    if (missionTop.length) nextLine += ' 가정에서도 ' + qJosa(missionTop[0].text, '으로로') + ' 도와주시면 큰 힘이 됩니다.';
+    k.push(nextLine);
+    k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
+    var kakaoDraft = k.join('\n');
+
+    var dates = sorted.map(function (r) { return r.date; }).filter(Boolean);
+    var dateRange = dates.length ? (fmtMD(dates[0]) + (dates.length > 1 && dates[0] !== dates[dates.length - 1] ? ' ~ ' + fmtMD(dates[dates.length - 1]) : '')) : '';
+    var studio = '', teacher = '';
+    sorted.forEach(function (r) { if (r.studio) studio = r.studio; if (r.teacher) teacher = r.teacher; });
+    var lastNote = '';
+    for (var i = sorted.length - 1; i >= 0; i--) { if (sorted[i].note) { lastNote = sorted[i].note; break; } }
+
+    return {
+      name: name, month: month, year: year, mon: mon, monthLabel: monthLabel, monthShort: monthShort,
+      sample: !!opts.sample,
+      sessionCount: sorted.length,
+      dateRange: dateRange,
+      dates: dates,
+      sorted: sorted,
+      pieces: pieces,
+      goodAll: goodAll, growAll: growAll, missionAll: missionAll,
+      goodTop: goodTop, growTop: growTop, missionTop: missionTop,
+      prevMonth: prevMonth, hasPrev: prev.length > 0, prevCount: prev.length,
+      compareLines: compareLines,
+      goodLine: goodLine, growLine: growLine,
+      lastNote: lastNote,
+      planDraft: planDraft, helpDraft: helpDraft, kakaoDraft: kakaoDraft,
+      studio: studio, teacher: teacher
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     5. 상태 · DOM 참조 · 이벤트
+     ══════════════════════════════════════════════════════════ */
+  var state = {
+    source: 'sample',
+    history: [],
+    month: '', student: '',
+    qMonth: '', qStudent: '', forceSource: '',
+    report: null, draftKey: '',
+    drafts: {},                       // { key: { plan, help, kakao } } — 세션 안에서만 수정 내용 기억
+    lockedKey: '',
+    logoDataUrl: '', logoImg: null, useLogo: false,
+    fontsReady: false, fontsPromise: null,
+    trackedGen: {}
+  };
+  var els = {};
+  var toastTimer = null, drawTimer = null;
+
+  function trackEvent(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
+  }
+  function showToast(msg) {
+    if (!els.toast) return;
+    els.toastText.textContent = msg;
+    els.toast.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('is-show'); }, 2000);
+  }
+
+  function cacheEls() {
+    els = {
+      tabSample: $('tabSample'), tabMine: $('tabMine'), tabMineSub: $('tabMineSub'),
+      monthSelect: $('monthSelect'), studentSelect: $('studentSelect'),
+      quotaPill: $('quotaPill'), planChip: $('planChip'), srcNote: $('srcNote'),
+      emptyState: $('emptyState'), emptySampleBtn: $('emptySampleBtn'),
+      lockedPanel: $('lockedPanel'), lockedLede: $('lockedLede'), lockedBackBtn: $('lockedBackBtn'),
+      reportGrid: $('reportGrid'), reportSheet: $('reportSheet'),
+      rsTitle: $('rsTitle'), rsSub: $('rsSub'), rsStamp: $('rsStamp'), rsSample: $('rsSample'),
+      secPieces: $('secPieces'), secGood: $('secGood'), secGoodLine: $('secGoodLine'),
+      secCompare: $('secCompare'), secNote: $('secNote'),
+      secGrow: $('secGrow'), secGrowLine: $('secGrowLine'), secMission: $('secMission'),
+      planInput: $('planInput'), helpInput: $('helpInput'),
+      secLog: $('secLog'), secLogCount: $('secLogCount'), secLogList: $('secLogList'),
+      reportCanvas: $('reportCanvas'), downloadBtn: $('downloadBtn'), logoBtn: $('logoBtn'), logoNote: $('logoNote'),
+      kakaoText: $('kakaoText'), copyBtn: $('copyBtn'), regenBtn: $('regenBtn'),
+      proGate: $('proGate'), pgTitle: $('pgTitle'), pgLede: $('pgLede'), pgGoPro: $('pgGoPro'),
+      toast: $('toast'), toastText: $('toastText')
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6. 화면 그리기 — 설정 · 요약 · 카톡 문구
+     ══════════════════════════════════════════════════════════ */
+  function mineMonths() {
+    var set = {}, list = [];
+    state.history.forEach(function (r) { if (!set[r.month]) { set[r.month] = 1; list.push(r.month); } });
+    list.sort(function (a, b) { return b.localeCompare(a); });
+    return list;
+  }
+  function studentsInMonth(month) {
+    var map = {}, list = [];
+    state.history.filter(function (r) { return r.month === month; }).forEach(function (r) {
+      var k = normName(r.name);
+      if (!map[k]) { map[k] = { name: r.name, count: 0, last: '' }; list.push(map[k]); }
+      map[k].count++;
+      var t = String(r.date) + '|' + String(r.savedAt || '');
+      if (t > map[k].last) { map[k].last = t; map[k].name = r.name; }
+    });
+    list.sort(function (a, b) { return String(b.last).localeCompare(String(a.last)); });
+    return list;
+  }
+  function recordsFor(name, month) {
+    return state.history.filter(function (r) { return r.month === month && normName(r.name) === normName(name); });
+  }
+
+  function resetSelectors(opts) {
+    opts = opts || {};
+    var months = mineMonths();
+    if (!months.length) { state.month = ''; state.student = ''; return; }
+    if (!opts.keepMonth || months.indexOf(state.month) < 0) {
+      var cur = currentMonthKey();
+      state.month = (state.qMonth && months.indexOf(state.qMonth) >= 0) ? state.qMonth
+        : (months.indexOf(cur) >= 0 ? cur : months[0]);
+    }
+    var studs = studentsInMonth(state.month);
+    var match = '';
+    if (state.qStudent) {
+      var qk = normName(state.qStudent);
+      studs.forEach(function (s) { if (!match && normName(s.name) === qk) match = s.name; });
+    }
+    if (!match && state.student) {
+      studs.forEach(function (s) { if (!match && normName(s.name) === normName(state.student)) match = s.name; });
+    }
+    if (!match) match = studs[0] ? studs[0].name : '';
+    state.student = match;
+    state.qMonth = ''; state.qStudent = '';
+  }
+
+  function syncTabs() {
+    var isSample = state.source === 'sample';
+    els.tabSample.classList.toggle('is-on', isSample);
+    els.tabSample.setAttribute('aria-selected', isSample ? 'true' : 'false');
+    els.tabMine.classList.toggle('is-on', !isSample);
+    els.tabMine.setAttribute('aria-selected', isSample ? 'false' : 'true');
+    els.tabMineSub.textContent = state.history.length
+      ? ('저장된 기록 ' + state.history.length + '개 · ' + monthLabelOf(mineMonths()[0] || currentMonthKey()))
+      : '아직 저장된 기록이 없어요';
+  }
+
+  function setSelectOptions(select, opts) {
+    select.innerHTML = '';
+    opts.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o.value;
+      op.textContent = o.label;
+      select.appendChild(op);
+    });
+  }
+
+  function syncSelectors() {
+    if (state.source === 'sample') {
+      setSelectOptions(els.monthSelect, [{ value: '2026-12', label: '2026년 12월' }]);
+      setSelectOptions(els.studentSelect, [{ value: '김민서', label: '김민서(샘플)' }]);
+      els.monthSelect.disabled = true;
+      els.studentSelect.disabled = true;
+      els.srcNote.textContent = '체험용 샘플이에요 — 김민서(샘플) · 2026년 12월 4회 레슨. 실제 내 학생 기록과 섞이지 않아요.';
+      return;
+    }
+    els.monthSelect.disabled = false;
+    els.studentSelect.disabled = false;
+    var months = mineMonths();
+    setSelectOptions(els.monthSelect, months.map(function (m) { return { value: m, label: monthLabelOf(m) }; }));
+    els.monthSelect.value = state.month;
+    var studs = studentsInMonth(state.month);
+    setSelectOptions(els.studentSelect, studs.map(function (s) { return { value: s.name, label: s.name + ' (' + s.count + '회)' }; }));
+    els.studentSelect.value = state.student;
+    els.srcNote.textContent = '레슨카드에서 ‘학생 기록 저장’을 누르며 쌓인 기록으로 만들어요. 학생 이름·메모는 이 기기 밖으로 나가지 않아요.';
+  }
+
+  function updatePlanUI() {
+    var pro = isProActive();
+    if (els.planChip) {
+      els.planChip.textContent = pro ? 'Pro 이용 중' : '무료 플랜';
+      els.planChip.classList.toggle('is-pro', pro);
+    }
+    if (!els.quotaPill) return;
+    if (pro) {
+      els.quotaPill.textContent = 'Pro · 월간 리포트 무제한';
+      els.quotaPill.className = 'quota-pill is-pro';
+      return;
+    }
+    var q = readQuota();
+    var left = Math.max(0, FREE_REPORT_LIMIT - q.n);
+    if (left > 0) {
+      els.quotaPill.textContent = '무료 플랜 · 이번 달 리포트 ' + left + '건 무료';
+      els.quotaPill.className = 'quota-pill';
+    } else {
+      els.quotaPill.textContent = '무료 플랜 · 이번 달 1건 사용 완료';
+      els.quotaPill.className = 'quota-pill is-out';
+    }
+  }
+  function updateLogoUI() {
+    var pro = isProActive();
+    if (!pro) {
+      els.logoBtn.innerHTML = '학원 로고 넣기 <span class="pro-tag">Pro</span>';
+      els.logoNote.textContent = '학원 로고는 Pro 전용이에요. 레슨카드에서 올린 로고가 있으면 리포트 카드 위쪽에 함께 들어가요.';
+      return;
+    }
+    if (!state.logoDataUrl) {
+      els.logoBtn.innerHTML = '학원 로고';
+      els.logoNote.textContent = '레슨카드에서 학원 로고를 올리면 여기 리포트 카드 위쪽에 자동으로 함께 들어가요.';
+      return;
+    }
+    els.logoBtn.textContent = state.useLogo ? '학원 로고 끄기 ✓' : '학원 로고 넣기';
+    els.logoNote.textContent = state.useLogo ? '리포트 카드 위쪽에 학원 로고가 함께 들어가고 있어요.' : '학원 로고를 끄면 글자만으로 깔끔하게 나와요.';
+  }
+
+  function setReportHidden(hidden) {
+    els.reportGrid.hidden = !!hidden;
+  }
+  function showEmpty(on) { els.emptyState.hidden = !on; }
+  function showLocked(on) { els.lockedPanel.hidden = !on; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function renderFreqChips(container, list, withEmptyText) {
+    container.innerHTML = '';
+    if (!list.length) {
+      if (withEmptyText) container.appendChild(el('span', 'rs-empty', withEmptyText));
+      return;
+    }
+    list.forEach(function (t) {
+      var chip = el('span', 'freq-chip');
+      chip.appendChild(el('span', '', t.text));
+      chip.appendChild(el('small', '', t.count + '회'));
+      container.appendChild(chip);
+    });
+  }
+
+  function fillDom(r) {
+    els.rsTitle.textContent = r.name + '의 ' + r.monthShort + ' 성장 리포트';
+    els.rsSub.textContent = r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : '');
+    els.rsStamp.textContent = r.year + ' · ' + r.mon;
+    els.rsSample.hidden = !r.sample;
+
+    // ① 배운 곡
+    els.secPieces.innerHTML = '';
+    if (!r.pieces.length) els.secPieces.appendChild(el('span', 'rs-empty', '이번 달에 기록한 곡이 없어요.'));
+    r.pieces.forEach(function (p) {
+      var chip = el('span', 'piece-chip');
+      chip.appendChild(el('b', '', p.title));
+      chip.appendChild(el('small', '', p.count + '회'));
+      els.secPieces.appendChild(chip);
+    });
+
+    // ② 좋아진 부분
+    renderFreqChips(els.secGood, r.goodTop, '');
+    els.secGoodLine.textContent = r.goodLine;
+    els.secCompare.textContent = r.compareLines.join(' ');
+    if (r.lastNote) { els.secNote.hidden = false; els.secNote.textContent = '최근 레슨 한마디 — ' + r.lastNote; }
+    else { els.secNote.hidden = true; els.secNote.textContent = ''; }
+
+    // ③ 연습 중인 포인트
+    renderFreqChips(els.secGrow, r.growTop, '');
+    els.secGrowLine.textContent = r.growLine;
+    els.secMission.innerHTML = '';
+    if (r.missionTop.length) {
+      els.secMission.appendChild(el('span', 'mission-label', '연습 미션'));
+      r.missionTop.forEach(function (m) {
+        els.secMission.appendChild(el('span', 'mission-chip', m.text + (m.count > 1 ? ' · ' + m.count + '회' : '')));
+      });
+    }
+
+    // ④⑤ 수정 가능한 textarea · 카톡 문구
+    els.planInput.value = r.planText;
+    els.helpInput.value = r.helpText;
+    els.kakaoText.value = r.kakaoText;
+    autoGrow(els.planInput, 86);
+    autoGrow(els.helpInput, 86);
+    autoGrow(els.kakaoText, 150);
+
+    // 레슨별 기록
+    els.secLogCount.textContent = '(' + r.sessionCount + '회)';
+    els.secLogList.innerHTML = '';
+    r.sorted.forEach(function (rec) {
+      var li = el('li');
+      li.appendChild(el('span', 'lg-date', fmtMD(rec.date)));
+      if (rec.session) li.appendChild(el('span', 'lg-session', rec.session));
+      li.appendChild(el('span', '', rec.piece || '곡 기록 없음'));
+      var meta = [];
+      if (rec.goodTags.length) meta.push('👍 ' + rec.goodTags.join(', '));
+      if (rec.growTags.length) meta.push('🎯 ' + rec.growTags.join(', '));
+      if (meta.length) li.appendChild(el('span', 'lg-tags', meta.join('  ·  ')));
+      els.secLogList.appendChild(li);
+    });
+  }
+
+  function autoGrow(ta, minH) {
+    try {
+      ta.style.height = 'auto';
+      ta.style.height = Math.max(minH || 0, ta.scrollHeight + 2) + 'px';
+    } catch (e) {}
+  }
+
+  function buildAndShow(records, name, month, opts) {
+    var report = buildReport(records, name, month, opts);
+    var key = (report.sample ? 'sample' : 'mine') + '|' + normName(name) + '|' + month;
+    var saved = state.drafts[key];
+    report.planText = saved && typeof saved.plan === 'string' ? saved.plan : report.planDraft;
+    report.helpText = saved && typeof saved.help === 'string' ? saved.help : report.helpDraft;
+    report.kakaoText = saved && typeof saved.kakao === 'string' ? saved.kakao : report.kakaoDraft;
+    state.report = report;
+    state.draftKey = key;
+    setReportHidden(false);
+    fillDom(report);
+    updateLogoUI();
+    scheduleDraw(0);
+    if (!state.trackedGen[key]) {
+      state.trackedGen[key] = 1;
+      trackEvent('monthly_report_generate', { source: report.sample ? 'sample' : 'mine', sessions: report.sessionCount });
+    }
+  }
+
+  function renderReport(opts) {
+    opts = opts || {};
+    syncTabs();
+    syncSelectors();
+    updatePlanUI();
+
+    if (state.source === 'sample') {
+      showEmpty(false); showLocked(false);
+      buildAndShow(SAMPLE.records, SAMPLE.name, SAMPLE.month, { sample: true, allRecords: SAMPLE.records });
+      return;
+    }
+
+    if (!state.history.length) {
+      showEmpty(true); showLocked(false); setReportHidden(true);
+      state.report = null;
+      return;
+    }
+    showEmpty(false);
+
+    var recs = recordsFor(state.student, state.month);
+    if (!recs.length) { resetSelectors({ keepMonth: true }); syncSelectors(); recs = recordsFor(state.student, state.month); }
+
+    var key = reportKey(state.student, state.month);
+    var access = ensureAccess(key);
+    if (access.ok) {
+      showLocked(false);
+      buildAndShow(recs, state.student, state.month, { sample: false, allRecords: state.history });
+      updatePlanUI();
+    } else {
+      state.lockedKey = key;
+      setReportHidden(true);
+      state.report = null;
+      var q = readQuota();
+      var freeKey = q.ids[0] || '';
+      els.lockedBackBtn.hidden = !freeKey;
+      showLocked(true);
+      updatePlanUI();
+      trackEvent('monthly_report_pro_gate', { reason: 'student_limit', source: 'mine' });
+      if (!opts.initial) openProGate('student_limit');
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     7. Pro 안내 모달
+     ══════════════════════════════════════════════════════════ */
+  function openProGate(reason) {
+    if (reason === 'logo') {
+      els.pgTitle.innerHTML = '학원 로고 삽입은<br>Pro 전용 기능이에요';
+      els.pgLede.textContent = 'Pro에서는 리포트 카드 위쪽에 학원 로고를 넣고, 학생 전체의 월간 리포트를 제한 없이 만들 수 있어요.';
+      trackEvent('monthly_report_pro_gate', { reason: 'logo', source: state.source });
+    } else {
+      els.pgTitle.innerHTML = '월간 성장 리포트를<br>제한 없이 만들고 싶다면';
+      els.pgLede.textContent = '무료 플랜에서는 이번 달 실제 리포트 1건까지 만들 수 있어요. Pro에서는 학생 전체 무제한으로 생성하고 학원 로고를 카드에 넣을 수 있어요.';
+    }
+    els.proGate.classList.add('is-open');
+    els.proGate.setAttribute('aria-hidden', 'false');
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    var first = els.proGate.querySelector('.pmodal-close');
+    if (first && first.focus) { try { first.focus(); } catch (e) {} }
+  }
+  function closeProGate() {
+    els.proGate.classList.remove('is-open');
+    els.proGate.setAttribute('aria-hidden', 'true');
+    try { document.body.style.overflow = ''; } catch (e) {}
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     8. 1080×1350 리포트 카드 — Canvas 렌더링
+     ══════════════════════════════════════════════════════════ */
+  function fontStr(weight, size, family) { return weight + ' ' + size + 'px ' + family; }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function truncateWidth(ctx, text, maxW) {
+    var s = String(text == null ? '' : text);
+    if (ctx.measureText(s).width <= maxW) return s;
+    var t = s;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t.replace(/\s+$/, '') + '…';
+  }
+
+  function wrapCanvasLines(ctx, text, maxW) {
+    var out = [];
+    String(text == null ? '' : text).split(/\r?\n/).forEach(function (para) {
+      var words = para.split(' ');
+      var line = '';
+      for (var w = 0; w < words.length; w++) {
+        var word = words[w];
+        if (!word) continue;
+        var test = line ? (line + ' ' + word) : word;
+        if (ctx.measureText(test).width <= maxW) { line = test; continue; }
+        if (line) { out.push(line); line = ''; }
+        if (ctx.measureText(word).width <= maxW) { line = word; continue; }
+        // 단어 하나가 한 줄보다 길면 글자 단위로 쪼갠다
+        var cur = '';
+        for (var i = 0; i < word.length; i++) {
+          var ch = word.charAt(i);
+          if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; }
+          else cur += ch;
+        }
+        line = cur;
+      }
+      out.push(line);
+    });
+    return out;
+  }
+
+  function capLines(ctx, lines, max, maxW) {
+    if (lines.length <= max) return lines;
+    var out = lines.slice(0, max);
+    out[max - 1] = truncateWidth(ctx, out[max - 1] + ' …', maxW);
+    return out;
+  }
+
+  function drawLines(ctx, lines, x, y, lineHeight) {
+    ctx.textBaseline = 'top';
+    lines.forEach(function (ln, i) { ctx.fillText(ln, x, y + i * lineHeight); });
+    return y + lines.length * lineHeight;
+  }
+
+  /* 둥근 알약 칩 여러 개 — 폭을 재서 줄바꿈해 그리고, 다음 y 를 돌려준다 */
+  function drawChips(ctx, items, x, y, maxX, o, palette) {
+    var cx = x, cy = y;
+    var maxLabelW = maxX - x - o.padX * 2 - 60;
+    items.forEach(function (it) {
+      ctx.font = o.font;
+      var subW = 0;
+      if (it.sub) { ctx.font = o.subFont; subW = ctx.measureText(it.sub).width + o.subGap; }
+      ctx.font = o.font;
+      var label = truncateWidth(ctx, it.label, Math.max(80, maxLabelW - subW));
+      var tw = ctx.measureText(label).width;
+      var w = o.padX * 2 + tw + subW;
+      if (cx > x && cx + w > maxX) { cx = x; cy += o.h + o.rowGap; }
+      roundRect(ctx, cx, cy, w, o.h, o.h / 2);
+      ctx.fillStyle = palette.bg; ctx.fill();
+      if (palette.border) { ctx.strokeStyle = palette.border; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.textBaseline = 'middle';
+      ctx.font = o.font; ctx.fillStyle = palette.color;
+      ctx.fillText(label, cx + o.padX, cy + o.h / 2 + 1);
+      if (it.sub) {
+        ctx.font = o.subFont; ctx.fillStyle = palette.subColor;
+        ctx.fillText(it.sub, cx + o.padX + tw + o.subGap, cy + o.h / 2 + 2);
+      }
+      cx += w + o.gap;
+    });
+    return cy + o.h;
+  }
+
+  function drawCard() {
+    var r = state.report;
+    var cv = els.reportCanvas;
+    if (!r || !cv) return;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var W = CARD_W, H = CARD_H;
+    var X = 92, RIGHT = W - 92, MAXW = RIGHT - X;
+
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+
+    // 배경
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#F8F5EF'); bg.addColorStop(1, '#EEE8DB');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var g1 = ctx.createRadialGradient(90, 40, 10, 90, 40, 640);
+    g1.addColorStop(0, 'rgba(255,253,248,.95)'); g1.addColorStop(1, 'rgba(255,253,248,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    var g2 = ctx.createRadialGradient(1030, 90, 10, 1030, 90, 620);
+    g2.addColorStop(0, 'rgba(235,241,236,.9)'); g2.addColorStop(1, 'rgba(235,241,236,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    // 메인 시트
+    ctx.save();
+    ctx.shadowColor = 'rgba(70,52,24,.20)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+    roundRect(ctx, 40, 40, W - 80, H - 80, 34);
+    ctx.fillStyle = '#FFFDF9'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, 40, 40, W - 80, H - 80, 34); ctx.clip();
+    var topGrad = ctx.createLinearGradient(40, 0, W - 40, 0);
+    topGrad.addColorStop(0, '#1F4B3F'); topGrad.addColorStop(.55, '#2C6152'); topGrad.addColorStop(1, '#A9835A');
+    ctx.fillStyle = topGrad; ctx.fillRect(40, 40, W - 80, 10);
+    ctx.restore();
+    roundRect(ctx, 40, 40, W - 80, H - 80, 34);
+    ctx.strokeStyle = '#E4DAC8'; ctx.lineWidth = 2; ctx.stroke();
+
+    // ── 헤더 ──────────────────────────────────────────────
+    var y = 84;
+    var logoW = 0;
+    if (state.useLogo && state.logoImg && isProActive()) {
+      var img = state.logoImg;
+      var iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+      var sc = Math.min(140 / iw, 52 / ih);
+      var lw = iw * sc, lh = ih * sc;
+      ctx.drawImage(img, X, y + (52 - lh) / 2, lw, lh);
+      logoW = lw + 18;
+    }
+    ctx.textBaseline = 'middle';
+    ctx.font = fontStr('600', 19, FONT_LATIN);
+    ctx.fillStyle = '#A9835A';
+    try { ctx.letterSpacing = '4px'; } catch (e) {}
+    ctx.fillText('MONTHLY GROWTH REPORT', X + logoW, y + 27);
+    try { ctx.letterSpacing = '0px'; } catch (e) {}
+
+    // 월 배지 (오른쪽 위)
+    var badgeText = r.year + ' · ' + r.mon + '월';
+    ctx.font = fontStr('700', 22, FONT_SANS);
+    var bw = ctx.measureText(badgeText).width + 40, bh = 44;
+    roundRect(ctx, RIGHT - bw, y + 5, bw, bh, 22);
+    ctx.fillStyle = '#1F4B3F'; ctx.fill();
+    ctx.fillStyle = '#F8F4EA'; ctx.textAlign = 'center';
+    ctx.fillText(badgeText, RIGHT - bw / 2, y + 5 + bh / 2 + 1);
+    ctx.textAlign = 'left';
+
+    // 제목
+    var title = r.name + '의 ' + r.monthShort + ' 성장 리포트';
+    var tSize = 54;
+    ctx.font = fontStr('700', tSize, FONT_SERIF);
+    while (tSize > 36 && ctx.measureText(title).width > MAXW) { tSize -= 2; ctx.font = fontStr('700', tSize, FONT_SERIF); }
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#1D1A16';
+    ctx.fillText(title, X, 206);
+
+    // 부제
+    ctx.font = fontStr('500', 22, FONT_SANS);
+    ctx.fillStyle = '#8A8075';
+    var sub = r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : '');
+    ctx.fillText(sub, X, 244);
+
+    ctx.strokeStyle = '#E8E1D6'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X, 268); ctx.lineTo(RIGHT, 268); ctx.stroke();
+
+    // ── 본문 ──────────────────────────────────────────────
+    y = 290;
+    var FOOT_LINE = 1226;
+    var LH = 32;
+    var BODY = 22;
+    var SEC_HEAD = 48;
+
+    function sectionTitle(num, text, yy) {
+      ctx.beginPath(); ctx.arc(X + 19, yy + 19, 19, 0, Math.PI * 2);
+      ctx.fillStyle = '#1F4B3F'; ctx.fill();
+      ctx.fillStyle = '#F8F4EA'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = fontStr('700', 21, FONT_SANS);
+      ctx.fillText(String(num), X + 19, yy + 20);
+      ctx.textAlign = 'left';
+      ctx.font = fontStr('800', 28, FONT_SANS);
+      ctx.fillStyle = '#1D1A16';
+      ctx.fillText(text, X + 50, yy + 21);
+      return yy + SEC_HEAD;
+    }
+
+    var CHIP = { font: fontStr('600', 22, FONT_SANS), subFont: fontStr('700', 18, FONT_SANS), subGap: 9, padX: 20, h: 44, gap: 10, rowGap: 10 };
+    var PAL = {
+      piece: { bg: '#F4EEE1', color: '#2B2620', subColor: '#83633E' },
+      good: { bg: '#E8F0EA', color: '#1F4B3F', subColor: '#2C6152' },
+      grow: { bg: '#F3E9D8', color: '#6E4F2C', subColor: '#83633E' }
+    };
+    ctx.textAlign = 'left';
+
+    // ① 이번 달 배운 곡
+    y = sectionTitle(1, '이번 달 배운 곡', y);
+    var pieceItems = r.pieces.slice(0, 5).map(function (p) { return { label: p.title, sub: p.count > 1 ? p.count + '회' : '' }; });
+    if (r.pieces.length > 5) pieceItems.push({ label: '+' + (r.pieces.length - 5) + '곡', sub: '' });
+    if (pieceItems.length) {
+      y = drawChips(ctx, pieceItems, X, y, RIGHT, CHIP, PAL.piece);
+    } else {
+      ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#8A8075'; ctx.textBaseline = 'top';
+      ctx.fillText('이번 달에 기록한 곡이 없어요.', X, y + 4); y += 36;
+    }
+    y += 20;
+
+    // ② 지난달보다 좋아진 부분
+    y = sectionTitle(2, '지난달보다 좋아진 부분', y);
+    var goodItems = r.goodTop.map(function (t) { return { label: t.text, sub: t.count + '회' }; });
+    if (goodItems.length) {
+      y = drawChips(ctx, goodItems, X, y, RIGHT, CHIP, PAL.good);
+      y += 10;
+    }
+    ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#494238'; ctx.textBaseline = 'top';
+    var goodLines = capLines(ctx, wrapCanvasLines(ctx, r.goodLine, MAXW), 2, MAXW);
+    y = drawLines(ctx, goodLines, X, y, LH);
+    ctx.fillStyle = '#83633E';
+    var cmpLines = capLines(ctx, wrapCanvasLines(ctx, r.compareLines.join(' '), MAXW), 2, MAXW);
+    y = drawLines(ctx, cmpLines, X, y + 2, LH);
+    y += 20;
+
+    // ③ 아직 어려워하는 부분 · 연습 중인 포인트
+    y = sectionTitle(3, '아직 어려워하는 부분 · 연습 중인 포인트', y);
+    var growItems = r.growTop.map(function (t) { return { label: t.text, sub: t.count + '회' }; });
+    if (growItems.length) {
+      y = drawChips(ctx, growItems, X, y, RIGHT, CHIP, PAL.grow);
+      y += 10;
+    }
+    ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#494238'; ctx.textBaseline = 'top';
+    var growText = r.missionTop.length
+      ? ('연습 미션 · ' + r.missionTop.map(function (m) { return m.text; }).join(' / '))
+      : r.growLine;
+    var growLines = capLines(ctx, wrapCanvasLines(ctx, growText, MAXW), 2, MAXW);
+    y = drawLines(ctx, growLines, X, y, LH);
+    y += 18;
+
+    // 남은 공간에 맞춰 ④⑤ 줄 수를 정한다 (최소 2줄)
+    var remain = FOOT_LINE - 14 - y;
+    var maxPlan = Math.max(2, Math.min(4, Math.floor((remain - SEC_HEAD * 2 - 18) / (LH * 2))));
+
+    // ④ 다음 달 지도 계획
+    y = sectionTitle(4, '다음 달 지도 계획', y);
+    ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#2B2620'; ctx.textBaseline = 'top';
+    var planLines = capLines(ctx, wrapCanvasLines(ctx, r.planText, MAXW), maxPlan, MAXW);
+    y = drawLines(ctx, planLines, X, y, LH);
+    y += 18;
+
+    // ⑤ 가정에서 도와주실 부분
+    y = sectionTitle(5, '가정에서 도와주실 부분', y);
+    ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#2B2620'; ctx.textBaseline = 'top';
+    var helpMax = Math.max(2, Math.min(4, Math.floor((FOOT_LINE - 10 - y) / LH)));
+    var helpLines = capLines(ctx, wrapCanvasLines(ctx, r.helpText, MAXW), helpMax, MAXW);
+    drawLines(ctx, helpLines, X, y, LH);
+
+    // ── 푸터: 스튜디오명 · 선생님 서명 ─────────────────────
+    var FY = FOOT_LINE;
+    ctx.strokeStyle = '#E4DAC8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X, FY); ctx.lineTo(RIGHT, FY); ctx.stroke();
+
+    ctx.textBaseline = 'middle';
+    var leftText = [r.studio, r.teacher ? r.teacher + ' 선생님' : ''].filter(Boolean).join('  ·  ');
+    if (leftText) {
+      ctx.font = fontStr('600', 21, FONT_SANS); ctx.fillStyle = '#494238';
+      ctx.fillText(truncateWidth(ctx, leftText, MAXW - 230), X, FY + 40);
+    }
+    ctx.font = fontStr('600', 18, FONT_LATIN); ctx.fillStyle = '#A9835A';
+    ctx.fillText('LESSONCARD.KR · MONTHLY REPORT', X, FY + 72);
+
+    if (r.teacher) {
+      ctx.textAlign = 'right';
+      ctx.font = fontStr('600', 30, FONT_SERIF); ctx.fillStyle = '#1F4B3F';
+      ctx.fillText('— ' + r.teacher, RIGHT, FY + 44);
+      ctx.textAlign = 'left';
+    }
+
+    ctx.restore();
+
+    // 테스트·검증용 요약
+    window.__lastCardDrawn = {
+      w: W, h: H, title: title, sectionsBottom: Math.round(y + helpLines.length * LH), footLine: FOOT_LINE,
+      maxPlan: maxPlan, helpLines: helpLines.length
+    };
+  }
+
+  function scheduleDraw(delay) {
+    if (drawTimer) clearTimeout(drawTimer);
+    drawTimer = setTimeout(function () {
+      drawTimer = null;
+      try { drawCard(); } catch (e) { if (window.console) console.error(e); }
+    }, delay == null ? 60 : delay);
+  }
+
+  function ensureFonts() {
+    if (state.fontsPromise) return state.fontsPromise;
+    if (!document.fonts || !document.fonts.load) { state.fontsPromise = Promise.resolve(); return state.fontsPromise; }
+    var specs = [
+      '400 22px "Noto Sans KR"', '500 22px "Noto Sans KR"', '600 22px "Noto Sans KR"', '700 22px "Noto Sans KR"', '800 22px "Noto Sans KR"',
+      '500 52px "Noto Serif KR"', '600 52px "Noto Serif KR"', '700 52px "Noto Serif KR"',
+      '600 20px "Cormorant Garamond"', '500 20px "Cormorant Garamond"'
+    ];
+    state.fontsPromise = Promise.all(specs.map(function (s) {
+      try { return document.fonts.load(s, '가나다 ABC 123'); } catch (e) { return Promise.resolve(); }
+    })).then(function () { return document.fonts.ready; }).catch(function () {}).then(function () {
+      state.fontsReady = true;
+      scheduleDraw(0);
+    });
+    return state.fontsPromise;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     9. 복사 · 다운로드 · 로고
+     ══════════════════════════════════════════════════════════ */
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyKakao() {
+    var text = els.kakaoText.value;
+    if (!text.trim()) { showToast('복사할 문구가 없어요'); return; }
+    var done = function (ok) {
+      if (ok) {
+        showToast('카톡 인사 문구를 복사했어요');
+        trackEvent('monthly_report_copy', { source: state.source });
+      } else {
+        showToast('복사하지 못했어요. 문구를 길게 눌러 직접 복사해 주세요');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  function downloadCard() {
+    if (!state.report) return;
+    var r = state.report;
+    ensureFonts().then(function () {
+      drawCard();
+      var cv = els.reportCanvas;
+      var fire = function (blob) {
+        if (!blob) { showToast('이미지를 만들지 못했어요. 다시 시도해 주세요'); return; }
+        var safeName = String(r.name).replace(/[\\/:*?"<>|\s]/g, '');
+        var filename = '레슨카드_월간성장리포트_' + safeName + '_' + r.month + '.png';
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        window.__lastReportDownload = { name: filename, size: blob.size, w: cv.width, h: cv.height };
+        showToast('리포트 카드 PNG를 저장했어요');
+        trackEvent('monthly_report_download', { source: r.sample ? 'sample' : 'mine' });
+      };
+      if (cv.toBlob) cv.toBlob(fire, 'image/png');
+      else {
+        try {
+          var bin = atob(cv.toDataURL('image/png').split(',')[1]);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          fire(new Blob([arr], { type: 'image/png' }));
+        } catch (e) { fire(null); }
+      }
+    });
+  }
+
+  function loadLogoImage() {
+    state.logoDataUrl = loadLogoDataUrl();
+    if (!state.logoDataUrl) { updateLogoUI(); return; }
+    var img = new Image();
+    img.onload = function () {
+      state.logoImg = img;
+      if (isProActive()) state.useLogo = true;
+      updateLogoUI();
+      scheduleDraw(0);
+    };
+    img.onerror = function () { state.logoImg = null; };
+    img.src = state.logoDataUrl;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     10. 이벤트 연결 · 시작
+     ══════════════════════════════════════════════════════════ */
+  function setSource(src) {
+    if (src !== 'sample' && src !== 'mine') return;
+    state.source = src;
+    if (src === 'mine') resetSelectors({ keepMonth: true });
+    renderReport({ userAction: true });
+  }
+
+  function bindEvents() {
+    els.tabSample.addEventListener('click', function () { if (state.source !== 'sample') setSource('sample'); });
+    els.tabMine.addEventListener('click', function () { if (state.source !== 'mine') setSource('mine'); });
+    els.emptySampleBtn.addEventListener('click', function () { setSource('sample'); });
+
+    els.monthSelect.addEventListener('change', function () {
+      if (state.source !== 'mine') return;
+      state.month = els.monthSelect.value;
+      resetSelectors({ keepMonth: true });
+      renderReport({ userAction: true });
+    });
+    els.studentSelect.addEventListener('change', function () {
+      if (state.source !== 'mine') return;
+      state.student = els.studentSelect.value;
+      renderReport({ userAction: true });
+    });
+
+    els.lockedBackBtn.addEventListener('click', function () {
+      var q = readQuota();
+      var freeKey = q.ids[0] || '';
+      var i = freeKey.lastIndexOf('|');
+      if (i < 0) return;
+      var nm = freeKey.slice(0, i), mo = freeKey.slice(i + 1);
+      var has = state.history.some(function (r) { return normName(r.name) === nm && r.month === mo; });
+      if (!has) return;
+      state.month = mo;
+      state.student = '';
+      state.qStudent = nm;
+      state.source = 'mine';
+      renderReport({ userAction: true });
+    });
+
+    // ④⑤ 수정 → 카드 즉시 다시 그리기 · 수정 내용 기억
+    function onTextEdit(which) {
+      if (!state.report) return;
+      var v = which === 'plan' ? els.planInput.value : els.helpInput.value;
+      if (which === 'plan') state.report.planText = v; else state.report.helpText = v;
+      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
+      d[which] = v;
+      scheduleDraw(120);
+    }
+    els.planInput.addEventListener('input', function () { onTextEdit('plan'); autoGrow(els.planInput, 86); });
+    els.helpInput.addEventListener('input', function () { onTextEdit('help'); autoGrow(els.helpInput, 86); });
+    els.kakaoText.addEventListener('input', function () {
+      if (!state.report) return;
+      state.report.kakaoText = els.kakaoText.value;
+      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
+      d.kakao = els.kakaoText.value;
+      autoGrow(els.kakaoText, 150);
+    });
+
+    els.copyBtn.addEventListener('click', copyKakao);
+    els.downloadBtn.addEventListener('click', downloadCard);
+    els.regenBtn.addEventListener('click', function () {
+      if (!state.report) return;
+      els.kakaoText.value = state.report.kakaoDraft;
+      state.report.kakaoText = state.report.kakaoDraft;
+      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
+      d.kakao = state.report.kakaoDraft;
+      autoGrow(els.kakaoText, 150);
+      showToast('카톡 문구를 처음 초안으로 다시 만들었어요');
+    });
+
+    els.logoBtn.addEventListener('click', function () {
+      if (!isProActive()) { openProGate('logo'); return; }
+      if (!state.logoDataUrl) { showToast('레슨카드에서 학원 로고를 먼저 올려 주세요'); return; }
+      state.useLogo = !state.useLogo;
+      updateLogoUI();
+      scheduleDraw(0);
+    });
+
+    // Pro 모달 닫기
+    Array.prototype.forEach.call(els.proGate.querySelectorAll('[data-pg-close]'), function (n) {
+      n.addEventListener('click', closeProGate);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && els.proGate.classList.contains('is-open')) closeProGate();
+    });
+  }
+
+  function applyQuery() {
+    try {
+      var qs = new URLSearchParams(window.location.search);
+      var src = qs.get('source') || qs.get('src');
+      if (src === 'sample' || src === 'mine') state.forceSource = src;
+      var qm = qs.get('month');
+      if (qm && /^\d{4}-\d{2}$/.test(qm)) state.qMonth = qm;
+      var qsName = qs.get('student');
+      if (qsName) state.qStudent = qsName;
+    } catch (e) {}
+  }
+
+  function init() {
+    cacheEls();
+    state.history = loadHistory();
+    applyQuery();
+    bindEvents();
+
+    if (state.forceSource) state.source = state.forceSource;
+    else state.source = state.history.length ? 'mine' : 'sample';
+    if (state.source === 'mine' && !state.history.length) state.source = 'sample';
+    resetSelectors();
+
+    renderReport({ initial: true });
+    ensureFonts();
+    loadLogoImage();
+    trackEvent('monthly_report_view', { source: state.source, has_history: state.history.length ? 1 : 0 });
+
+    // 다른 탭에서 레슨 기록을 저장하면 이 페이지에도 바로 반영
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === LS_HISTORY) {
+        state.history = loadHistory();
+        if (state.source === 'mine') resetSelectors({ keepMonth: true });
+        renderReport({ initial: true });
+      }
+    });
+
+    // 테스트·디버그용 (개인정보는 이 브라우저 저장소 밖으로 나가지 않는다)
+    window.__monthlyReport = {
+      state: state,
+      getReport: function () { return state.report; },
+      buildReport: buildReport,
+      josa: josa, nameJosa: nameJosa, hasBatchim: hasBatchim, qJosa: qJosa,
+      draw: drawCard, readQuota: readQuota, ensureAccess: ensureAccess,
+      isProActive: isProActive, parsePieceEntries: parsePieceEntries,
+      setSource: setSource, renderReport: renderReport
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
