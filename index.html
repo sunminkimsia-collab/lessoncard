@@ -1020,6 +1020,13 @@
   .buy-btn.is-primary .buy-term em{background:rgba(251,244,231,.14);border-color:rgba(251,244,231,.34);color:#F4E3C8}
   .buy-btn.is-primary .buy-price small{color:rgba(251,244,231,.66)}
   .buy-note{margin:9px 0 0;font-size:10.9px;color:var(--muted);text-align:center}
+  .buy-norenew{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin:12px 0 0;padding:8px 10px;border-radius:10px;
+    background:#EAF2EE;border:1px solid rgba(31,75,63,.24);
+    font-size:12.2px;font-weight:700;letter-spacing:-.01em;line-height:1.45;color:#1F4B3F;text-align:center;
+  }
+  .buy-norenew svg{flex:none;color:#1F4B3F}
   .pay-notice{margin-top:11px;padding:11px 13px;border-radius:12px;background:#FFF6E8;border:1px solid rgba(169,131,90,.34)}
   .pay-notice b{display:block;margin-bottom:3px;font-size:12.4px;color:var(--gold-deep)}
   .pay-notice p{margin:0;font-size:11.6px;line-height:1.6;color:var(--ink-2)}
@@ -2210,7 +2217,7 @@
 
     <div class="plan-box is-pro" id="planProBox">
       <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">오픈 특가</span></div>
-      <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원. 올해 1년권을 끊어 두면 내년 내내 월 4,083원 꼴로 쓸 수 있어요.</p>
+      <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원이에요.</p>
       <ul class="plan-feats pro-feats">
         <li>카드 생성 <b>무제한</b></li>
         <li>녹음·녹화 타임스탬프</li>
@@ -2222,12 +2229,16 @@
       </ul>
       <!-- 결제 버튼: 스크립트 상단 TOSS_LIVE_ENABLED = true 로 바꾸면 이 버튼이 토스 결제창을 엽니다.
            서버 주소는 TOSS_API_BASE (serverless/confirm.js), 클라이언트 키는 TOSS_CLIENT_KEY. -->
+      <p class="buy-norenew" id="buyNoRenew">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.6 3.6 5.2v4.4c0 3.7 2.7 6.6 6.4 7.8 3.7-1.2 6.4-4.1 6.4-7.8V5.2L10 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.2 10.1 2 2 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        자동 결제 없이 기간이 끝나면 무료로 돌아갑니다
+      </p>
       <div class="buy-list">
-        <button class="buy-btn" type="button" data-checkout="monthly" data-toss-plan="lessoncard-pro-monthly" data-toss-amount="4900">
-          <span class="buy-term">1개월 이용권</span>
+        <button class="buy-btn is-primary" type="button" data-checkout="monthly" data-toss-plan="lessoncard-pro-monthly" data-toss-amount="4900">
+          <span class="buy-term">1개월 이용권 <em>첫 시작 추천</em></span>
           <span class="buy-price"><s>6,900원</s> 4,900원</span>
         </button>
-        <button class="buy-btn is-primary" type="button" data-checkout="yearly" data-toss-plan="lessoncard-pro-yearly" data-toss-amount="49000">
+        <button class="buy-btn" type="button" data-checkout="yearly" data-toss-plan="lessoncard-pro-yearly" data-toss-amount="49000">
           <span class="buy-term">1년 이용권 <em>약 17% 추가 할인</em></span>
           <span class="buy-price"><s>69,000원</s> 49,000원 <small>월 4,083원꼴</small></span>
         </button>
@@ -11019,13 +11030,13 @@
   function allowSave() {
     if (isProActive()) return true;
     if (state.usage < FREE_LIMIT) return true;
-    openModal();
+    openModal('free_limit');
     toast('이번 달 무료 3장을 모두 썼어요 · Pro에서 계속 만들 수 있어요');
     return false;
   }
 
   function requirePro(what) {
-    openModal();
+    openModal('pro_feature');
     toast(what + ' 기능은 Pro에서 쓸 수 있어요');
   }
 
@@ -11381,6 +11392,7 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       bumpUsage();
       window.__lastDownload = { name: a.download, size: blob.size };
+      trackEvent('card_saved_or_shared', { method: 'download' });
       var left = Math.max(0, FREE_LIMIT - state.usage);
       if (!isProActive() && left <= 0) toast('카드 PNG를 저장했어요 · 이번 달 무료 3장을 모두 썼어요');
       else toast('카드 PNG를 저장했어요 · 1080×1350' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
@@ -11428,6 +11440,7 @@
   function finishInAppSave(blob, studentName, via) {
     bumpUsage();
     window.__lastDownload = { name: fileName(), size: blob.size, via: via };
+    trackEvent('card_saved_or_shared', { method: via || 'sheet' });
   }
 
   /* 생성한 고화질 PNG를 모달에 그대로 띄워 롱프레스로 저장할 수 있게 한다 (data URL → blob URL 대체) */
@@ -11499,6 +11512,7 @@
       navigator.share({ files: [file] })
         .then(function () {
           bumpUsage();
+          trackEvent('card_saved_or_shared', { method: 'share' });
           toast('공유 시트를 열었어요 · 카카오톡을 선택하세요 (안내 문구는 문자 복사로 보낼 수 있어요)');
         })
         .catch(function (err) {
@@ -11649,6 +11663,7 @@
     var studentName = (state.mode === 'lesson' || state.mode === 'record') ? els.student.value.trim() : '';
     var ok = function () {
       if (studentName) persistStudent(true);
+      trackEvent('card_saved_or_shared', { method: 'copy_text' });
       toast('카톡에 붙여넣을 텍스트를 복사했어요' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
     };
     var fail = function () { toast('복사가 막혔어요. 잠시 후 다시 시도해 주세요'); };
@@ -11706,7 +11721,7 @@
   }
 
   var lastFocused = null;
-  function openModal() {
+  function openModal(source) {
     lastFocused = document.activeElement;
     var stale = document.getElementById('tossResult');   // 지난 결제 결과는 모달을 다시 열 때 지운다
     if (stale) stale.hidden = true;
@@ -11714,6 +11729,7 @@
     els.modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderPlanStatus();
+    trackEvent('pricing_open', { source: source || 'unknown' });
     var btn = els.modal.querySelector('.buy-btn.is-primary') || els.modal.querySelector('.modal-close');
     if (btn) btn.focus();
   }
@@ -11906,6 +11922,19 @@
     });
   }
 
+  /* GA4 퍼널 이벤트 — gtag 가 없거나 막혀도 서비스에 영향이 없게 감싼다 */
+  function trackEvent(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
+  }
+
+  /* 카드 생성(첫 입력) — 사용자가 폼을 처음 건드려 카드를 만들었을 때 한 번만 */
+  var cardCreatedTracked = false;
+  function markCardCreated() {
+    if (cardCreatedTracked) return;
+    cardCreatedTracked = true;
+    trackEvent('card_created', { mode: state.mode });
+  }
+
   function qparam(name) {
     var v = null;
     try { v = new URLSearchParams(window.location.search).get(name); } catch (e) { v = null; }
@@ -11937,7 +11966,7 @@
     if (!TOSS_LIVE_ENABLED) return;          // 준비 중이면 주소만 정리하고 조용히 넘어간다
 
     if (paymentKey && orderId && amount) {
-      openModal();
+      openModal('toss_redirect');
       tossResult('결제를 확인하고 있어요', '잠시만 기다려 주세요…', '');
       tossApi('/confirm', { paymentKey: paymentKey, orderId: orderId, amount: amount }).then(function (data) {
         applyProUntil(data.expiresAt, data.licenseCode);
@@ -11953,7 +11982,7 @@
       return;
     }
     if (status === 'fail' || failCode) {
-      openModal();
+      openModal('toss_redirect');
       tossResult('결제가 취소됐어요',
         (qparam('message') || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ')', 'err');
     }
@@ -12020,6 +12049,7 @@
     ].forEach(function (k) {
       if (!els[k]) return;
       els[k].addEventListener('input', function () {
+        markCardCreated();
         if (k === 'note') { syncNotePresetState(); syncNoteCustomState(); }
         if (k === 'mission') syncMissionPresetState();
         if (k === 'billNote' || k === 'recitalNote') syncPresetStates();
@@ -12135,11 +12165,11 @@
     var letterEditBtn = document.getElementById('letterEditBtn');
     if (letterEditBtn) letterEditBtn.addEventListener('click', focusLetterText);
     var warmBadge = document.getElementById('warmBadge');
-    if (warmBadge) warmBadge.addEventListener('click', function () { openModal(); });
+    if (warmBadge) warmBadge.addEventListener('click', function () { openModal('warm_badge'); });
     var logoProBadge = document.getElementById('logoProBadge');
     if (logoProBadge) {
       logoProBadge.style.cursor = 'pointer';
-      logoProBadge.addEventListener('click', function () { openModal(); });
+      logoProBadge.addEventListener('click', function () { openModal('logo_badge'); });
     }
 
     els.customTag.addEventListener('keydown', function (e) {
@@ -12213,9 +12243,9 @@
       fillExample(true);
     });
 
-    els.upgradeBtn.addEventListener('click', openModal);
-    els.planBadge.addEventListener('click', openModal);
-    if (els.saleBanner) els.saleBanner.addEventListener('click', openModal);
+    els.upgradeBtn.addEventListener('click', function () { openModal('header_btn'); });
+    els.planBadge.addEventListener('click', function () { openModal('plan_badge'); });
+    if (els.saleBanner) els.saleBanner.addEventListener('click', function () { openModal('sale_banner'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (el) {
       el.addEventListener('click', closeModal);
     });
@@ -12225,6 +12255,7 @@
       btn.addEventListener('click', function () {
         var cycle = btn.getAttribute('data-checkout');
         var amount = Number(btn.getAttribute('data-toss-amount')) || 0;
+        trackEvent('checkout_start', { plan: cycle, amount: amount });
         if (TOSS_LIVE_ENABLED) { startTossPayment(cycle, amount); return; }
         var picked = document.getElementById('payPicked');
         var notice = document.getElementById('payNotice');
@@ -13328,7 +13359,7 @@
     try {
       if (new URLSearchParams(window.location.search).get('open') === 'pro') {
         setTimeout(function () {
-          openModal();
+          openModal('link');
           try {
             window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({ event: 'pro_modal_open', source: 'link' });
@@ -13368,10 +13399,12 @@
     setMode(state.mode, { silent: true, noExample: true });
     render();
 
-    /* 출석부(attendance.html)의 '피드백 카드 쓰기 →' 링크(?student=이름)로 들어오면
-       그 학생을 바로 선택해 이어서 작성하게 한다. 한 번 쓰고 나면 주소에서 지운다. */
+    /* 출석부(attendance.html)의 '피드백 카드 쓰기 →' 링크(?student=이름), 그리고
+       상담멘트(counsel.html)의 '레슨카드에서 직접 꾸미기'(?msg=멘트&student=이름)로 들어오면
+       학생 이름과 한마디를 폼에 채운다. 한 번 채우고 나면 주소에서 지운다. */
     try {
       var attFrom = qparam('student');
+      var msgFrom = qparam('msg');
       if (attFrom) {
         var attName = String(attFrom).replace(/\s+/g, ' ').trim().slice(0, 14);
         if (attName) {
@@ -13387,9 +13420,23 @@
             toast(attName + ' 학생 이름을 불러왔어요');
           }
         }
+      }
+      if (msgFrom) {
+        var noteFrom = String(msgFrom).replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX_CHARS);
+        if (noteFrom) {
+          els.note.value = noteFrom;
+          syncNoteFoldFromValue();
+          syncCounters();
+          saveDraft();
+          render();
+          toast('상담 멘트를 한마디에 담아 뒀어요 · 자유롭게 고쳐 보세요');
+        }
+      }
+      if (attFrom || msgFrom) {
         try {
           var attUrl = new URL(window.location.href);
           attUrl.searchParams.delete('student');
+          attUrl.searchParams.delete('msg');
           var attQ = attUrl.searchParams.toString();
           window.history.replaceState(null, '', attUrl.pathname + (attQ ? '?' + attQ : '') + attUrl.hash);
         } catch (e3) { /* 주소 정리는 못 해도 괜찮다 */ }
