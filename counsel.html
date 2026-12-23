@@ -1164,7 +1164,38 @@
   var nameClear = document.getElementById('nameClear');
   var toast = document.getElementById('toast');
   var toastText = document.getElementById('toastText');
-  var PLACEHOLDER = '○○';
+
+  /* ── 이름 받침에 맞춰 조사를 붙이는 공통 헬퍼 ───────────────
+     받침 없음(민서·지우) → 민서가 · 민서는 · 민서한테 · 민서랑 · 민서 처음
+     받침 있음(현준·서연) → 현준이가 · 현준이는 · 현준이한테 · 현준이랑 · 현준이 처음 */
+  var HANGUL_FIRST = 0xAC00, HANGUL_LAST = 0xD7A3;
+  function hasBatchim(word) {
+    var s = String(word || '');
+    if (!s) return false;
+    var code = s.charCodeAt(s.length - 1);
+    if (code < HANGUL_FIRST || code > HANGUL_LAST) return false;
+    return ((code - HANGUL_FIRST) % 28) !== 0;
+  }
+  /* 템플릿 속 ○○와 바로 뒤에 붙은 조사를 이름에 맞게 바꿔 끼운다.
+     - '이'로 시작하는 꼬리(이가·이는·이를·이와·이랑·이한테·이에게·이도·이)는
+       받침이 있으면 그대로(현준이가), 없으면 '이'를 떼고 뒤 조사만 남긴다(민서가).
+     - '이' 없이 붙은 조사(가·는·은·를·을·와·과·야·아)도 받침에 맞는 짝으로 바꾼다. */
+  var JOSA_RE = /○○(이(?:가|는|를|와|랑|한테|에게|도|야)?|가|는|은|를|을|와|과|야|아)?/g;
+  function fillName(tpl, rawName) {
+    var name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if (!name) return String(tpl || '');
+    var bat = hasBatchim(name);
+    return String(tpl || '').replace(JOSA_RE, function (all, tail) {
+      if (!tail) return name;
+      if (tail.charAt(0) === '이') return name + (bat ? '이' : '') + tail.slice(1);
+      if (tail === '가') return name + (bat ? '이가' : '가');
+      if (tail === '는' || tail === '은') return name + (bat ? '은' : '는');
+      if (tail === '를' || tail === '을') return name + (bat ? '을' : '를');
+      if (tail === '와' || tail === '과') return name + (bat ? '과' : '와');
+      if (tail === '야' || tail === '아') return name + (bat ? '아' : '야');
+      return name + tail;
+    });
+  }
 
   /* ── GA4 퍼널 이벤트 — gtag 가 없거나 막혀도 서비스에 영향이 없게 감싼다 ── */
   function trackEvent(name, params) {
@@ -1186,8 +1217,7 @@
     var name = currentName();
     nameClear.hidden = !nameInput.value;
     texts.forEach(function (t) {
-      var out = name ? t.tpl.split(PLACEHOLDER).join(name) : t.tpl;
-      t.el.textContent = out;
+      t.el.textContent = fillName(t.tpl, name);
     });
   }
 
@@ -1484,8 +1514,7 @@
 
   function rhNameForms(raw) {
     var n = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 12) || '○○';
-    var code = n.charCodeAt(n.length - 1);
-    var jong = code >= 0xAC00 && code <= 0xD7A3 && ((code - 0xAC00) % 28) !== 0;
+    var jong = hasBatchim(n);
     return {
       n: n,
       t: n + (jong ? '은' : '는'),
