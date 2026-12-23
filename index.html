@@ -969,6 +969,7 @@
   .plan-feats li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
   .plan-box.is-pro .plan-feats li::before{background:var(--gold)}
   .plan-feats li b{font-weight:700;color:var(--ink)}
+  #upgradeModal .plan-feats li{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
   .pro-feats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
   .pro-feats li{padding-left:18px}
   .pro-feats li::before{content:"";position:absolute;left:2px;top:6px;width:5px;height:9px;border:solid var(--gold-deep);border-width:0 1.8px 1.8px 0;border-radius:0;background:none;transform:rotate(40deg)}
@@ -2187,10 +2188,10 @@
       <div class="plan-head"><span class="plan-name">Free</span><span class="plan-note">계속 무료</span></div>
       <div class="plan-line"><span class="plan-amount">0원</span></div>
       <ul class="plan-feats">
-        <li>월 3장 카드 저장·공유</li>
-        <li>Minimal · Christmas 테마</li>
-        <li>기본 레슨 노트 · 칭찬 태그</li>
-        <li>다정한 학부모님 문장 하루 3회</li>
+        <li>학부모 상담 답장 <b>월 3회</b></li>
+        <li>월간 성장 리포트 <b>월 1건</b></li>
+        <li>레슨카드 저장·공유 <b>월 3장</b></li>
+        <li>학원 로고 <b>미지원</b></li>
       </ul>
     </div>
 
@@ -2198,11 +2199,11 @@
       <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">오픈 특가</span></div>
       <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원이에요.</p>
       <ul class="plan-feats pro-feats">
-        <li>학부모 카톡 답장 <b>무제한</b></li>
-        <li>전체 학생 월간 성장 리포트 <b>무제한</b></li>
-        <li>레슨 피드백 카드 <b>무제한</b></li>
+        <li>학부모 상담 답장 <b>무제한</b></li>
+        <li>월간 성장 리포트 <b>무제한</b></li>
+        <li>레슨카드 저장·공유 <b>무제한</b></li>
+        <li>학원 로고 <b>가능</b></li>
         <li>학생별 수업 기록 저장</li>
-        <li>학원 로고 삽입</li>
         <li>레슨비 정산 및 발표회 팜플렛</li>
       </ul>
       <!-- 결제 버튼: 스크립트 상단 TOSS_LIVE_ENABLED = true 로 바꾸면 이 버튼이 토스 결제창을 엽니다.
@@ -12021,6 +12022,16 @@
     } catch (e) { return null; }
   }
 
+  /* 시드·예시 기본 서명(하모니 피아노 스튜디오 · 이서연)과 같은 값인지 —
+     상담에서 넘어올 때 남의 학원 이름이 남지 않도록 이런 기본값만 비운다. */
+  function isExampleSignature(val, base) {
+    var norm = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var v = norm(val);
+    if (!v) return false;
+    var b = norm(base);
+    return v === b || v === b + ' 선생님' || v === b + '쌤';
+  }
+
   /* 상담(counsel.html)의 답장 → 편지 카드. 기존 예시곡·회차·연습 미션·피드백 태그는
      모두 비우고, 넘어온 학생 이름과 답장 문구만 담는다. */
   function applyCounselTransfer(t) {
@@ -12028,6 +12039,9 @@
     var name = String(t.student || '').replace(/\s+/g, ' ').trim().slice(0, 14);
     var msg = String(t.msg || '').replace(/\r/g, '').trim().slice(0, 800);
     setMode('lesson', { silent: true, noExample: true });
+    // 시드/예시 기본 서명이면 비운다 — 사용자가 직접 입력·저장한 이름은 그대로 둔다
+    if (isExampleSignature(els.studio.value, EXAMPLE.studio)) els.studio.value = '';
+    if (isExampleSignature(els.teacher.value, EXAMPLE.teacher)) els.teacher.value = '';
     els.student.value = name;
     els.date.value = todayISO();
     els.session.value = '';

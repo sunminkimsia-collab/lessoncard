@@ -415,6 +415,9 @@
   .rh-chip.is-on small{color:rgba(251,244,231,.72)}
   .rh-chip:active{transform:scale(.985)}
   .rh-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .rh-dir-msg{margin:8px 0 0;font-size:12.2px;font-weight:700;letter-spacing:-.01em;color:#A8452F}
+  .rh-dir-msg[hidden]{display:none}
+  .rh-chips.is-missing .rh-chip{border-color:rgba(168,69,47,.5)}
   .rh-fields{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px}
   @media (max-width:640px){.rh-fields{grid-template-columns:1fr}}
   .rh-field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:0 0 5px}
@@ -657,6 +660,7 @@
         <div class="rh-step">
           <div class="rh-label" id="rhDirLabel"><span class="rh-num" aria-hidden="true">2</span> 어떻게 대응할까요?</div>
           <div class="rh-chips rh-dirs" id="rhDirections" role="radiogroup" aria-labelledby="rhDirLabel"></div>
+          <p class="rh-dir-msg" id="rhDirMsg" role="alert" hidden>어떻게 대응할지 먼저 선택해 주세요</p>
         </div>
 
         <div class="rh-step">
@@ -1607,7 +1611,7 @@
     }
   };
 
-  var rhSit = 'compare', rhDir = 'practice', rhTone = 'soft';
+  var rhSit = 'compare', rhDir = '', rhTone = 'soft';   // 대응 방향은 처음엔 미선택 — 사용자가 직접 골라야 한다
   var rhSitWrap = document.getElementById('rhSituations');
   var rhDirWrap = document.getElementById('rhDirections');
   var rhToneWrap = document.getElementById('rhTones');
@@ -1683,12 +1687,31 @@
     for (var i = 0; i < list.length; i++) { if (list[i].id === dir) return list[i].label; }
     return '';
   }
+  var rhDirMsg = document.getElementById('rhDirMsg');
+  function rhHideDirMsg() {
+    if (rhDirMsg) rhDirMsg.hidden = true;
+    if (rhDirWrap) rhDirWrap.classList.remove('is-missing');
+  }
+  /* 대응 방향을 고르지 않고 생성을 누르면: 안내 문구 + 2번 섹션으로 스크롤·포커스 */
+  function rhWarnDirMissing() {
+    if (rhDirMsg) rhDirMsg.hidden = false;
+    if (rhDirWrap) rhDirWrap.classList.add('is-missing');
+    var anchor = document.getElementById('rhDirLabel') || rhDirWrap;
+    if (anchor && anchor.scrollIntoView) {
+      try { anchor.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { anchor.scrollIntoView(); }
+    }
+    var first = rhDirWrap ? rhDirWrap.querySelector('.rh-chip') : null;
+    if (first && first.focus) {
+      try { first.focus({ preventScroll: true }); } catch (e) { try { first.focus(); } catch (e2) {} }
+    }
+  }
   function rhRenderDirs() {
     if (!rhDirWrap) return;
     var list = RH_DIRS[rhSit] || [];
     var found = false;
     list.forEach(function (d) { if (d.id === rhDir) found = true; });
-    if (!found) rhDir = list[0] ? list[0].id : '';
+    // 자동으로 첫 번째 방향을 골라 두지 않는다 — 미선택 상태를 유지한다
+    if (!found) rhDir = '';
     rhDirWrap.innerHTML = '';
     list.forEach(function (d) {
       var b = document.createElement('button');
@@ -1826,6 +1849,7 @@
     rhSelectChip(rhSitWrap, 'data-sit', rhSit);
     rhDir = '';
     rhRenderDirs();
+    rhHideDirMsg();
   });
   if (rhDirWrap) {
     rhDirWrap.addEventListener('click', function (e) {
@@ -1833,6 +1857,7 @@
       if (!b) return;
       rhDir = b.getAttribute('data-dir');
       rhSelectChip(rhDirWrap, 'data-dir', rhDir);
+      rhHideDirMsg();
     });
   }
   rhToneWrap.addEventListener('click', function (e) {
@@ -1863,6 +1888,12 @@
 
   rhGenerate.addEventListener('click', function () {
     if (rhBusy) return;
+    // 민감한 상담에서 엉뚱한 답장이 나오지 않도록, 대응 방향을 고르기 전에는 생성하지 않는다
+    if (!rhDir || !rhDirLabel(rhSit, rhDir)) {
+      showToast('어떻게 대응할지 먼저 선택해 주세요');
+      rhWarnDirMissing();
+      return;
+    }
     var pro = rhIsPro();
     var used = rhReadUsed();
     if (!pro && used >= RH_FREE) {

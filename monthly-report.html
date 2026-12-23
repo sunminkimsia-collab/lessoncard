@@ -1109,20 +1109,7 @@
     helpParts.push('연습이 잘 된 날은 짧게라도 칭찬해 주시면 아이가 자신감을 갖는 데 큰 도움이 돼요.');
     var helpDraft = helpParts.join('\n');
 
-    // 학부모 카톡 인사 문구 초안
-    var k = [];
-    k.push('안녕하세요, ' + nick + ' 어머님! 🌿');
-    k.push(monthLabel + ' 한 달 동안 ' + nameJosa(nick, '는') + ' 레슨을 정말 즐겁게 잘 따라와 주었어요.');
-    var pieceLead = '';
-    if (pieceNames.length > 1) pieceLead = listLastJosa(pieceNames.slice(0, 2), '을를') + ' 다루며 ';
-    else if (pieceNames.length === 1) pieceLead = josa(pieceNames[0], '을를') + ' 다루며 ';
-    if (goodTop.length) k.push('이번 달에는 ' + pieceLead + goodPair + '에서 좋은 모습을 보여주었어요.');
-    else k.push('이번 달에는 ' + (pieceLead || '') + '레슨에 꾸준히 참여해 주었어요.');
-    var nextLine = '다음 달에는 ' + (growTop.length ? listLastJosa(growPhrases.slice(0, 2), '을를') + ' 함께 연습해 볼게요.' : '이번 달 곡을 더 다듬어 볼게요.');
-    if (missionTop.length) nextLine += ' 가정에서도 ' + josa(missionTop[0].text, '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 돼요.';
-    k.push(nextLine);
-    k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
-    var kakaoDraft = k.join('\n');
+    // 학부모 카톡 인사 문구는 buildKakaoMessage()가 최신 textarea 값(계획·가정 도움말)으로 조립한다
 
     var dates = sorted.map(function (r) { return r.date; }).filter(Boolean);
     var dateRange = dates.length ? (fmtMD(dates[0]) + (dates.length > 1 && dates[0] !== dates[dates.length - 1] ? ' ~ ' + fmtMD(dates[dates.length - 1]) : '')) : '';
@@ -1131,7 +1118,7 @@
     var lastNote = '';
     for (var i = sorted.length - 1; i >= 0; i--) { if (sorted[i].note) { lastNote = sorted[i].note; break; } }
 
-    return {
+    var report = {
       name: name, month: month, year: year, mon: mon, monthLabel: monthLabel, monthShort: monthShort,
       sample: !!opts.sample,
       sessionCount: sorted.length,
@@ -1145,9 +1132,57 @@
       compareLines: compareLines,
       goodLine: goodLine, growLine: growLine,
       lastNote: lastNote,
-      planDraft: planDraft, helpDraft: helpDraft, kakaoDraft: kakaoDraft,
+      planDraft: planDraft, helpDraft: helpDraft, kakaoDraft: '',
       studio: studio, teacher: teacher
     };
+    report.kakaoDraft = buildKakaoMessage(report, report.planDraft, report.helpDraft);
+    return report;
+  }
+
+  /* 학부모 카톡 인사 문구 — 항상 '지금 textarea에 있는' 다음 달 지도 계획·가정 도움말을 읽어 조립한다.
+     · 계획·도움말을 고치지 않았으면 짧은 카톡용 문장으로,
+     · 사용자가 고친 내용이 있으면 고친 문장을 그대로 담는다. */
+  function normKakaoBlock(s) {
+    return String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+  }
+  function buildKakaoMessage(r, planText, helpText) {
+    r = r || {};
+    var nick = callNameOf(r.name);
+    var pieceNames = (r.pieces || []).slice(0, 3).map(function (p) { return p.title; });
+    var goodPhrases = (r.goodTop || []).map(function (t) { return goodPhrase(t.text); });
+    var growPhrases = (r.growTop || []).map(function (t) { return growPhrase(t.text); });
+    var goodPair = pairPlain(goodPhrases.slice(0, 2));
+
+    var k = [];
+    k.push('안녕하세요, ' + nick + ' 어머님! 🌿');
+    k.push(r.monthLabel + ' 한 달 동안 ' + nameJosa(nick, '는') + ' 레슨을 정말 즐겁게 잘 따라와 주었어요.');
+    var pieceLead = '';
+    if (pieceNames.length > 1) pieceLead = listLastJosa(pieceNames.slice(0, 2), '을를') + ' 다루며 ';
+    else if (pieceNames.length === 1) pieceLead = josa(pieceNames[0], '을를') + ' 다루며 ';
+    if (r.goodTop && r.goodTop.length) k.push('이번 달에는 ' + pieceLead + goodPair + '에서 좋은 모습을 보여주었어요.');
+    else k.push('이번 달에는 ' + (pieceLead || '') + '레슨에 꾸준히 참여해 주었어요.');
+
+    var planDraft = normKakaoBlock(r.planDraft), helpDraft = normKakaoBlock(r.helpDraft);
+    var plan = normKakaoBlock(planText == null ? planDraft : planText);
+    var help = normKakaoBlock(helpText == null ? helpDraft : helpText);
+    var planEdited = plan !== planDraft;
+    var helpEdited = help !== helpDraft;
+
+    var defPlanLine = '다음 달에는 ' + (growPhrases.length ? listLastJosa(growPhrases.slice(0, 2), '을를') + ' 함께 연습해 볼게요.' : '이번 달 곡을 더 다듬어 볼게요.');
+    var defHelpLine = (r.missionTop && r.missionTop.length)
+      ? ('가정에서도 ' + josa(r.missionTop[0].text, '을를') + ' 꾸준히 챙겨 주시면 큰 힘이 돼요.')
+      : '';
+
+    if (!planEdited && !helpEdited) {
+      k.push(defPlanLine + (defHelpLine ? ' ' + defHelpLine : ''));
+    } else {
+      if (planEdited) { if (plan) k.push(plan); }
+      else k.push(defPlanLine);
+      if (helpEdited) { if (help) k.push(help); }
+      else if (defHelpLine) k.push(defHelpLine);
+    }
+    k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
+    return k.join('\n');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1158,8 +1193,8 @@
     history: [],
     month: '', student: '',
     qMonth: '', qStudent: '', forceSource: '',
-    report: null, draftKey: '',
-    drafts: {},                       // { key: { plan, help, kakao } } — 세션 안에서만 수정 내용 기억
+    report: null, draftKey: '', kakaoManual: false,
+    drafts: {},                       // { key: { plan, help, kakao, kakaoManual } } — 세션 안에서만 수정 내용 기억
     lockedKey: '',
     logoDataUrl: '', logoImg: null, useLogo: false,
     fontsReady: false, fontsPromise: null,
@@ -1425,7 +1460,9 @@
     var saved = state.drafts[key];
     report.planText = saved && typeof saved.plan === 'string' ? saved.plan : report.planDraft;
     report.helpText = saved && typeof saved.help === 'string' ? saved.help : report.helpDraft;
-    report.kakaoText = saved && typeof saved.kakao === 'string' ? saved.kakao : report.kakaoDraft;
+    // 카톡 문구를 직접 고친 적이 없으면, 저장된 값이 아니라 최신 계획·도움말 textarea 기준으로 다시 조립한다
+    state.kakaoManual = !!(saved && saved.kakaoManual && typeof saved.kakao === 'string');
+    report.kakaoText = state.kakaoManual ? saved.kakao : buildKakaoMessage(report, report.planText, report.helpText);
     state.report = report;
     state.draftKey = key;
     setReportHidden(false);
@@ -1944,13 +1981,27 @@
       renderReport({ userAction: true });
     });
 
-    // ④⑤ 수정 → 카드 즉시 다시 그리기 · 수정 내용 기억
+    // ④⑤ 수정 → 카드 즉시 다시 그리기 · 수정 내용 기억 · 카톡 문구도 최신 textarea 기준으로 다시 조립
+    function syncKakaoFromTextareas() {
+      if (!state.report) return '';
+      var text = buildKakaoMessage(state.report, els.planInput.value, els.helpInput.value);
+      state.report.kakaoText = text;
+      els.kakaoText.value = text;
+      state.kakaoManual = false;
+      var dd = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
+      dd.kakao = text;
+      dd.kakaoManual = false;
+      autoGrow(els.kakaoText, 150);
+      return text;
+    }
     function onTextEdit(which) {
       if (!state.report) return;
       var v = which === 'plan' ? els.planInput.value : els.helpInput.value;
       if (which === 'plan') state.report.planText = v; else state.report.helpText = v;
       var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
       d[which] = v;
+      // 카톡 문구를 직접 손대지 않았으면 최신 계획·도움말로 바로 맞춰 준다
+      if (!state.kakaoManual) syncKakaoFromTextareas();
       scheduleDraw(120);
     }
     els.planInput.addEventListener('input', function () { onTextEdit('plan'); autoGrow(els.planInput, 86); });
@@ -1958,8 +2009,10 @@
     els.kakaoText.addEventListener('input', function () {
       if (!state.report) return;
       state.report.kakaoText = els.kakaoText.value;
+      state.kakaoManual = true;
       var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
       d.kakao = els.kakaoText.value;
+      d.kakaoManual = true;
       autoGrow(els.kakaoText, 150);
     });
 
@@ -1967,12 +2020,9 @@
     els.downloadBtn.addEventListener('click', downloadCard);
     els.regenBtn.addEventListener('click', function () {
       if (!state.report) return;
-      els.kakaoText.value = state.report.kakaoDraft;
-      state.report.kakaoText = state.report.kakaoDraft;
-      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
-      d.kakao = state.report.kakaoDraft;
-      autoGrow(els.kakaoText, 150);
-      showToast('카톡 문구를 처음 초안으로 다시 만들었어요');
+      // 카톡 문구를 직접 고쳤어도 '다시 만들기'는 지금 textarea의 최신 계획·도움말 기준으로 다시 조립한다
+      syncKakaoFromTextareas();
+      showToast('카톡 문구를 최신 계획·도움말로 다시 만들었어요');
     });
 
     els.logoBtn.addEventListener('click', function () {
@@ -2034,6 +2084,7 @@
       state: state,
       getReport: function () { return state.report; },
       buildReport: buildReport,
+      buildKakaoMessage: buildKakaoMessage,
       josa: josa, nameJosa: nameJosa, hasBatchim: hasBatchim, qJosa: qJosa,
       draw: drawCard, readQuota: readQuota, ensureAccess: ensureAccess,
       isProActive: isProActive, parsePieceEntries: parsePieceEntries,
