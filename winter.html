@@ -111,7 +111,7 @@
     .brand-sub{display:none}
   }
 
-  /* ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호) ─────── */
+  /* ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ─────── */
   .site-tabs{
     position:relative;z-index:2;
     background:linear-gradient(180deg,#FFFDF9 0%,#F8F3EA 100%);
@@ -143,7 +143,7 @@
   }
   .site-tab.is-on .st-new{background:var(--gold-soft);color:#6E4F2C}
   @media (max-width:560px){
-    .site-tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 10px}
+    .site-tabs-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 10px}
     .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
     .site-tab .st-ico{font-size:12px}
     .site-tab .st-num{display:none}
@@ -531,14 +531,13 @@
   </a>
 </header>
 
-<!-- ── 상단 통합 탭 바 (레슨카드 · 겨울특강 · 상담멘트 · 음악기호 · 출석부) ── -->
-<nav class="site-tabs" aria-label="레슨카드 · 선생님 자료실">
+<!-- ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ── -->
+<nav class="site-tabs" aria-label="레슨카드 · 출석부 · 월간리포트 · 자료실">
   <div class="site-tabs-in">
     <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
-    <a class="site-tab is-on" href="winter.html" aria-current="page"><span class="st-ico" aria-hidden="true">❄️</span><span class="st-label">겨울특강</span></a>
-    <a class="site-tab" href="counsel.html"><span class="st-ico" aria-hidden="true">💬</span><span class="st-label">상담멘트 <span class="st-num">15선</span></span></a>
-    <a class="site-tab" href="symbols.html"><span class="st-ico" aria-hidden="true">🎵</span><span class="st-label">음악기호 <span class="st-num">20종</span></span></a>
-    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span><span class="st-new" aria-hidden="true">NEW</span></a>
+    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
+    <a class="site-tab" href="monthly-report.html"><span class="st-ico" aria-hidden="true">📊</span><span class="st-label">월간리포트</span></a>
+    <a class="site-tab is-on" href="resources.html" aria-current="page"><span class="st-ico" aria-hidden="true">📚</span><span class="st-label">자료실</span></a>
   </div>
 </nav>
 

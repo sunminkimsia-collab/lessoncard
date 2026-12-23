@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MRKCP46T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>학원 로고 메이커 — 학원명만 입력하면 투명 PNG 로고 완성 · 레슨카드</title>
+<meta name="description" content="로고 파일이 없어도 괜찮아요. 학원·스튜디오 이름만 입력하면 피아노 건반 심볼, 이니셜 모노그램, 원형 엠블럼, 미니멀 워드마크 4가지 스타일로 투명 배경 PNG 로고를 바로 만들어요. 레슨카드와 월간 리포트에 한 번에 적용하세요.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="canonical" href="https://lessoncard.kr/logo-maker.html">
+
+<!-- 아이콘 -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<!-- 링크 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="레슨카드 LessonCard">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://lessoncard.kr/logo-maker.html">
+<meta property="og:title" content="학원 로고 메이커 — 학원명만 입력하면 투명 PNG 로고 완성">
+<meta property="og:description" content="학원명만 입력하면 4가지 스타일로 깔끔한 투명 배경 PNG 로고가 완성돼요. 레슨카드·월간 리포트에 바로 적용하세요.">
+<meta property="og:image" content="https://lessoncard.kr/og-image.png">
+<meta property="og:image:secure_url" content="https://lessoncard.kr/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="레슨카드 학원 로고 메이커">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="학원 로고 메이커 — 학원명만 입력하면 투명 PNG 로고 완성">
+<meta name="twitter:description" content="학원명만 입력하면 4가지 스타일로 깔끔한 투명 배경 PNG 로고가 완성돼요.">
+<meta name="twitter:image" content="https://lessoncard.kr/og-image.png">
+<meta name="twitter:image:alt" content="레슨카드 학원 로고 메이커">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── 디자인 토큰 ─────────────────────────────────────────── */
+  :root{
+    --bg:#F7F4EE;
+    --surface:#FFFFFF;
+    --surface-2:#FBF9F5;
+    --ink:#1D1A16;
+    --ink-2:#494238;
+    --muted:#8A8075;
+    --line:#E8E1D6;
+    --line-2:#DBD2C4;
+    --gold:#A9835A;
+    --gold-deep:#83633E;
+    --gold-soft:#F3E9D8;
+    --gold-line:rgba(169,131,90,.28);
+    --pine:#1F4B3F;
+    --pine-2:#2C6152;
+    --pine-soft:#EBF1EC;
+    --pine-line:rgba(31,75,63,.18);
+    --shadow-sm:0 1px 2px rgba(29,26,22,.04), 0 2px 8px -4px rgba(29,26,22,.10);
+    --shadow:0 1px 2px rgba(29,26,22,.04), 0 18px 40px -22px rgba(29,26,22,.32);
+    --r-lg:22px;
+    --r-md:14px;
+    --r-sm:11px;
+    --font-ui:"Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    --font-display:"Noto Serif KR","Noto Serif CJK KR",serif;
+    --font-latin:"Cormorant Garamond","Noto Serif KR",serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--font-ui);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 480px at 12% -10%, #FFFDF8 0%, rgba(255,253,248,0) 62%),
+      radial-gradient(880px 420px at 98% -4%, #EDF3EF 0%, rgba(237,243,239,0) 60%),
+      var(--bg);
+    font-size:15px;line-height:1.6;letter-spacing:-.01em;
+    word-break:keep-all;overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  [hidden]{display:none !important}
+  ::selection{background:rgba(169,131,90,.22)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  a{color:inherit}
+  img{max-width:100%;height:auto}
+
+  /* ── 상단 바 ─────────────────────────────────────────────── */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px clamp(16px,4vw,40px);
+    background:rgba(250,247,241,.86);
+    backdrop-filter:saturate(150%) blur(14px);
+    -webkit-backdrop-filter:saturate(150%) blur(14px);
+    border-bottom:1px solid rgba(232,225,214,.9);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+  .brand-mark{color:var(--ink);flex:none;display:block}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand-name{font-family:var(--font-display);font-weight:700;font-size:16.5px;letter-spacing:.02em}
+  .brand-sub{font-family:var(--font-latin);font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:1px}
+  .topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+  .plan-chip{
+    display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+    border:1px solid var(--gold-line);background:#FFFCF5;color:var(--gold-deep);
+    font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .plan-chip.is-pro{border-color:var(--pine-line);background:var(--pine-soft);color:var(--pine)}
+  @media (max-width:560px){
+    .brand-sub{display:none}
+    .plan-chip{height:29px;padding:0 9px;font-size:11px}
+  }
+
+  /* ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ─────── */
+  .site-tabs{
+    position:relative;z-index:2;
+    background:linear-gradient(180deg,#FFFDF9 0%,#F8F3EA 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .site-tabs-in{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    max-width:1260px;margin:0 auto;padding:7px clamp(16px,4vw,40px);
+  }
+  .site-tab{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
+    color:var(--ink-2);text-decoration:none;white-space:nowrap;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .site-tab:hover{background:#fff;border-color:var(--line-2);color:var(--ink)}
+  .site-tab.is-on{
+    background:var(--ink);border-color:var(--ink);color:#FBF4E7;
+    box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 8px 16px -12px rgba(29,26,22,.7);
+  }
+  .site-tab.is-on:hover{background:var(--ink);border-color:var(--ink);color:#FBF4E7}
+  .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
+  @media (max-width:560px){
+    .site-tabs-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 10px}
+    .site-tab{width:100%;height:34px;padding:0 4px;gap:4px;font-size:11.4px;letter-spacing:-.04em}
+    .site-tab .st-ico{font-size:12px}
+  }
+  @media (max-width:380px){
+    .site-tabs-in{gap:2px;padding:6px 8px}
+    .site-tab{height:33px;padding:0 2px;gap:3px;font-size:11px}
+  }
+
+  /* ── 공통 ───────────────────────────────────────────────── */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;
+    height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;
+    cursor:pointer;transition:transform .14s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,color .18s ease;
+    white-space:nowrap;background:#fff;color:var(--ink);text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    background:linear-gradient(180deg,#2C2721 0%,#1B1814 100%);
+    border-color:#141210;color:#FBF4E7;
+    box-shadow:0 1px 0 rgba(255,255,255,.14) inset, 0 10px 22px -12px rgba(29,26,22,.7);
+  }
+  .btn-primary:hover{box-shadow:0 1px 0 rgba(255,255,255,.16) inset, 0 14px 26px -12px rgba(29,26,22,.8), 0 0 0 3px rgba(169,131,90,.16)}
+  .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
+  .btn-lg{height:50px;padding:0 20px;font-size:14.5px;border-radius:14px}
+  .btn-block{width:100%}
+  .pro-tag{
+    display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:999px;
+    background:var(--gold-deep);color:#FBF4E7;font-size:9.5px;font-weight:800;letter-spacing:.06em;
+  }
+  .btn-primary .pro-tag{background:var(--gold-soft);color:#6E4F2C}
+
+  .hero{padding:clamp(26px,4.4vw,44px) 0 clamp(16px,2.4vw,24px)}
+  .hero-inner{max-width:820px}
+  .gift-kicker{
+    display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;
+    height:28px;padding:0 11px;border-radius:999px;
+    background:var(--gold-soft);border:1px solid var(--gold-line);
+    font-size:12px;font-weight:700;color:var(--gold-deep);letter-spacing:-.01em;
+  }
+  .gift-kicker .gi{font-size:13px;line-height:1}
+  .hero h1{
+    margin:0 0 12px;font-family:var(--font-display);font-weight:700;
+    font-size:clamp(25px,4vw,36px);line-height:1.3;letter-spacing:-.03em;color:var(--ink);
+  }
+  .hero h1 em{font-style:normal;color:var(--gold-deep)}
+  .lede{margin:0;font-size:14.6px;line-height:1.75;color:var(--ink-2);max-width:680px}
+  .lede b{font-weight:700;color:var(--ink)}
+  .facts{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0;padding:0;list-style:none}
+  .facts li{
+    display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    font-size:11.8px;font-weight:600;color:var(--ink-2);white-space:nowrap;
+  }
+  .facts li.is-pro{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-deep)}
+
+  /* ── 도구 레이아웃 ──────────────────────────────────────── */
+  .tool-section{padding:clamp(6px,1.2vw,12px) 0 clamp(44px,7vw,72px)}
+  .tool-grid{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(16px,2.2vw,26px);align-items:start;
+  }
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-sm);padding:clamp(18px,2.4vw,26px);min-width:0;
+  }
+  .panel-title{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;
+  }
+  .panel-title h2{
+    margin:0;font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.02em;
+  }
+  .panel-sub{margin:0 0 16px;font-size:12.6px;color:var(--muted);line-height:1.6}
+  .ctrl-group{padding:16px 0;border-top:1px solid var(--line)}
+  .ctrl-group:first-of-type{border-top:0;padding-top:4px}
+  .ctrl-group:last-of-type{padding-bottom:2px}
+  .ctrl-label{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    margin:0 0 9px;font-size:12.4px;font-weight:700;color:var(--ink-2);letter-spacing:.005em;
+  }
+  .ctrl-label .opt{font-weight:400;color:var(--muted);font-size:11.2px}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .field + .field{margin-top:11px}
+  .field label{font-size:12.3px;font-weight:600;color:var(--ink-2)}
+  .field .req{color:var(--gold-deep);font-weight:700;margin-left:2px}
+  .input{
+    width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);
+    background:#FFFDF9;font-family:inherit;font-size:14.5px;font-weight:500;color:var(--ink);
+    letter-spacing:-.01em;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+  }
+  .input::placeholder{color:#B4AAA0;font-weight:400}
+  .input:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(169,131,90,.14)}
+
+  /* 스타일 4종 */
+  .style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .style-btn{
+    display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;text-align:left;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+    font-family:inherit;cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  .style-btn:hover{background:#fff;border-color:var(--line-2)}
+  .style-btn.is-on{background:#fff;border-color:var(--gold-line);box-shadow:0 1px 2px rgba(29,26,22,.07),0 0 0 2.5px rgba(169,131,90,.10)}
+  .style-btn .sb-ico{
+    flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);font-size:16px;line-height:1;
+    transition:background .16s ease,color .16s ease,border-color .16s ease;
+  }
+  .style-btn.is-on .sb-ico{background:linear-gradient(180deg,#2C2721 0%,#1B1814 100%);border-color:#141210;color:#FBF4E7}
+  .style-btn .sb-txt{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.25}
+  .style-btn .sb-txt b{font-size:12.4px;font-weight:700;color:var(--ink-2);letter-spacing:-.015em;white-space:nowrap}
+  .style-btn.is-on .sb-txt b{color:var(--ink)}
+  .style-btn .sb-txt small{font-size:10.4px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 컬러 테마 5종 */
+  .theme-row{display:flex;flex-wrap:wrap;gap:7px}
+  .theme-btn{
+    display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px 0 8px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface-2);font-family:inherit;
+    font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  .theme-btn:hover{background:#fff;border-color:var(--line-2)}
+  .theme-btn.is-on{border-color:var(--gold);background:#fff;color:var(--ink);box-shadow:0 0 0 2.5px rgba(169,131,90,.14)}
+  .theme-btn .swatch{
+    flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #fff;
+    box-shadow:0 0 0 1px rgba(29,26,22,.14),0 2px 4px rgba(29,26,22,.12);
+  }
+
+  /* 미리보기 배경 */
+  .bg-row{display:flex;flex-wrap:wrap;gap:7px}
+  .bg-btn{
+    display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px 0 7px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface-2);font-family:inherit;
+    font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  .bg-btn:hover{background:#fff;border-color:var(--line-2)}
+  .bg-btn.is-on{border-color:var(--gold);background:#fff;color:var(--ink);box-shadow:0 0 0 2.5px rgba(169,131,90,.14)}
+  .bg-btn .bg-dot{
+    flex:none;width:20px;height:20px;border-radius:6px;border:1px solid var(--line-2);
+  }
+  .bg-dot.is-check{background-color:#FBF9F5;background-image:linear-gradient(45deg,#DED7CA 25%,transparent 25%,transparent 75%,#DED7CA 75%),linear-gradient(45deg,#DED7CA 25%,transparent 25%,transparent 75%,#DED7CA 75%);background-size:8px 8px;background-position:0 0,4px 4px}
+  .bg-dot.is-ivory{background:#F7F4EE}
+  .bg-dot.is-dark{background:#1D1A16}
+
+  .ctrl-actions{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
+  .ctrl-note{margin:10px 0 0;font-size:11.4px;line-height:1.62;color:var(--muted)}
+  .applied-box{
+    margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--pine-line);
+    background:var(--pine-soft);color:var(--pine);font-size:12.2px;font-weight:600;line-height:1.6;
+  }
+  .applied-box b{display:block;margin-bottom:4px;font-size:12.8px}
+  .applied-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .applied-links a{
+    display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:9px;
+    background:#fff;border:1px solid var(--pine-line);color:var(--pine);
+    font-size:11.6px;font-weight:700;text-decoration:none;
+  }
+  .applied-links a:hover{background:#fff;border-color:var(--pine);}
+
+  /* ── 미리보기 패널 ─────────────────────────────────────── */
+  .preview-panel{position:sticky;top:74px}
+  .pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+  .pv-head h2{margin:0;font-family:var(--font-display);font-size:17.5px;font-weight:700;letter-spacing:-.02em}
+  .pv-badge{
+    display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+    background:var(--surface-2);border:1px solid var(--line);
+    font-size:10.8px;font-weight:700;color:var(--muted);white-space:nowrap;
+  }
+  .stage{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    padding:clamp(16px,2.6vw,28px);border-radius:18px;border:1px solid var(--line);
+    overflow:hidden;min-height:300px;
+  }
+  .stage.bg-check{
+    background-color:#FBF9F5;
+    background-image:
+      linear-gradient(45deg,#EAE4D8 25%,transparent 25%,transparent 75%,#EAE4D8 75%),
+      linear-gradient(45deg,#EAE4D8 25%,transparent 25%,transparent 75%,#EAE4D8 75%);
+    background-size:20px 20px;background-position:0 0,10px 10px;
+  }
+  .stage.bg-ivory{background:#F7F4EE}
+  .stage.bg-dark{background:radial-gradient(circle at 50% 36%, #2E2922 0%, #16130F 100%)}
+  #logoCanvas{display:block;width:100%;max-width:400px;height:auto}
+  .stage-hint{margin:9px 2px 0;font-size:11.4px;line-height:1.6;color:var(--muted)}
+
+  .mini-row{
+    display:flex;align-items:center;gap:11px;margin:14px 0 0;padding:11px 13px;
+    border:1px solid var(--line);border-radius:14px;background:var(--surface-2);
+  }
+  .mini-label{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45;flex:1 1 auto;min-width:0}
+  .mini-card{
+    flex:none;display:flex;align-items:center;gap:8px;height:58px;padding:0 14px 0 10px;
+    border-radius:12px;background:linear-gradient(165deg,#FFFEFA 0%,#F8F1E4 100%);
+    border:1px solid #E3D3B8;box-shadow:0 10px 18px -14px rgba(131,99,62,.5);
+  }
+  .mini-card canvas{display:block;width:40px;height:40px}
+  .mini-card span{font-family:var(--font-display);font-size:11.6px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+
+  /* ── Pro 안내 모달 ─────────────────────────────────────── */
+  .modal{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease;
+  }
+  .modal.is-open{opacity:1;visibility:visible;pointer-events:auto}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(20,17,14,.48);backdrop-filter:blur(3px)}
+  .modal-card{
+    position:relative;width:min(100%,440px);max-height:calc(100vh - 36px);overflow:auto;
+    background:#FFFDF9;border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 30px 70px -24px rgba(20,17,14,.55);padding:26px 24px 20px;
+    transform:translateY(8px);transition:transform .2s ease;
+  }
+  .modal.is-open .modal-card{transform:translateY(0)}
+  .modal-close{
+    position:absolute;top:13px;right:13px;width:32px;height:32px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    display:grid;place-items:center;cursor:pointer;
+  }
+  .modal-close:hover{border-color:var(--gold);color:var(--gold-deep)}
+  .modal-card h3{
+    margin:8px 0 0;font-family:var(--font-display);font-weight:700;
+    font-size:clamp(19px,3.6vw,22px);line-height:1.38;letter-spacing:-.025em;color:var(--ink);
+  }
+  .modal-card .lede{margin-top:8px;font-size:12.8px;line-height:1.68;color:var(--ink-2)}
+  .price-box{
+    display:flex;flex-direction:column;gap:2px;margin:14px 0;padding:12px 14px;border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF8 0%,#FAF2E4 100%);border:1px solid var(--gold-line);
+  }
+  .price-box .pb-name{font-size:11.6px;font-weight:700;color:var(--gold-deep)}
+  .price-box .pb-num{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .price-box .pb-num s{font-weight:500;font-size:12.5px;color:var(--muted);margin-right:4px;text-decoration-thickness:1px}
+  .price-box .pb-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
+  .pro-actions{display:flex;flex-direction:column;gap:6px}
+  .pro-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .pro-later:hover{color:var(--ink-2)}
+
+  /* ── 토스트 ─────────────────────────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:26px;z-index:90;transform:translate(-50%,12px);
+    display:flex;align-items:center;gap:7px;max-width:calc(100vw - 32px);
+    padding:11px 16px;border-radius:999px;background:#1D1A16;color:#FBF4E7;
+    font-size:12.6px;font-weight:600;line-height:1.4;box-shadow:0 16px 34px -14px rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+  }
+  .toast.is-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .toast .tk{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gold-soft);color:#6E4F2C;font-size:10px;font-weight:800;flex:none}
+
+  /* ── 푸터 ───────────────────────────────────────────────── */
+  .site-footer{margin-top:10px;border-top:1px solid var(--line);background:rgba(255,253,249,.72)}
+  .footer-inner{max-width:1040px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 34px;display:flex;flex-direction:column;gap:11px}
+  .footer-brand{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .footer-brand .footer-name{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:.02em}
+  .footer-brand .footer-tag{font-family:var(--font-latin);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .footer-biz p{margin:0;font-size:11.9px;line-height:1.8;color:var(--muted)}
+  .footer-biz b{font-weight:600;color:var(--ink-2)}
+  .footer-biz a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+  .footer-biz a:hover{color:var(--gold-deep);border-color:var(--gold-line)}
+  .footer-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 0}
+  .footer-links a{font-size:12px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent}
+  .footer-links a:hover{color:var(--gold-deep);border-color:var(--gold-line)}
+  .footer-copy{margin:2px 0 0;font-size:11.2px;color:var(--muted);line-height:1.7}
+
+  @media (max-width:960px){
+    .tool-grid{display:flex;flex-direction:column;gap:14px}
+    .preview-panel{order:-1;position:static;width:100%}
+    .stage{min-height:220px;padding:14px}
+    #logoCanvas{max-width:270px}
+    .ctrl-panel{width:100%}
+  }
+  @media (max-width:560px){
+    .style-grid{gap:6px}
+    .style-btn{padding:8px}
+    .style-btn .sb-txt small{display:none}
+    .theme-btn,.bg-btn{height:34px;font-size:11.5px;padding:0 9px 0 7px}
+    .mini-card{height:52px}
+    .mini-card canvas{width:36px;height:36px}
+  }
+  @media (max-width:380px){
+    .style-grid{grid-template-columns:minmax(0,1fr)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="레슨카드 홈으로">
+    <svg class="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="28" height="28" rx="8.5" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
+      <path d="M11.4 20.6V10.1l7.9-1.6v9.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="9.8" cy="20.8" r="2.05" stroke="currentColor" stroke-width="1.45"/>
+      <circle cx="17.7" cy="19.2" r="2.05" stroke="currentColor" stroke-width="1.45"/>
+    </svg>
+    <span class="brand-text">
+      <span class="brand-name">레슨카드</span>
+      <span class="brand-sub">LessonCard</span>
+    </span>
+  </a>
+  <div class="topbar-right">
+    <span class="plan-chip" id="planChip">무료 플랜</span>
+  </div>
+</header>
+
+<!-- ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ── -->
+<nav class="site-tabs" aria-label="레슨카드 · 출석부 · 월간리포트 · 자료실">
+  <div class="site-tabs-in">
+    <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
+    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
+    <a class="site-tab" href="monthly-report.html"><span class="st-ico" aria-hidden="true">📊</span><span class="st-label">월간리포트</span></a>
+    <a class="site-tab is-on" href="resources.html" aria-current="page"><span class="st-ico" aria-hidden="true">📚</span><span class="st-label">자료실</span></a>
+  </div>
+</nav>
+
+<main>
+  <!-- ── 히어로 ─────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <span class="gift-kicker"><span class="gi" aria-hidden="true">🎨</span> 학원 로고 메이커 · 자료실 NEW</span>
+        <h1>학원명만 입력하면<br><em>투명 PNG 로고</em>가 완성돼요</h1>
+        <p class="lede">로고 파일이 없는 개인 레슨 선생님·홈스튜디오 원장님도 괜찮아요. 학원·스튜디오 이름만 치면 <b>스타일 4종 · 컬러 테마 5종</b>으로 깔끔한 로고를 만들어 드려요. 마음에 들면 <b>레슨카드와 월간 리포트</b>에 바로 적용하세요. 미리보기와 조합 테스트는 언제나 무료예요.</p>
+        <ul class="facts">
+          <li>미리보기 무료</li>
+          <li>스타일 4종</li>
+          <li>컬러 테마 5종</li>
+          <li>투명 배경 1024×1024 PNG</li>
+          <li class="is-pro">PNG 다운로드 · 바로 적용 PRO</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 로고 만들기 ─────────────────────────────────────── -->
+  <section class="tool-section" aria-label="학원 로고 만들기">
+    <div class="wrap">
+      <div class="tool-grid">
+
+        <!-- 입력 패널 -->
+        <div class="panel ctrl-panel">
+          <div class="panel-title">
+            <h2>로고 만들기</h2>
+          </div>
+          <p class="panel-sub">이름을 바꾸면 오른쪽 미리보기가 바로 바뀌어요. 서버·AI 없이 내 브라우저에서만 그려요.</p>
+
+          <div class="ctrl-group">
+            <div class="field">
+              <label for="studioName">학원 · 스튜디오 이름<span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="studioName" type="text" maxlength="30" autocomplete="off" placeholder="하모니 피아노" value="하모니 피아노">
+            </div>
+            <div class="field">
+              <label for="studioSub">영문 서브 문구 · 부제 <span class="opt" style="font-weight:400;color:var(--muted);font-size:11.4px">(선택)</span></label>
+              <input class="input" id="studioSub" type="text" maxlength="34" autocomplete="off" placeholder="PIANO STUDIO" value="PIANO STUDIO">
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <p class="ctrl-label"><span>스타일</span><span class="opt">4종 중 하나를 골라 주세요</span></p>
+            <div class="style-grid" role="group" aria-label="로고 스타일">
+              <button class="style-btn is-on" type="button" data-style="keys" aria-pressed="true">
+                <span class="sb-ico" aria-hidden="true">🎹</span>
+                <span class="sb-txt"><b>피아노 건반 심볼</b><small>건반 엠블럼 + 이름</small></span>
+              </button>
+              <button class="style-btn" type="button" data-style="monogram" aria-pressed="false">
+                <span class="sb-ico" aria-hidden="true">🔤</span>
+                <span class="sb-txt"><b>이니셜 모노그램</b><small>앞 글자 두 자 크게</small></span>
+              </button>
+              <button class="style-btn" type="button" data-style="emblem" aria-pressed="false">
+                <span class="sb-ico" aria-hidden="true">⭕</span>
+                <span class="sb-txt"><b>원형 엠블럼</b><small>동그란 배지 · 원문자</small></span>
+              </button>
+              <button class="style-btn" type="button" data-style="wordmark" aria-pressed="false">
+                <span class="sb-ico" aria-hidden="true">✒️</span>
+                <span class="sb-txt"><b>미니멀 워드마크</b><small>라인 · 리본으로 정갈하게</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <p class="ctrl-label"><span>컬러 테마</span><span class="opt">브랜드 톤 5종</span></p>
+            <div class="theme-row" role="group" aria-label="컬러 테마">
+              <button class="theme-btn is-on" type="button" data-theme="green" aria-pressed="true"><span class="swatch" style="background:#1F4B3F" aria-hidden="true"></span>딥 그린</button>
+              <button class="theme-btn" type="button" data-theme="gold" aria-pressed="false"><span class="swatch" style="background:#8A6A3F" aria-hidden="true"></span>앤틱 골드</button>
+              <button class="theme-btn" type="button" data-theme="navy" aria-pressed="false"><span class="swatch" style="background:#1E2F4D" aria-hidden="true"></span>네이비</button>
+              <button class="theme-btn" type="button" data-theme="burgundy" aria-pressed="false"><span class="swatch" style="background:#6E2A33" aria-hidden="true"></span>버건디</button>
+              <button class="theme-btn" type="button" data-theme="charcoal" aria-pressed="false"><span class="swatch" style="background:#232323" aria-hidden="true"></span>차콜</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <p class="ctrl-label"><span>미리보기 배경</span><span class="opt">보는 배경만 바뀌어요 · 파일은 투명</span></p>
+            <div class="bg-row" role="group" aria-label="미리보기 배경">
+              <button class="bg-btn is-on" type="button" data-bg="check" aria-pressed="true"><span class="bg-dot is-check" aria-hidden="true"></span>투명 체크</button>
+              <button class="bg-btn" type="button" data-bg="ivory" aria-pressed="false"><span class="bg-dot is-ivory" aria-hidden="true"></span>아이보리</button>
+              <button class="bg-btn" type="button" data-bg="dark" aria-pressed="false"><span class="bg-dot is-dark" aria-hidden="true"></span>다크</button>
+            </div>
+          </div>
+
+          <div class="ctrl-actions">
+            <button class="btn btn-primary btn-lg btn-block" id="downloadLogo" type="button">투명 PNG 다운로드 <span class="pro-tag">PRO</span></button>
+            <button class="btn btn-outline btn-lg btn-block" id="applyLogo" type="button">레슨카드 · 월간 리포트에 바로 적용 <span class="pro-tag">PRO</span></button>
+            <p class="ctrl-note">미리보기와 스타일·색상 조합은 언제나 무료예요. <b>투명 PNG 다운로드</b>와 <b>레슨카드·월간 리포트 적용</b>은 Pro 기능이에요. 다운로드되는 PNG는 배경이 투명한 1024×1024 고해상도 파일이에요.</p>
+            <div class="applied-box" id="appliedBox" hidden>
+              <b>✅ 레슨카드와 월간 리포트에 적용된 로고가 있어요</b>
+              <span id="appliedText">레슨카드와 월간 리포트를 열면 카드 위쪽에 함께 들어가요.</span>
+              <div class="applied-links">
+                <a href="index.html">레슨카드에서 보기 →</a>
+                <a href="monthly-report.html">월간 리포트에서 보기 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 미리보기 패널 -->
+        <div class="panel preview-panel">
+          <div class="pv-head">
+            <h2>미리보기</h2>
+            <span class="pv-badge" id="pvBadge">투명 배경 · 1024×1024</span>
+          </div>
+          <div class="stage bg-check" id="logoStage">
+            <canvas id="logoCanvas" width="1024" height="1024" role="img" aria-label="학원 로고 미리보기"></canvas>
+          </div>
+          <p class="stage-hint" id="stageHint">체크무늬는 투명한 부분이에요. 실제 PNG에는 배경색이 들어가지 않아요.</p>
+          <div class="mini-row">
+            <span class="mini-label">카드에 넣으면 이만한 크기로 보여요<br><b style="color:var(--ink-2)">40px 미리보기</b></span>
+            <div class="mini-card"><canvas id="logoMini" width="128" height="128" aria-hidden="true"></canvas><span>오늘의 레슨 노트</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-name">레슨카드</span>
+      <span class="footer-tag">LessonCard</span>
+    </div>
+    <div class="footer-biz">
+      <p><b>프리레버리</b> · 대표 김선민</p>
+      <p>사업자등록번호 607-63-18835 · 통신판매업 신고 제2026-서울서초-3793호</p>
+      <p>사업장 주소 서울특별시 서초구 매헌로 16, 13층 1312호 B06-B (양재동, 하이브랜드)</p>
+      <p>문의 <a href="mailto:lessoncard@gmail.com">lessoncard@gmail.com</a></p>
+    </div>
+    <nav class="footer-links" aria-label="관련 링크">
+      <a href="index.html">레슨카드 홈</a>
+      <a href="resources.html">선생님 자료실</a>
+      <a href="attendance.html">무료 출석부</a>
+      <a href="monthly-report.html">월간 성장 리포트</a>
+      <a href="index.html">이용약관 · 개인정보처리방침 · 환불규정</a>
+    </nav>
+    <p class="footer-copy">© 2026 프리레버리 · 레슨카드(LessonCard) · 만든 로고는 자유롭게 사용하실 수 있습니다.</p>
+  </div>
+</footer>
+
+<!-- ── Pro 안내 모달 ─────────────────────────────────────── -->
+<div class="modal" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-pro-close></div>
+  <div class="modal-card" role="document">
+    <button class="modal-close" type="button" data-pro-close aria-label="닫기">
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <span class="pro-tag">LessonCard Pro</span>
+    <h3 id="proModalTitle">투명 PNG 다운로드와 바로 적용은<br>Pro 기능이에요</h3>
+    <p class="lede" id="proModalReason">투명 배경 1024×1024 PNG 다운로드는 Pro 전용이에요. Pro에서는 로고 다운로드와 레슨카드·리포트 바로 적용을 모두 쓸 수 있어요.</p>
+    <div class="price-box">
+      <span class="pb-name">1개월 이용권 · 첫 시작 추천</span>
+      <span class="pb-num"><s>6,900원</s> 4,900원</span>
+      <span class="pb-note">2026년 12월 31일까지 오픈 특가 · 자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
+    </div>
+    <div class="pro-actions">
+      <a class="btn btn-primary btn-lg btn-block" id="proGo" href="index.html?open=pro">Pro 1개월 4,900원으로 열기</a>
+      <button class="pro-later" type="button" data-pro-close>다음에 할게요</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="tk" aria-hidden="true">✓</span><span id="toastText"></span></div>
+
+<script>
+(function () {
+  var LS_PLAN = 'lessoncard.plan.v1';
+  var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
+  var LS_LOGO = 'lessoncard.logo.v1';
+  var LS_SETTINGS = 'lessoncard.logoMaker.v1';
+  var BETA_OPEN = false;
+  var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
+  var SIZE = 1024;
+
+  var F_SERIF = '"Noto Serif KR","Noto Serif CJK KR",serif';
+  var F_LATIN = '"Cormorant Garamond","Noto Serif KR",serif';
+
+  var THEMES = {
+    green:    { label: '딥 그린',   primary: '#1F4B3F', accent: '#A9835A', accentLight: '#D9B88A' },
+    gold:     { label: '앤틱 골드', primary: '#8A6A3F', accent: '#B99462', accentLight: '#E2C392' },
+    navy:     { label: '네이비',    primary: '#1E2F4D', accent: '#B08B5C', accentLight: '#DCBE8E' },
+    burgundy: { label: '버건디',    primary: '#6E2A33', accent: '#C29A6B', accentLight: '#E3BF92' },
+    charcoal: { label: '차콜',      primary: '#232323', accent: '#B39465', accentLight: '#D8B98A' }
+  };
+  var STYLE_LABELS = { keys: '피아노 건반 심볼', monogram: '이니셜 모노그램', emblem: '원형 엠블럼', wordmark: '미니멀 워드마크' };
+
+  var state = { style: 'keys', theme: 'green', bg: 'check' };
+
+  var els = {
+    name: document.getElementById('studioName'),
+    sub: document.getElementById('studioSub'),
+    canvas: document.getElementById('logoCanvas'),
+    mini: document.getElementById('logoMini'),
+    stage: document.getElementById('logoStage'),
+    pvBadge: document.getElementById('pvBadge'),
+    stageHint: document.getElementById('stageHint'),
+    planChip: document.getElementById('planChip'),
+    downloadBtn: document.getElementById('downloadLogo'),
+    applyBtn: document.getElementById('applyLogo'),
+    appliedBox: document.getElementById('appliedBox'),
+    appliedText: document.getElementById('appliedText'),
+    proModal: document.getElementById('proModal'),
+    proModalReason: document.getElementById('proModalReason'),
+    toast: document.getElementById('toast'),
+    toastText: document.getElementById('toastText')
+  };
+  var ctx = els.canvas.getContext('2d');
+  var miniCtx = els.mini.getContext('2d');
+
+  /* ── 저장소 · 요금제 ─────────────────────────────────────── */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function isProActive() {
+    var saved = lsGet(LS_PLAN);
+    if (saved === 'pro') {
+      var raw = lsGet(LS_PRO_EXP);
+      if (!raw) return true;                      // VIP 평생 Pro
+      var t = Date.parse(raw);
+      return isNaN(t) ? true : t > Date.now();
+    }
+    if (saved === 'beta') {
+      if (BETA_OPEN) return true;
+      var grace = Date.parse(BETA_GRACE_UNTIL);
+      return !isNaN(grace) && grace > Date.now();
+    }
+    return false;
+  }
+  function updatePlanUI() {
+    var pro = isProActive();
+    if (els.planChip) {
+      els.planChip.textContent = pro ? 'Pro 이용 중' : '무료 플랜';
+      els.planChip.classList.toggle('is-pro', pro);
+    }
+  }
+
+  /* ── GA4 이벤트 (수동 페이지뷰 전송 없음) ──────────────── */
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
+  }
+
+  /* ── 토스트 ─────────────────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    if (!els.toast || !els.toastText) return;
+    els.toastText.textContent = msg;
+    els.toast.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('is-show'); }, 2600);
+  }
+
+  /* ── 입력값 ─────────────────────────────────────────────── */
+  function rawName() { return (els.name.value || '').replace(/\s+/g, ' ').trim(); }
+  function rawSub() { return (els.sub.value || '').replace(/\s+/g, ' ').trim(); }
+  function previewName() { return rawName() || '학원 이름'; }
+  function previewSub() { return rawSub(); }
+
+  /* ── 팔레트: 다크 배경 미리보기에서는 밝은 톤으로 자동 변환 ── */
+  function palette() {
+    var t = THEMES[state.theme] || THEMES.green;
+    if (state.bg === 'dark') {
+      return { primary: '#F7F0E3', accent: t.accentLight, keyFill: '#2A2520', ribbonText: '#221E19', dark: true };
+    }
+    return { primary: t.primary, accent: t.accent, keyFill: '#FFFDF9', ribbonText: '#FFFDF9', dark: false };
+  }
+
+  /* ── 캔버스 헬퍼 ────────────────────────────────────────── */
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+  function roundRectBottom(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + w, y);
+    c.lineTo(x + w, y + h - rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.closePath();
+  }
+  function fontPx() {
+    var m = /(\d+(?:\.\d+)?)px/.exec(ctx.font || '');
+    return m ? parseFloat(m[1]) : 16;
+  }
+  function trackedWidth(text, em) {
+    var chars = Array.from(String(text));
+    var size = fontPx();
+    var w = 0;
+    for (var i = 0; i < chars.length; i++) w += ctx.measureText(chars[i]).width;
+    if (chars.length > 1) w += em * size * (chars.length - 1);
+    return w;
+  }
+  function drawTracked(text, cx, baselineY, em, align) {
+    var chars = Array.from(String(text));
+    if (!chars.length) return 0;
+    var size = fontPx();
+    var total = trackedWidth(text, em);
+    var x = align === 'center' ? cx - total / 2 : (align === 'right' ? cx - total : cx);
+    var oldAlign = ctx.textAlign, oldBase = ctx.textBaseline;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (var i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], x, baselineY);
+      x += ctx.measureText(chars[i]).width + em * size;
+    }
+    ctx.textAlign = oldAlign;
+    ctx.textBaseline = oldBase;
+    return total;
+  }
+  function fitPlainSize(text, maxW, start, min, weight, family) {
+    var size = start;
+    while (size > min) {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW) return size;
+      size -= 2;
+    }
+    ctx.font = weight + ' ' + min + 'px ' + family;
+    return min;
+  }
+  function fitTrackedSize(text, maxW, start, min, em, weight, family) {
+    var size = start;
+    while (size > min) {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      if (trackedWidth(text, em) <= maxW) return size;
+      size -= 2;
+    }
+    ctx.font = weight + ' ' + min + 'px ' + family;
+    return min;
+  }
+  function wrapLines(text, maxW) {
+    var words = String(text).split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    function pushWord(w) {
+      if (!cur) { cur = w; return; }
+      if (ctx.measureText(cur + ' ' + w).width <= maxW) cur += ' ' + w;
+      else { lines.push(cur); cur = w; }
+    }
+    words.forEach(function (w) {
+      if (ctx.measureText(w).width > maxW) {
+        if (cur) { lines.push(cur); cur = ''; }
+        var chars = Array.from(w), part = '';
+        chars.forEach(function (ch) {
+          if (part && ctx.measureText(part + ch).width > maxW) { lines.push(part); part = ch; }
+          else part += ch;
+        });
+        cur = part;
+        return;
+      }
+      pushWord(w);
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  /* 이름 한 줄/두 줄 자동 맞춤 */
+  function layoutName(name, maxW, start, min, weight, family) {
+    var size = start;
+    while (size >= min) {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      if (ctx.measureText(name).width <= maxW) {
+        return { size: size, lines: [name], lineH: Math.round(size * 1.18) };
+      }
+      size -= 4;
+    }
+    var s2 = Math.min(start * 0.82, min * 1.5);
+    for (var i = 0; i < 40; i++) {
+      var sz = Math.round(s2);
+      if (sz < 28) break;
+      ctx.font = weight + ' ' + sz + 'px ' + family;
+      var lines = wrapLines(name, maxW);
+      if (lines.length <= 2 && lines.every(function (l) { return ctx.measureText(l).width <= maxW; })) {
+        return { size: sz, lines: lines, lineH: Math.round(sz * 1.2) };
+      }
+      s2 -= 3;
+    }
+    ctx.font = weight + ' 30px ' + family;
+    return { size: 30, lines: wrapLines(name, maxW).slice(0, 2), lineH: 36 };
+  }
+  function drawDiamond(cx, cy, r) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r, cy);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function arcSpan(text, r, tracking) {
+    var chars = Array.from(String(text));
+    var total = 0;
+    for (var i = 0; i < chars.length; i++) total += ctx.measureText(chars[i]).width + tracking;
+    return Math.max(0, total - tracking) / r;
+  }
+  function drawArcText(text, cx, cy, r, centerAngle, opts) {
+    opts = opts || {};
+    var flip = !!opts.flip;
+    var tracking = opts.tracking || 0;
+    var chars = Array.from(String(text));
+    if (!chars.length) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var widths = chars.map(function (ch) { return ctx.measureText(ch).width + tracking; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) - tracking;
+    var span = total / r;
+    var dir = flip ? -1 : 1;
+    var cur = flip ? centerAngle + span / 2 : centerAngle - span / 2;
+    for (var i = 0; i < chars.length; i++) {
+      var w = widths[i];
+      var ang = cur + dir * (w / 2) / r;
+      var px = cx + Math.sin(ang) * r;
+      var py = cy - Math.cos(ang) * r;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(flip ? ang + Math.PI : ang);
+      ctx.fillText(chars[i], 0, 0);
+      ctx.restore();
+      cur += dir * w / r;
+    }
+    ctx.restore();
+  }
+
+  /* ── 엠블럼용 미니 건반 ─────────────────────────────────── */
+  function drawMiniKeyboard(x, y, w, h, pal) {
+    roundRect(ctx, x, y, w, h, h * 0.18);
+    ctx.fillStyle = pal.keyFill; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = pal.primary; ctx.stroke();
+    ctx.fillStyle = pal.primary;
+    var kw = w / 5;
+    for (var i = 1; i < 5; i++) ctx.fillRect(x + kw * i - 2.5, y + 5, 5, h - 10);
+    var bw = kw * 0.54, bh = h * 0.56;
+    [1, 2, 4].forEach(function (k) {
+      roundRectBottom(ctx, x + kw * k - bw / 2, y + 4, bw, bh, 6);
+      ctx.fill();
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     스타일 ① 피아노 건반 심볼
+     ══════════════════════════════════════════════════════════ */
+  function drawKeys(name, sub, pal) {
+    var cx = 512;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    var nm = layoutName(name, 830, 104, 56, '700', F_SERIF);
+    var nameH = (nm.lines.length - 1) * nm.lineH + nm.size * 0.92;
+    var subSize = 0, subH = 0;
+    if (sub) {
+      subSize = fitTrackedSize(sub.toUpperCase(), 760, 32, 18, 0.26, '600', F_LATIN);
+      subH = subSize * 0.8;
+    }
+    var emblem = 320, gap1 = 46, gap2 = sub ? 30 : 0, divH = sub ? 4 : 0, gap3 = sub ? 26 : 0;
+    var total = emblem + gap1 + nameH + (sub ? gap2 + divH + gap3 + subH : 0);
+    var top = Math.round((SIZE - total) / 2);
+
+    /* 건반 엠블럼 */
+    var x = cx - emblem / 2, y = top, r = emblem * 0.19;
+    roundRect(ctx, x, y, emblem, emblem, r);
+    ctx.fillStyle = pal.primary; ctx.fill();
+    var inset = emblem * 0.14;
+    var ix = x + inset, iy = y + inset, iw = emblem - inset * 2, ih = emblem - inset * 2;
+    roundRect(ctx, ix, iy, iw, ih, r * 0.6);
+    ctx.fillStyle = pal.keyFill; ctx.fill();
+    var kw = iw / 5;
+    ctx.fillStyle = pal.primary;
+    for (var i = 1; i < 5; i++) ctx.fillRect(ix + kw * i - 4, iy + 2, 8, ih - 4);
+    var bw = kw * 0.56, bh = ih * 0.58;
+    [1, 2, 4].forEach(function (k) {
+      roundRectBottom(ctx, ix + kw * k - bw / 2, iy - 1, bw, bh, 9);
+      ctx.fill();
+    });
+
+    /* 이름 */
+    var ny = top + emblem + gap1;
+    ctx.fillStyle = pal.primary;
+    ctx.font = '700 ' + nm.size + 'px ' + F_SERIF;
+    nm.lines.forEach(function (line, idx) {
+      ctx.fillText(line, cx, ny + nm.size * 0.92 + idx * nm.lineH);
+    });
+
+    /* 구분선 + 부제 */
+    if (sub) {
+      var dy = ny + nameH + gap2;
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(cx - 34, dy, 68, 4);
+      ctx.font = '600 ' + subSize + 'px ' + F_LATIN;
+      drawTracked(sub.toUpperCase(), cx, dy + divH + gap3 + subSize * 0.8, 0.26, 'center');
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     스타일 ② 이니셜 모노그램
+     ══════════════════════════════════════════════════════════ */
+  function monogramText(name) {
+    var words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '♪';
+    if (words.length === 1) return Array.from(words[0]).slice(0, 2).join('');
+    return words.slice(0, 2).map(function (w) { return Array.from(w)[0]; }).join('');
+  }
+  function drawMonogram(name, sub, pal) {
+    var cx = 512, ringCy = 420, ringR = 258;
+
+    ctx.lineWidth = 7; ctx.strokeStyle = pal.primary;
+    ctx.beginPath(); ctx.arc(cx, ringCy, ringR, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(cx, ringCy, ringR - 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    [0, Math.PI].forEach(function (a) {
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * (ringR - 12), ringCy + Math.sin(a) * (ringR - 12), 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    var mono = monogramText(name);
+    var chars = Array.from(mono);
+    var mSize = chars.length >= 2 ? 232 : 278;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + mSize + 'px ' + F_SERIF;
+    var mw = ctx.measureText(mono).width;
+    if (mw > 350) {
+      mSize = Math.floor(mSize * 350 / mw);
+      ctx.font = '700 ' + mSize + 'px ' + F_SERIF;
+    }
+    ctx.fillStyle = pal.primary;
+    ctx.fillText(mono, cx, ringCy + mSize * 0.04);
+
+    ctx.textBaseline = 'alphabetic';
+    var top = ringCy + ringR + 44;
+    var nm = layoutName(name, 830, 62, 34, '600', F_SERIF);
+    ctx.fillStyle = pal.primary;
+    ctx.font = '600 ' + nm.size + 'px ' + F_SERIF;
+    nm.lines.forEach(function (line, idx) {
+      ctx.fillText(line, cx, top + nm.size * 0.9 + idx * nm.lineH);
+    });
+    if (sub) {
+      var y = top + (nm.lines.length - 1) * nm.lineH + nm.size * 0.9 + 30;
+      var ss = fitTrackedSize(sub.toUpperCase(), 720, 28, 16, 0.28, '600', F_LATIN);
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 ' + ss + 'px ' + F_LATIN;
+      drawTracked(sub.toUpperCase(), cx, y + ss * 0.8, 0.28, 'center');
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     스타일 ③ 원형 엠블럼
+     ══════════════════════════════════════════════════════════ */
+  function drawEmblem(name, sub, pal) {
+    var cx = 512, cy = 512;
+
+    ctx.strokeStyle = pal.primary; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(cx, cy, 392, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 356, 0, Math.PI * 2); ctx.stroke();
+    ctx.save();
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.setLineDash([2, 12]);
+    ctx.beginPath(); ctx.arc(cx, cy, 374, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* 위쪽 원문자: 학원 이름 */
+    ctx.fillStyle = pal.primary;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var topR = 300, ns = 62;
+    while (ns > 28) {
+      ctx.font = '700 ' + ns + 'px ' + F_SERIF;
+      if (arcSpan(name, topR, 2) <= 2.35) break;
+      ns -= 3;
+    }
+    drawArcText(name, cx, cy, topR, 0, { flip: false, tracking: 2 });
+
+    /* 아래쪽 원문자: 부제 */
+    if (sub) {
+      var up = sub.toUpperCase();
+      var bs = 30;
+      while (bs > 15) {
+        ctx.font = '600 ' + bs + 'px ' + F_LATIN;
+        if (arcSpan(up, 300, bs * 0.24) <= 2.2) break;
+        bs -= 2;
+      }
+      ctx.fillStyle = pal.accent;
+      ctx.font = '600 ' + bs + 'px ' + F_LATIN;
+      drawArcText(up, cx, cy, 300, Math.PI, { flip: true, tracking: bs * 0.24 });
+    }
+
+    /* 가운데: 작은 건반 + 장식 */
+    drawMiniKeyboard(cx - 120, cy - 24, 240, 84, pal);
+    ctx.fillStyle = pal.accent;
+    drawDiamond(cx, cy - 102, 10);
+    drawDiamond(cx, cy + 98, 10);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     스타일 ④ 미니멀 워드마크 (리본 · 라인)
+     ══════════════════════════════════════════════════════════ */
+  function drawOrnament(cx, cy, halfSpan, diamondR, pal) {
+    ctx.fillStyle = pal.accent;
+    var armLen = Math.max(40, halfSpan - diamondR - 16);
+    ctx.fillRect(cx - halfSpan, cy - 1.5, armLen, 3);
+    ctx.fillRect(cx + diamondR + 16, cy - 1.5, armLen, 3);
+    drawDiamond(cx, cy, diamondR);
+  }
+  function drawRibbon(cx, top, w, h, pal) {
+    var notch = 18;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2, top);
+    ctx.lineTo(cx + w / 2, top);
+    ctx.lineTo(cx + w / 2 - notch, top + h / 2);
+    ctx.lineTo(cx + w / 2, top + h);
+    ctx.lineTo(cx - w / 2, top + h);
+    ctx.lineTo(cx - w / 2 + notch, top + h / 2);
+    ctx.closePath();
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
+  }
+  function drawWordmark(name, sub, pal) {
+    var cx = 512;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+
+    var nm = layoutName(name, 840, 132, 54, '700', F_SERIF);
+    var nameH = (nm.lines.length - 1) * nm.lineH + nm.size * 0.92;
+    var up = sub ? sub.toUpperCase() : '';
+    var subSize = sub ? fitTrackedSize(up, 700, 32, 17, 0.34, '600', F_LATIN) : 0;
+    var ribbonH = sub ? 62 : 0;
+    var ornamentH = 16;
+    var gapA = 44, gapB = sub ? 38 : 0;
+    var total = ornamentH + gapA + nameH + (sub ? gapB + ribbonH : 0);
+    var top = Math.round((SIZE - total) / 2);
+
+    drawOrnament(cx, top + ornamentH / 2, 270, 8, pal);
+
+    var ny = top + ornamentH + gapA;
+    ctx.fillStyle = pal.primary;
+    ctx.font = '700 ' + nm.size + 'px ' + F_SERIF;
+    nm.lines.forEach(function (line, idx) {
+      ctx.fillText(line, cx, ny + nm.size * 0.92 + idx * nm.lineH);
+    });
+
+    if (sub) {
+      var ry = ny + nameH + gapB;
+      ctx.font = '600 ' + subSize + 'px ' + F_LATIN;
+      var textW = trackedWidth(up, 0.34);
+      var rw = Math.min(860, textW + 120);
+      drawRibbon(cx, ry, rw, ribbonH, pal);
+      ctx.fillStyle = pal.ribbonText;
+      drawTracked(up, cx, ry + ribbonH / 2 + subSize * 0.34, 0.34, 'center');
+    }
+  }
+
+  /* ── 렌더 ───────────────────────────────────────────────── */
+  function render() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.save();
+    var pal = palette();
+    var name = previewName();
+    var sub = previewSub();
+    if (state.style === 'monogram') drawMonogram(name, sub, pal);
+    else if (state.style === 'emblem') drawEmblem(name, sub, pal);
+    else if (state.style === 'wordmark') drawWordmark(name, sub, pal);
+    else drawKeys(name, sub, pal);
+    ctx.restore();
+
+    /* 작은 크기 미리보기 */
+    miniCtx.clearRect(0, 0, 128, 128);
+    miniCtx.imageSmoothingEnabled = true;
+    miniCtx.imageSmoothingQuality = 'high';
+    miniCtx.drawImage(els.canvas, 0, 0, 128, 128);
+
+    /* 배경 클래스 · 안내 문구 */
+    els.stage.classList.remove('bg-check', 'bg-ivory', 'bg-dark');
+    els.stage.classList.add('bg-' + state.bg);
+    if (state.bg === 'check') {
+      els.pvBadge.textContent = '투명 배경 · 1024×1024';
+      els.stageHint.textContent = '체크무늬는 투명한 부분이에요. 실제 PNG에는 배경색이 들어가지 않아요.';
+    } else if (state.bg === 'ivory') {
+      els.pvBadge.textContent = '아이보리 배경 미리보기';
+      els.stageHint.textContent = '아이보리 배경 위에서 로고가 어떻게 보이는지 확인해 보세요. 실제 PNG 배경은 투명해요.';
+    } else {
+      els.pvBadge.textContent = '다크 배경 · 밝은 톤 미리보기';
+      els.stageHint.textContent = '다크 배경에서는 로고가 잘 보이도록 밝은 톤으로 바꿔 보여요. 지금 내려받으면 이 밝은 톤 그대로 저장돼요.';
+    }
+  }
+
+  /* ── 설정 저장/복원 ─────────────────────────────────────── */
+  function saveSettings() {
+    try {
+      lsSet(LS_SETTINGS, JSON.stringify({ name: rawName(), sub: rawSub(), style: state.style, theme: state.theme, bg: state.bg }));
+    } catch (e) {}
+  }
+  function loadSettings() {
+    var raw = lsGet(LS_SETTINGS);
+    if (!raw) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (o.style && STYLE_LABELS[o.style]) state.style = o.style;
+      if (o.theme && THEMES[o.theme]) state.theme = o.theme;
+      if (o.bg === 'check' || o.bg === 'ivory' || o.bg === 'dark') state.bg = o.bg;
+      if (typeof o.name === 'string') els.name.value = o.name.slice(0, 30);
+      if (typeof o.sub === 'string') els.sub.value = o.sub.slice(0, 34);
+    } catch (e) {}
+  }
+
+  function syncButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('.style-btn'), function (b) {
+      var on = b.getAttribute('data-style') === state.style;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-btn'), function (b) {
+      var on = b.getAttribute('data-theme') === state.theme;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.bg-btn'), function (b) {
+      var on = b.getAttribute('data-bg') === state.bg;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ── 이벤트 바인딩 ──────────────────────────────────────── */
+  els.name.addEventListener('input', function () { render(); saveSettings(); });
+  els.sub.addEventListener('input', function () { render(); saveSettings(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.style-btn'), function (b) {
+    b.addEventListener('click', function () {
+      state.style = b.getAttribute('data-style');
+      syncButtons();
+      render();
+      saveSettings();
+      track('logo_maker_style', { style: state.style, theme: state.theme, kind: 'style' });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.theme-btn'), function (b) {
+    b.addEventListener('click', function () {
+      state.theme = b.getAttribute('data-theme');
+      syncButtons();
+      render();
+      saveSettings();
+      track('logo_maker_style', { style: state.style, theme: state.theme, kind: 'color' });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.bg-btn'), function (b) {
+    b.addEventListener('click', function () {
+      state.bg = b.getAttribute('data-bg');
+      syncButtons();
+      render();
+      saveSettings();
+    });
+  });
+
+  /* ── Pro 안내 모달 ──────────────────────────────────────── */
+  var modalLastFocus = null;
+  function openProModal() {
+    modalLastFocus = document.activeElement;
+    els.proModal.classList.add('is-open');
+    els.proModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    var c = els.proModal.querySelector('.modal-close');
+    if (c) c.focus();
+  }
+  function closeProModal() {
+    els.proModal.classList.remove('is-open');
+    els.proModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (modalLastFocus && modalLastFocus.focus) modalLastFocus.focus();
+  }
+  Array.prototype.forEach.call(els.proModal.querySelectorAll('[data-pro-close]'), function (el) {
+    el.addEventListener('click', closeProModal);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && els.proModal.classList.contains('is-open')) closeProModal();
+  });
+  function gate(action) {
+    track('logo_maker_pro_gate', { action: action, style: state.style, theme: state.theme });
+    els.proModalReason.textContent = action === 'apply'
+      ? '레슨카드와 월간 리포트에 로고를 바로 넣는 기능은 Pro 전용이에요. Pro에서는 로고 다운로드와 바로 적용을 모두 쓸 수 있어요.'
+      : '투명 배경 1024×1024 PNG 다운로드는 Pro 전용이에요. Pro에서는 로고 다운로드와 레슨카드·리포트 바로 적용을 모두 쓸 수 있어요.';
+    openProModal();
+  }
+  function requireName() {
+    if (rawName()) return true;
+    toast('학원·스튜디오 이름을 입력해 주세요');
+    els.name.focus();
+    return false;
+  }
+
+  /* ── 다운로드 · 적용 ────────────────────────────────────── */
+  function safeFileName(s) {
+    return String(s || '학원').replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '').slice(0, 30) || '학원';
+  }
+  function downloadPng() {
+    if (!isProActive()) { gate('download'); return; }
+    if (!requireName()) return;
+    var dataUrl = els.canvas.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = '학원로고_' + safeFileName(rawName()) + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    track('logo_maker_download', { style: state.style, theme: state.theme, tone: state.bg === 'dark' ? 'light' : 'standard' });
+    toast('투명 배경 PNG를 내려받았어요 · 1024×1024');
+  }
+  function applyToLessonCard() {
+    if (!isProActive()) { gate('apply'); return; }
+    if (!requireName()) return;
+    var mini = document.createElement('canvas');
+    mini.width = 512; mini.height = 512;
+    var mx = mini.getContext('2d');
+    mx.imageSmoothingEnabled = true;
+    mx.imageSmoothingQuality = 'high';
+    mx.drawImage(els.canvas, 0, 0, 512, 512);
+    var dataUrl;
+    try { dataUrl = mini.toDataURL('image/png'); }
+    catch (e) { toast('로고를 저장하지 못했어요. 다시 시도해 주세요'); return; }
+    var obj = {
+      dataUrl: dataUrl,
+      name: '로고 메이커 · ' + rawName(),
+      w: 512, h: 512,
+      source: 'logo-maker',
+      style: state.style,
+      theme: state.theme,
+      tone: state.bg === 'dark' ? 'light' : 'standard',
+      savedAt: new Date().toISOString()
+    };
+    try { localStorage.setItem(LS_LOGO, JSON.stringify(obj)); }
+    catch (e) { toast('브라우저 저장 공간이 부족해요. 조금 더 단순한 스타일로 다시 시도해 주세요'); return; }
+    refreshApplied();
+    track('logo_maker_apply', { style: state.style, theme: state.theme, tone: state.bg === 'dark' ? 'light' : 'standard' });
+    toast('레슨카드와 월간 리포트에 로고를 적용했어요');
+  }
+  function refreshApplied() {
+    var raw = lsGet(LS_LOGO);
+    var ok = false, nm = '';
+    if (raw) {
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o.dataUrl === 'string' && o.dataUrl.indexOf('data:image') === 0) {
+          ok = true;
+          nm = o.name || '';
+        }
+      } catch (e) {}
+    }
+    if (!els.appliedBox) return;
+    els.appliedBox.hidden = !ok;
+    if (ok && els.appliedText && nm) {
+      els.appliedText.textContent = '‘' + nm + '’ 이(가) 적용되어 있어요. 레슨카드와 월간 리포트를 열면 카드 위쪽에 함께 들어가요.';
+    }
+  }
+
+  els.downloadBtn.addEventListener('click', downloadPng);
+  els.applyBtn.addEventListener('click', applyToLessonCard);
+
+  window.addEventListener('focus', function () { updatePlanUI(); refreshApplied(); });
+
+  /* ── 초기화 ─────────────────────────────────────────────── */
+  loadSettings();
+  syncButtons();
+  updatePlanUI();
+  refreshApplied();
+  render();
+
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load('700 100px "Noto Serif KR"'),
+      document.fonts.load('600 100px "Noto Serif KR"'),
+      document.fonts.load('600 60px "Cormorant Garamond"'),
+      document.fonts.load('500 40px "Noto Sans KR"')
+    ]).then(function () { render(); }).catch(function () {});
+    if (document.fonts.ready) document.fonts.ready.then(function () { render(); });
+  }
+
+  setTimeout(function () {
+    track('logo_maker_view', { style: state.style, theme: state.theme });
+  }, 250);
+})();
+</script>
+</body>
+</html>
