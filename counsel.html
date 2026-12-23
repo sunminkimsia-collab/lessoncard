@@ -436,6 +436,14 @@
   .rh-out{margin:16px 0 0;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
   .rh-out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 9px}
   .rh-out-head b{font-size:12.8px;font-weight:700;color:var(--ink)}
+  .rh-out-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rh-ai-badge{
+    display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+    background:var(--pine-soft);border:1px solid var(--pine-line);color:var(--pine);
+    font-size:10.8px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  }
+  .rh-ai-badge[hidden]{display:none}
+  #rhGenerate[disabled]{opacity:.78;cursor:progress}
   .rh-out-meta{font-size:11.2px;color:var(--gold-deep);font-weight:700}
   .rh-bubble{
     position:relative;background:#FEF6E7;border:1px solid #EFDFC2;
@@ -631,7 +639,7 @@
         <div class="rh-head">
           <p class="sec-eyebrow">kakao reply helper</p>
           <h2 id="rhTitle">학부모 카톡, 뭐라고 답할지 막막할 때</h2>
-          <p class="rh-lede">상황과 대응 방향, 말투만 고르면 학원장님·선생님이 학부모 카톡에 바로 보낼 수 있는 답장을 만들어 드려요. <b>학생 이름과 메모는 이 기기 안에서만 쓰이고, 어디에도 전송되지 않아요.</b></p>
+          <p class="rh-lede">상황과 대응 방향, 말투만 고르면 학원장님·선생님이 학부모 카톡에 바로 보낼 수 있는 답장을 만들어 드려요. <b>학생 이름은 가려서 보내지 않고, 메모는 답장을 만들 때만 AI로 전송되며 저장되지 않아요.</b> 메모를 비우면 이 기기 안의 기본 문장으로 만들어요.</p>
         </div>
 
         <div class="rh-step">
@@ -669,11 +677,11 @@
               <input id="rhName" type="text" maxlength="12" inputmode="text" autocomplete="off" placeholder="예: 민서">
             </div>
             <div class="rh-field">
-              <label for="rhMemo">학부모 카톡 한 줄 메모 <span>(선택 · 답장에 그대로 인용하지 않아요)</span></label>
-              <textarea id="rhMemo" rows="2" maxlength="80" placeholder="예: 친구는 벌써 체르니 들어갔다는데 우리 아이는 너무 느린 것 같아요"></textarea>
+              <label for="rhMemo">학부모 카톡 메시지 <span>(선택 · 핵심만 반영하고 원문은 인용하지 않아요)</span></label>
+              <textarea id="rhMemo" rows="2" maxlength="500" placeholder="예: 친구는 벌써 체르니 들어갔다는데 우리 아이는 너무 느린 것 같아요"></textarea>
             </div>
           </div>
-          <p class="rh-privacy"><span aria-hidden="true">🔒</span><span>입력하신 이름·메모는 <b>어디에도 전송되지 않고 이 기기 안에서만</b> 쓰여요. 메모 원문은 답장에 그대로 옮기지 않아요.</span></p>
+          <p class="rh-privacy"><span aria-hidden="true">🔒</span><span><b>입력한 학생 이름은 서버로 전송되지 않아요(가명 처리). 메모는 답장 생성에만 쓰이고 저장되지 않아요.</b> 메모를 비우면 외부 전송 없이 이 기기 안에서만 기본 문장으로 만들어요.</span></p>
         </div>
 
         <div class="rh-go">
@@ -683,7 +691,10 @@
 
         <div class="rh-out" id="rhOut" hidden>
           <div class="rh-out-head">
-            <b>이렇게 답장해 보세요</b>
+            <div class="rh-out-title">
+              <b>이렇게 답장해 보세요</b>
+              <span class="rh-ai-badge" id="rhAiBadge" hidden><span aria-hidden="true">✨</span> AI 맞춤 답장</span>
+            </div>
             <span class="rh-out-meta" id="rhOutMeta"></span>
           </div>
           <div class="rh-bubble">
@@ -1700,6 +1711,93 @@
     var body = tpl.replace(/\{(n|t|s|o|v)\}/g, function (all, k) { return forms[k]; });
     return (lead + body).replace(/\s+/g, ' ').trim();
   }
+
+  /* ── AI 맞춤 답장 (메모가 있을 때만) ────────────────────────────
+     · 학생 이름은 메모 안에서 '[학생]'으로 가린 뒤에만 서버로 보낸다.
+       이름 입력칸의 값 자체는 보내지 않고 hasName(불리언)만 보낸다.
+     · 서버에 AI 키가 없거나 오류·타임아웃이면 기존 72개 템플릿으로 조용히 폴백한다. */
+  var RH_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
+  var RH_AI_TIMEOUT = 12000;
+  /* '[학생]' 뒤에 붙은 조사까지 같이 집어서 받침에 맞게 다시 붙인다 */
+  var RH_AI_TOKEN_RE = /\[학생\](이에요|예요|이?(?:한테|에게)|이?(?:가|는|은|를|을|와|과|야|아|도|랑)|이)?/g;
+
+  function rhLicenseCode() {
+    try { return localStorage.getItem('lessoncard.license.v1') || ''; } catch (e) { return ''; }
+  }
+
+  /* 메모 안에 학생 이름(성 포함·성 제외 둘 다)이 있으면 '[학생]'으로 바꿔서 보낸다 */
+  function rhMaskMemo(rawMemo, rawName) {
+    var memo = String(rawMemo || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    var name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if (!memo || !name) return memo;
+    var flat = name.replace(/\s+/g, '');
+    var list = [name, flat];
+    if (flat.length >= 3) list.push(flat.slice(1));
+    if (flat.length >= 4) list.push(flat.slice(2));
+    var uniq = [];
+    list.forEach(function (c) {
+      if (c && c.length >= 2 && uniq.indexOf(c) < 0) uniq.push(c);
+    });
+    uniq.sort(function (a, b) { return b.length - a.length; });
+    var out = memo;
+    uniq.forEach(function (c) {
+      var esc = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(esc, 'gi'), '[학생]');
+    });
+    return out;
+  }
+
+  /* AI 답장의 '[학생]' 토큰을 실제 이름으로 복원한다 — 뒤에 붙은 조사도 받침에 맞게 교정 */
+  function rhRestoreName(text, rawName) {
+    var name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 12) || '○○';
+    var bat = hasBatchim(name);
+    return String(text || '').replace(RH_AI_TOKEN_RE, function (all, tail) {
+      if (!tail) return name;
+      var root = tail.charAt(0) === '이' && tail.length > 1 ? tail.slice(1) : tail;
+      if (root === '예요' || root === '에요' || root === '이에요') return name + (bat ? '이에요' : '예요');
+      if (root === '이' || root === '가') return name + (bat ? '이' : '가');
+      if (root === '는' || root === '은') return name + (bat ? '은' : '는');
+      if (root === '를' || root === '을') return name + (bat ? '을' : '를');
+      if (root === '와' || root === '과') return name + (bat ? '과' : '와');
+      if (root === '야' || root === '아') return name + (bat ? '아' : '야');
+      if (root === '한테') return name + (bat ? '이한테' : '한테');
+      if (root === '에게') return name + (bat ? '이에게' : '에게');
+      if (root === '도') return name + (bat ? '이도' : '도');
+      if (root === '랑') return name + (bat ? '이랑' : '랑');
+      return name + tail;
+    });
+  }
+
+  function rhRequestAi(payload) {
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = null;
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    };
+    if (ctrl) {
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, RH_AI_TIMEOUT);
+    }
+    return fetch(RH_API_BASE.replace(/\/+$/, '') + '/reply', opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || !data || !data.ok || !data.reply) {
+          var err = new Error((data && data.code) || ('HTTP_' + res.status));
+          err.code = (data && data.code) || ('HTTP_' + res.status);
+          throw err;
+        }
+        return data;
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      var code = (e && e.name === 'AbortError') ? 'TIMEOUT' : 'NETWORK';
+      var err = new Error(code);
+      err.code = code;
+      throw err;
+    });
+  }
   function rhAutoGrow() {
     if (!rhText) return;
     rhText.style.height = 'auto';
@@ -1752,23 +1850,81 @@
     rhNameInput.value = nameInput.value;
   });
 
+  var rhAiBadge = document.getElementById('rhAiBadge');
+  var rhBusy = false;
+  var rhSeq = 0;
+
+  function rhSetBusy(on) {
+    rhBusy = on;
+    rhGenerate.disabled = on;
+    rhGenerate.textContent = on ? '맞춤 답장을 작성하고 있어요…' : '답장 만들기';
+  }
+
   rhGenerate.addEventListener('click', function () {
+    if (rhBusy) return;
     var pro = rhIsPro();
     var used = rhReadUsed();
     if (!pro && used >= RH_FREE) {
       openRhLimit();
       return;
     }
-    var text = rhBuildText(rhSit, rhDir, rhTone, rhNameInput.value, rhMemo.value);
-    if (!text) return;
-    rhText.value = text;
-    rhOutMeta.textContent = RH_SITS[rhSit] + ' · ' + rhDirLabel(rhSit, rhDir) + ' · ' + RH_TONES[rhTone];
-    rhOut.hidden = false;
-    if (!pro) rhWriteUsed(used + 1);
-    rhRenderLeft();
-    rhAutoGrow();
-    trackEvent('reply_helper_generate', { situation: rhSit, direction: rhDir, tone: rhTone });
-    try { rhOut.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    var sit = rhSit, dir = rhDir, tone = rhTone;
+    var name = rhNameInput.value;
+    var memo = rhMemo.value;
+    var masked = rhMaskMemo(memo, name);
+    var hasName = !!String(name || '').replace(/\s+/g, ' ').trim();
+
+    function paint(text, isAi) {
+      rhText.value = text;
+      rhOutMeta.textContent = RH_SITS[sit] + ' · ' + rhDirLabel(sit, dir) + ' · ' + RH_TONES[tone];
+      if (rhAiBadge) rhAiBadge.hidden = !isAi;
+      rhOut.hidden = false;
+      if (!rhIsPro()) rhWriteUsed(rhReadUsed() + 1);
+      rhRenderLeft();
+      rhAutoGrow();
+      try { rhOut.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    function useTemplate(isFallback, reason) {
+      var text = rhBuildText(sit, dir, tone, name, memo);
+      if (!text) return;
+      paint(text, false);
+      if (isFallback) {
+        showToast('기본 맞춤 문장으로 작성했어요');
+        trackEvent('reply_helper_ai_fallback', { situation: sit, direction: dir, tone: tone, reason: reason || 'unknown' });
+      }
+    }
+
+    trackEvent('reply_helper_generate', { situation: sit, direction: dir, tone: tone });
+
+    /* 메모가 없으면 서버를 부르지 않고 기존 72개 템플릿 그대로 */
+    if (!masked || !RH_API_BASE) {
+      useTemplate(false);
+      return;
+    }
+
+    rhSetBusy(true);
+    rhSeq += 1;
+    var seq = rhSeq;
+    rhRequestAi({
+      situation: sit,
+      direction: dir,
+      tone: tone,
+      memo: masked,
+      hasName: hasName,
+      licenseCode: rhLicenseCode()
+    }).then(function (data) {
+      if (seq !== rhSeq) return;
+      rhSetBusy(false);
+      var text = rhRestoreName(String(data.reply || '').trim(), name);
+      if (!text || text.length < 10) { useTemplate(true, 'EMPTY'); return; }
+      paint(text, true);
+      trackEvent('reply_helper_ai_ok', { situation: sit, direction: dir, tone: tone });
+    }, function (err) {
+      if (seq !== rhSeq) return;
+      rhSetBusy(false);
+      useTemplate(true, (err && err.code) || 'ERROR');
+    });
   });
 
   rhText.addEventListener('input', rhAutoGrow);

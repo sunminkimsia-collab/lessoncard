@@ -15,9 +15,22 @@ serverless/
 
 | 주소 | 하는 일 |
 | --- | --- |
-| `GET /health` | 배포 확인용 `{ ok: true }` |
+| `GET /health` | 배포 확인용 `{ ok: true, keyMode, aiMode }` |
 | `POST /confirm` | 토스 결제 승인(`/v1/payments/confirm`) → 이용권 코드 발급 |
 | `POST /license` | 다른 기기에서 이용권 코드 검증 → Pro 만료일 반환 |
+| `POST /reply` | 학부모 카톡 AI 맞춤 답장(OpenAI `gpt-4o-mini`) → `{ ok, reply, mode: 'ai' }` · 메모는 저장하지 않음 |
+
+### `POST /reply` — 학부모 카톡 AI 맞춤 답장
+
+- 입력: `{ situation, direction, tone, memo, hasName, licenseCode }`
+  - `memo` 최대 500자. **학생 이름은 프론트엔드(counsel.html)가 기기 안에서 `[학생]`으로 마스킹한 뒤에만 보내고, 이름 입력칸 값 자체는 보내지 않는다**(`hasName` 불리언만).
+  - 본문 4KB 제한, IP당 10분에 20회(유효한 이용권 코드가 있으면 60회) 요청 제한.
+- 환경변수 `OPENAI_API_KEY`(선택): **없으면** `503 { ok:false, code:'NO_AI_KEY', message:'AI 키 미설정' }`을 돌려주고, "
+  프론트엔드가 기존 72개 템플릿으로 자동 폴백한다. 키 값은 절대 프론트엔드·깃에 넣지 않는다.
+  - (선택) `OPENAI_MODEL` — 기본값 `gpt-4o-mini`.
+- AI 호출이 실패(`AI_FAILED`·`AI_TIMEOUT`·`AI_UNREACHABLE`·`AI_EMPTY`)해도 프론트엔드가 템플릿으로 폴백하므로
+  서버 오류는 502/504와 코드로만 알린다(내부 사유는 서버 로그에만).
+- `GET /health`의 `aiMode`는 `on`/`off`로 키 설정 여부만 보여준다(키 원문은 내보내지 않음).
 
 - **결제 금액은 이 파일의 `PRICES`가 기준**입니다. 브라우저에서 금액을 조작해도 표와 다르면 승인하지 않습니다.
   (`monthly` 4,900원 / `yearly` 49,000원 — `index.html`의 `data-toss-amount`와 같아야 합니다.)
@@ -52,14 +65,15 @@ LC1M-2FPCV-7B-NCF8DQMR   ← 예시 (발급할 때마다 달라짐)
    - `TOSS_SECRET_KEY` = 토스 개발자센터의 **시크릿 키**(`live_sk_…`, 심사 전이면 `test_sk_…`) · **Secret으로 저장**
    - (선택) `LICENSE_SECRET` = 아무 긴 문자열 — 비워 두면 `TOSS_SECRET_KEY`에서 자동 생성
    - (선택) `ALLOWED_ORIGINS` = 추가로 허용할 주소(쉼표 구분). `https://lessoncard.kr`은 기본 포함
+   - (선택) `OPENAI_API_KEY` = 학부모 카톡 AI 맞춤 답장용 OpenAI 키 · **Secret으로 저장**(없어도 사이트는 템플릿으로 정상 동작)
 5. 저장 후 **Deploy** 한 번 더 (환경변수 반영)
 
 > 시크릿 키는 이 서버에만 둡니다. `index.html`, GitHub, 메신저 어디에도 붙이지 마세요.
 
 ### B. Vercel로 올리는 경우
 
-`serverless/vercel` 폴더를 프로젝트 루트로 올리면 `/api/confirm` · `/api/license` · `/api/health`로 붙습니다.
-같은 이름의 환경변수(`TOSS_SECRET_KEY` 등)를 Project Settings → Environment Variables에 넣고 Redeploy 하세요.
+`serverless/vercel` 폴더를 프로젝트 루트로 올리면 `/api/confirm` · `/api/license` · `/api/reply` · `/api/health`로 붙습니다.
+같은 이름의 환경변수(`TOSS_SECRET_KEY`, `OPENAI_API_KEY` 등)를 Project Settings → Environment Variables에 넣고 Redeploy 하세요.
 
 ---
 
