@@ -948,6 +948,14 @@
     background:var(--gold-soft);border:1px solid var(--gold-line);
     font-size:11.8px;line-height:1.55;color:var(--gold-deep);
   }
+  .pro-back{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    margin:0 0 12px;padding:10px 12px;border-radius:11px;
+    border:1px solid var(--gold-line);background:#fff;
+    font-size:12.6px;font-weight:700;line-height:1.4;letter-spacing:-.01em;
+    color:var(--gold-deep);text-decoration:none;
+  }
+  .pro-back:hover{background:var(--gold-soft)}
   .plan-box{
     border:1px solid var(--line);border-radius:16px;padding:13px 15px;
     background:var(--surface-2);
@@ -2183,6 +2191,9 @@
         <p class="lic-note">폰을 바꾸거나 다른 PC에서 쓰실 때 이 코드를 넣으면 Pro가 열립니다. 꼭 저장해 두세요.</p>
       </div>
     </div>
+
+    <!-- 다른 기능(상담 답장·학기말 평가·월간 리포트 등)에서 넘어온 경우: 결제를 취소·실패해도 길을 잃지 않게 -->
+    <a class="pro-back" id="proBackLink" href="counsel.html" hidden>← 이전 화면으로 돌아가기</a>
 
     <div class="plan-box" id="planFreeBox">
       <div class="plan-head"><span class="plan-name">Free</span><span class="plan-note">계속 무료</span></div>
@@ -8929,7 +8940,7 @@
     logo: null,
     logoImg: null,
     lastDeleted: null,
-    proSrc: ''          // ?open=pro&src=counsel|report|logo|winter|batch_report 로 들어온 출처
+    proSrc: ''          // ?open=pro&src=... · ?checkout=monthly&src=... 로 들어온 출처 (normalizeSource 로 맞춘 이름)
   };
 
   var $ = function (sel) { return document.querySelector(sel); };
@@ -11067,10 +11078,10 @@
     } else if (state.plan === PLAN_BETA) {
       el.textContent = '2026년 12월 31일까지 오픈 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
     } else {
-      var src = state.proSrc || '';
+      var src = normalizeSource(state.proSrc);
       if (src === 'counsel') {
         el.textContent = '무료 플랜 · 카톡 답장 도우미는 이번 달 3회까지 무료예요. Pro에서는 횟수 제한 없이 쓸 수 있어요.';
-      } else if (src === 'report') {
+      } else if (src === 'monthly_report') {
         el.textContent = '무료 플랜 · 월간 성장 리포트는 이번 달 1건까지 무료예요. Pro에서는 전체 학생 무제한으로 만들 수 있어요.';
       } else if (src === 'logo') {
         el.textContent = '무료 플랜 · 학원 로고 삽입은 Pro 전용 기능이에요. Pro에서는 카드와 리포트에 학원 로고를 넣을 수 있어요.';
@@ -11078,6 +11089,8 @@
         el.textContent = '무료 플랜 · 겨울특강 PRO 자료는 Pro 이용권으로 열려요. Pro에서는 모든 기능을 제한 없이 쓸 수 있어요.';
       } else if (src === 'batch_report') {
         el.textContent = '무료 플랜 · 학기말 평가는 한 번에 3명까지 무료예요. Pro에서는 원생 30명까지 한 번에 만들 수 있어요.';
+      } else if (src === 'attendance') {
+        el.textContent = '무료 플랜 · 인쇄용 출석부 PDF는 Pro 이용권으로 열려요. Pro에서는 모든 기능을 제한 없이 쓸 수 있어요.';
       } else {
         var left = Math.max(0, FREE_LIMIT - state.usage);
         el.textContent = left > 0
@@ -11091,6 +11104,44 @@
     state.usage = state.usage + 1;
     safeSet(LS_USAGE, JSON.stringify({ m: monthKey(), n: state.usage }));
     updatePlan();
+  }
+
+  /* ── 빈 카드 저장 막기 ─────────────────────────────────────────
+     학생 이름과 오늘 수업 내용(카드 종류별 핵심 입력) 중 하나라도 비면 PNG 저장·공유를 막는다.
+     막힐 때는 무료 사용 횟수(bumpUsage)를 절대 차감하지 않는다. */
+  function lessonContentCheck() {
+    var d = readData();
+    var any = false, field = 'piece';
+    if (state.mode === 'billing') {
+      any = !!(d.lessonSpec || d.lessonDates || d.tuition || d.extraAmount || d.billNote || d.due || d.bankName || d.bankNo || d.bankHolder);
+      field = !d.lessonSpec && els.billSpec ? 'billSpec' : (!d.billNote ? 'billNote' : 'billSpec');
+    } else if (state.mode === 'recital') {
+      any = !!(d.recitalTitle || d.recitalSub || d.recitalWhen || d.recitalWhere || d.recitalProgram || d.recitalNote);
+      field = !d.recitalProgram && els.recitalProgram ? 'recitalProgram' : 'recitalNote';
+    } else if (state.mode === 'record') {
+      any = !!(d.piece || d.coachNote || (d.stamps && d.stamps.length));
+      field = !d.piece && els.piece ? 'piece' : 'coachNote';
+    } else {
+      any = !!(d.piece || (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) || d.mission || d.note || d.coachNote || String(state.warmText || '').trim());
+      field = !d.piece && els.piece ? 'piece' : 'note';
+    }
+    return { any: any, field: field };
+  }
+  function ensureCardReadyToSave() {
+    var name = els.student ? els.student.value.trim() : '';
+    var content = lessonContentCheck();
+    if (name && content.any) return true;
+    toast('학생 이름과 오늘 수업 내용을 입력하면 저장할 수 있어요');
+    if (!name) {
+      if (els.student) { try { els.student.focus(); } catch (e) {} }
+    } else {
+      var target = els[content.field] || els.piece || els.student;
+      if (target && target.focus) {
+        try { target.focus(); } catch (e) {}
+        if (target.scrollIntoView) { try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {} }
+      }
+    }
+    return false;
   }
 
   /* Free 월 3장 제한 — 베타·Pro에서는 그대로 통과 */
@@ -11432,6 +11483,7 @@
   }
 
   function downloadCard() {
+    if (!ensureCardReadyToSave()) return;
     if (!allowSave()) return;
     render();
     var studentName = els.student.value.trim();
@@ -11562,6 +11614,7 @@
 
   // 모바일에서는 OS 공유 시트로 바로 카톡에 보낼 수 있게 한다
   function shareCard() {
+    if (!ensureCardReadyToSave()) return;
     if (!allowSave()) return;
     render();
     var studentName = els.student.value.trim();
@@ -11795,6 +11848,7 @@
     els.modal.classList.add('is-open');
     els.modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    updateProBackLink();
     renderPlanStatus();
     trackEvent('pricing_open', { source: source || 'unknown' });
     var btn = els.modal.querySelector('.buy-btn.is-primary') || els.modal.querySelector('.modal-close');
@@ -11857,6 +11911,61 @@
      TOSS_LIVE_ENABLED = false 이면 이 블록은 아무 일도 하지 않고,
      기존 '결제 연결을 준비하고 있어요' 안내만 그대로 보인다. */
   var tossSdkPromise = null;
+
+  /* ── 기능별 결제 전환 통계(GA4) — 출처(source)를 하나로 맞춘다 ───────────
+     ?open=pro&src=... · ?checkout=monthly&src=... · 토스 결제창에서 돌아온 뒤까지
+     checkout_start · checkout_success · checkout_fail 모두에 같은 source를 싣는다. */
+  var CHECKOUT_SRC_KEY = 'lessoncard.checkout_source.v1';
+  function normalizeSource(raw) {
+    var s = String(raw || '').toLowerCase().trim();
+    if (!s) return '';
+    if (s === 'report' || s === 'monthly_report' || s === 'monthly-report' || s === 'monthlyreport') return 'monthly_report';
+    if (s === 'counsel' || s === 'reply' || s === 'reply_helper' || s === 'reply-helper') return 'counsel';
+    if (s === 'batch_report' || s === 'batch-report' || s === 'batchreport') return 'batch_report';
+    if (s === 'logo' || s === 'logo_maker' || s === 'logo-maker') return 'logo';
+    if (s === 'winter' || s === 'winter_scores' || s === 'winter-scores') return 'winter';
+    if (s === 'attendance') return 'attendance';
+    if (s === 'resources') return 'resources';
+    if (s === 'home' || s === 'index' || s === 'main') return 'home';
+    return s.slice(0, 24);
+  }
+  function activeSource() { return normalizeSource(state.proSrc) || 'home'; }
+  function rememberCheckoutSource(src) {
+    try { sessionStorage.setItem(CHECKOUT_SRC_KEY, normalizeSource(src) || 'home'); } catch (e) {}
+  }
+  function readCheckoutSource() {
+    try { return sessionStorage.getItem(CHECKOUT_SRC_KEY) || ''; } catch (e) { return ''; }
+  }
+  function clearCheckoutSource() {
+    try { sessionStorage.removeItem(CHECKOUT_SRC_KEY); } catch (e) {}
+  }
+  /* 결제를 취소·실패했을 때 돌아갈 화면 */
+  var SRC_BACK = {
+    counsel: { href: 'counsel.html', label: '상담 답장 도우미' },
+    batch_report: { href: 'batch-report.html', label: '학기말 평가' },
+    monthly_report: { href: 'monthly-report.html', label: '월간 성장 리포트' },
+    logo: { href: 'logo-maker.html', label: '학원 로고 메이커' },
+    winter: { href: 'winter.html', label: '겨울특강 자료' },
+    attendance: { href: 'attendance.html', label: '출석부' }
+  };
+  function updateProBackLink() {
+    var el = document.getElementById('proBackLink');
+    if (!el) return;
+    var info = SRC_BACK[normalizeSource(state.proSrc)];
+    if (!info) { el.hidden = true; el.removeAttribute('href'); return; }
+    el.href = info.href;
+    el.hidden = false;
+    el.textContent = '← 이전 화면으로 돌아가기 · ' + info.label;
+  }
+  function dropQueryParam(name) {
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has(name)) return;
+      url.searchParams.delete(name);
+      var q = url.searchParams.toString();
+      window.history.replaceState(null, '', url.pathname + (q ? '?' + q : '') + url.hash);
+    } catch (e) {}
+  }
 
   function tossOrderName(cycle) {
     return cycle === 'yearly' ? '레슨카드 Pro 1년 이용권' : '레슨카드 Pro 1개월 이용권';
@@ -11963,11 +12072,12 @@
     });
   }
 
-  function startTossPayment(cycle, amount) {
+  function startTossPayment(cycle, amount, src) {
     if (!TOSS_CLIENT_KEY) {
       toast('결제 설정이 아직 끝나지 않았어요 · 곧 열립니다');
       return;
     }
+    var paySrc = normalizeSource(src) || activeSource();
     var picked = document.getElementById('payPicked');
     var notice = document.getElementById('payNotice');
     if (notice) notice.hidden = true;
@@ -11988,9 +12098,35 @@
       /* GA4: 결제 실패 — 사용자가 결제창을 닫은 것과 실제 오류를 reason으로 구분(개인정보 없음) */
       var code = String((err && err.code) || '');
       var reason = (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'request_error';
-      trackEvent('checkout_fail', { stage: 'request', reason: reason, code: code || 'UNKNOWN', plan: cycle, amount: amount });
-      tossResult('결제를 시작하지 못했어요', (err && err.message) || '잠시 후 다시 시도해 주세요.', 'err');
+      trackEvent('checkout_fail', { stage: 'request', reason: reason, code: code || 'UNKNOWN', plan: cycle, amount: amount, source: paySrc });
+      if (reason === 'user_cancel') {
+        tossResult('결제를 취소하셨어요', '아래 결제 버튼으로 다시 시도하거나, 이전 화면으로 돌아갈 수 있어요.', 'err');
+      } else {
+        tossResult('결제를 시작하지 못했어요', ((err && err.message) || '잠시 후 다시 시도해 주세요.') + ' 아래 결제 버튼을 눌러 다시 시도해 주세요.', 'err');
+      }
     });
+  }
+
+  /* ?checkout=monthly|yearly&src=... 로 들어오면 비교표에서 다시 고르게 하지 않고
+     요금제 모달을 연 뒤 토스 결제창(requestPayment)을 바로 호출한다 */
+  function autoStartCheckout(cycle) {
+    var amount = cycle === 'yearly' ? 49000 : 4900;
+    setTimeout(function () {
+      openModal(state.proSrc || 'link');
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'pro_modal_open', source: state.proSrc || 'link', src: state.proSrc || '' });
+      } catch (e2) {}
+      if (isProActive()) {
+        tossResult('이미 Pro를 이용 중이에요', 'Pro 기능을 제한 없이 쓰고 있어요. 기간이 끝나면 자동 결제 없이 무료 플랜으로 돌아갑니다.', 'ok');
+        return;
+      }
+      if (!TOSS_LIVE_ENABLED || !TOSS_CLIENT_KEY) return;   // 결제 모듈을 못 열면 모달의 결제 버튼을 직접 누르면 된다
+      var src = activeSource();
+      rememberCheckoutSource(src);
+      trackEvent('checkout_start', { plan: cycle, amount: amount, source: src });
+      startTossPayment(cycle, amount, src);
+    }, 120);
   }
 
   /* GA4 퍼널 이벤트 — gtag 가 없거나 막혀도 서비스에 영향이 없게 감싼다 */
@@ -12115,25 +12251,31 @@
     var orderId = qparam('orderId');
     var amount = Number(qparam('amount'));
     var failCode = qparam('code');
+    var failMessage = qparam('message');
     if (!status && !paymentKey && !failCode) return;
     cleanTossQuery();
     if (!TOSS_LIVE_ENABLED) return;          // 준비 중이면 주소만 정리하고 조용히 넘어간다
     var planFromOrder = '';
     var om = /^lc-(monthly|yearly)-/.exec(orderId || '');
     if (om) planFromOrder = om[1];
+    /* 결제창에서 돌아오면 주소에 src가 없다 — 결제 시작 때 sessionStorage에 저장해 둔 출처를 읽어 붙인다 */
+    var src = normalizeSource(readCheckoutSource()) || activeSource();
+    if (!state.proSrc && src !== 'home') state.proSrc = src;
+    updateProBackLink();
 
     if (paymentKey && orderId && amount) {
       openModal('toss_redirect');
       tossResult('결제를 확인하고 있어요', '잠시만 기다려 주세요…', '');
       tossApi('/confirm', { paymentKey: paymentKey, orderId: orderId, amount: amount }).then(function (data) {
         applyProUntil(data.expiresAt, data.licenseCode);
-        trackEvent('checkout_success', { plan: planFromOrder || 'unknown', amount: amount });
+        trackEvent('checkout_success', { plan: planFromOrder || 'unknown', amount: amount, source: src });
+        clearCheckoutSource();
         tossResult('결제가 완료됐어요 · Pro가 열렸습니다',
           (data.orderName ? data.orderName + ' · ' : '') +
           (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요.' : '이용 기간 내내 쓸 수 있어요.'), 'ok');
         showLicenseCode(data.licenseCode);
       }).catch(function (err) {
-        trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount });
+        trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount, source: src });
         tossResult('결제를 마무리하지 못했어요',
           ((err && err.message) || '잠시 후 다시 시도해 주세요.') +
           ' 카드가 결제됐다면 고객센터(lessoncard@gmail.com)로 알려 주세요.', 'err');
@@ -12142,10 +12284,11 @@
     }
     if (status === 'fail' || failCode) {
       var failReason = (failCode === 'USER_CANCEL' || failCode === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'toss_fail';
-      trackEvent('checkout_fail', { stage: 'redirect', reason: failReason, code: failCode || 'UNKNOWN', plan: planFromOrder || 'unknown' });
+      trackEvent('checkout_fail', { stage: 'redirect', reason: failReason, code: failCode || 'UNKNOWN', plan: planFromOrder || 'unknown', source: src });
+      clearCheckoutSource();
       openModal('toss_redirect');
       tossResult('결제가 취소됐어요',
-        (qparam('message') || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ')', 'err');
+        (failMessage || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ') 다시 시도하시려면 아래 결제 버튼을 눌러 주세요.', 'err');
     }
   }
 
@@ -12428,8 +12571,10 @@
       btn.addEventListener('click', function () {
         var cycle = btn.getAttribute('data-checkout');
         var amount = Number(btn.getAttribute('data-toss-amount')) || 0;
-        trackEvent('checkout_start', { plan: cycle, amount: amount });
-        if (TOSS_LIVE_ENABLED) { startTossPayment(cycle, amount); return; }
+        var src = activeSource();
+        rememberCheckoutSource(src);
+        trackEvent('checkout_start', { plan: cycle, amount: amount, source: src });
+        if (TOSS_LIVE_ENABLED) { startTossPayment(cycle, amount, src); return; }
         var picked = document.getElementById('payPicked');
         var notice = document.getElementById('payNotice');
         if (picked) picked.textContent = cycle === 'yearly'
@@ -13560,25 +13705,37 @@
     } catch (e) { /* 잘못된 링크는 무시 */ }
     updatePlan();
     initTossUi();
+
+    /* 주소의 src(?open=pro&src=... · ?checkout=monthly&src=...)는 기능별 결제 전환 기록·안내에 쓴다.
+       토스 결제창에서 돌아온 직후에는 주소에 src가 없으므로 결제 시작 때 저장해 둔 출처를 잇는다. */
+    var openQs = null;
+    try { openQs = new URLSearchParams(window.location.search); } catch (e) { openQs = null; }
+    state.proSrc = openQs ? normalizeSource(openQs.get('src') || '') : '';
+    var returningFromToss = !!(openQs && (openQs.get('toss_status') || openQs.get('paymentKey') || openQs.get('code')));
+    if (!state.proSrc && returningFromToss) state.proSrc = normalizeSource(readCheckoutSource());
+    updateProBackLink();
+
     handleTossRedirect();
 
-    /* 상담·리포트·로고 등 다른 기능에서 'Pro 열기'로 들어오면(?open=pro&src=...)
-       결제·요금제 모달을 바로 열어 주고, 무료 안내 문구를 그 기능에 맞게 보여준다. */
-    try {
-      var openQs = new URLSearchParams(window.location.search);
-      var openSrc = String(openQs.get('src') || '').toLowerCase();
-      state.proSrc = ['counsel', 'report', 'logo', 'winter', 'batch_report'].indexOf(openSrc) >= 0 ? openSrc : '';
-      if (openQs.get('open') === 'pro') {
-        setTimeout(function () {
-          /* pricing_open 규칙 그대로, 출처를 counsel/report/logo/winter/batch_report로 남긴다 */
-          openModal(state.proSrc || 'link');
-          try {
-            window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'pro_modal_open', source: state.proSrc || 'link', src: state.proSrc || '' });
-          } catch (e2) {}
-        }, 80);
-      }
-    } catch (e) { /* 잘못된 주소는 무시 */ }
+    /* ?open=pro&src=...  → 요금제 모달만 열기(기존 호환)
+       ?checkout=monthly|yearly&src=...  → 모달을 열고 토스 결제창까지 바로 호출 */
+    var wantOpenPro = !!(openQs && openQs.get('open') === 'pro');
+    var wantCheckout = openQs ? String(openQs.get('checkout') || '').toLowerCase() : '';
+    if (wantCheckout !== 'monthly' && wantCheckout !== 'yearly') wantCheckout = '';
+    if (wantCheckout) {
+      /* checkout 파라미터는 한 번만 쓴다 — 새로고침해도 결제창이 다시 뜨지 않게 주소에서 뺀다 */
+      dropQueryParam('checkout');
+      autoStartCheckout(wantCheckout);
+    } else if (wantOpenPro) {
+      setTimeout(function () {
+        /* pricing_open 규칙 그대로, 출처를 counsel/batch_report/monthly_report/logo/winter로 남긴다 */
+        openModal(state.proSrc || 'link');
+        try {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: 'pro_modal_open', source: state.proSrc || 'link', src: state.proSrc || '' });
+        } catch (e2) {}
+      }, 80);
+    }
 
     var hadDraft = loadDraft();
     var draftDate = els.date.value;

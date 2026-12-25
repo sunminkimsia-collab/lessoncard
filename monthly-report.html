@@ -375,7 +375,7 @@
   .pmodal-price .pp-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
   .pmodal-actions{display:flex;flex-direction:column;gap:6px}
   .pmodal-actions .btn{width:100%}
-  .pmodal-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .pmodal-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:center}
   .pmodal-later:hover{color:var(--ink-2)}
 
   /* ── 학기말 평가 바로가기 카드 ───────────────────────────── */
@@ -534,7 +534,8 @@
         <span class="lp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
       </div>
       <div class="locked-actions">
-        <a class="btn btn-primary btn-lg" id="lockedGoPro" href="index.html?open=pro&src=report">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+        <a class="btn btn-primary btn-lg" id="lockedGoPro" href="index.html?checkout=monthly&src=monthly_report">1개월 4,900원 결제하기</a>
+        <a class="pmodal-later" id="lockedMorePlans" href="index.html?open=pro&src=monthly_report">다른 플랜 보기 →</a>
         <button class="btn btn-outline" id="lockedBackBtn" type="button">무료로 본 리포트 다시 보기</button>
       </div>
     </div>
@@ -687,7 +688,8 @@
       <span class="pp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
     </div>
     <div class="pmodal-actions">
-      <a class="btn btn-primary btn-lg" id="pgGoPro" href="index.html?open=pro&src=report">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+      <a class="btn btn-primary btn-lg" id="pgGoPro" href="index.html?checkout=monthly&src=monthly_report">1개월 4,900원 결제하기</a>
+      <a class="pmodal-later" id="pgMorePlans" href="index.html?open=pro&src=monthly_report">다른 플랜 보기 →</a>
       <button class="pmodal-later" type="button" data-pg-close>다음에 할게요</button>
     </div>
   </div>
@@ -2064,6 +2066,15 @@
     // Pro 모달 닫기
     Array.prototype.forEach.call(els.proGate.querySelectorAll('[data-pg-close]'), function (n) {
       n.addEventListener('click', closeProGate);
+    });
+    // Pro 연결 클릭 기록 — 결제로 이어지는 출처를 남긴다
+    ['lockedGoPro', 'lockedMorePlans', 'pgGoPro', 'pgMorePlans'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', function () {
+        var ctx = id === 'lockedGoPro' ? 'locked_panel' : (id === 'lockedMorePlans' ? 'locked_panel_more' : (id === 'pgGoPro' ? 'pro_gate' : 'pro_gate_more'));
+        trackEvent('pro_link_click', { source: 'monthly_report', context: ctx });
+      });
     });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && els.proGate.classList.contains('is-open')) closeProGate();

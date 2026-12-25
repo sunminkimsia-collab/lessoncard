@@ -577,7 +577,7 @@
   .rh-price-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
   .rh-limit-actions{display:flex;flex-direction:column;gap:6px}
   .rh-limit-actions .btn{width:100%}
-  .rh-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .rh-later{display:block;width:100%;margin:2px 0 0;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:center}
   .rh-later:hover{color:var(--ink-2)}
 
   /* ── CTA ────────────────────────────────────────────────── */
@@ -1239,7 +1239,8 @@
       <span class="rh-price-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
     </div>
     <div class="rh-limit-actions">
-      <a class="btn btn-primary btn-lg" id="rhGoPro" href="index.html?open=pro&src=counsel">Pro 1개월 4,900원으로 제한 없이 쓰기</a>
+      <a class="btn btn-primary btn-lg" id="rhGoPro" href="index.html?checkout=monthly&src=counsel">1개월 4,900원 결제하기</a>
+      <a class="rh-later" id="rhMorePlans" href="index.html?open=pro&src=counsel">다른 플랜 보기 →</a>
       <button class="rh-later" type="button" data-rh-close>다음에 할게요</button>
     </div>
   </div>
@@ -1685,10 +1686,12 @@
 
   /* 간단 흐름: 받은 카톡(메모) → 말투 3개 → 답장 만들어줘.
      상황·대응 방향은 접힌 '직접 고르기'에서만 바꿀 수 있고, 따로 고르지 않으면
-     붙여넣은 카톡을 읽고 상황·대응 방향을 자동으로 골라 둔다. */
-  var rhSit = 'compare', rhDir = 'practice', rhTone = 'soft';
+     붙여넣은 카톡을 읽고 상황·대응 방향을 자동으로 골라 둔다.
+     자동 추정은 확정이 아니므로, 규정·보강 여부를 단정할 수 있는 방향(거절 등)은
+     자동으로 고르지 않고 '일정 확인'·'완성도 중심'처럼 확인 후 안내하는 쪽으로 둔다. */
+  var rhSit = 'compare', rhDir = 'pace', rhTone = 'soft';
   var rhSitManual = false, rhDirManual = false;
-  var rhLast = { sit: 'compare', dir: 'practice', tone: 'soft', source: 'form', ai: false };
+  var rhLast = { sit: 'compare', dir: 'pace', tone: 'soft', source: 'form', ai: false };
   var rhSitWrap = document.getElementById('rhSituations');
   var rhDirWrap = document.getElementById('rhDirections');
   var rhToneWrap = document.getElementById('rhTones');
@@ -1764,14 +1767,15 @@
     for (var i = 0; i < list.length; i++) { if (list[i].id === dir) return list[i].label; }
     return '';
   }
-  /* 붙여넣은 카톡만 보고 상황·대응 방향을 가볍게 추정한다 — 사용자가 직접 고른 값이 항상 우선 */
+  /* 붙여넣은 카톡만 보고 상황·대응 방향을 가볍게 추정한다 — 사용자가 직접 고른 값이 항상 우선.
+     자동 추정은 확정이 아니므로 absence는 항상 'check'(일정 확인), compare는 'pace'(완성도 중심)로만 둔다. */
   function rhInfer(raw) {
     var t = String(raw || '').replace(/\s+/g, ' ').toLowerCase();
     var has = function (list) {
       for (var i = 0; i < list.length; i++) { if (t.indexOf(list[i]) >= 0) return true; }
       return false;
     };
-    if (!t) return { sit: 'compare', dir: 'practice' };
+    if (!t) return { sit: 'compare', dir: 'pace' };
     if (has(['수강료', '학원비', '레슨비', '교습비', '할인', '형제', '자매', '등록비', '인상', '입금', '미납', '납부', '냈는데', '보냈는데'])) {
       var tdir = 'raise';
       if (has(['할인', '형제', '자매'])) tdir = 'discount';
@@ -1780,15 +1784,18 @@
     }
     if (has(['그만', '관두', '퇴원', '쉴래', '쉬고 싶', '하기 싫', '하기싫', '재미없', '재미가 없', '흥미'])) return { sit: 'quit', dir: 'consult' };
     if (has(['무례', '말대꾸', '버릇', '태도', '소리를 지', '대들', '존중', '싸가지', '화를 내', '화내', '험한 말', '막말'])) return { sit: 'attitude', dir: 'first' };
-    if (has(['보강', '결석', '못 가', '못가', '못 와', '못와', '아파', '아픈', '아프', '병원', '오늘 못', '다른 날', '다른날', '일정 변경', '날짜 변경', '당일'])) return { sit: 'absence', dir: 'check' };
+    if (has(['보강', '결석', '결근', '병결', '못 가', '못가', '못 갈', '못갈', '못 와', '못와', '못 올', '못올', '못 오', '못오', '아파', '아픈', '아프', '병원', '오늘 못', '오늘은 못', '오늘 쉴', '쉴게', '쉬어야', '쉬겠', '컨디션', '몸이 안', '몸이 좋지', '취소', '빠질', '빠져', '다른 날', '다른날', '일정 변경', '날짜 변경', '당일', '연기', '미룰', '미뤄'])) return { sit: 'absence', dir: 'check' };
     if (has(['연습', '숙제', '안 해', '안해', '게을', '게으', '집에서'])) return { sit: 'practice', dir: 'habit' };
-    if (has(['친구', '비교', '체르니', '느리', '느린', '빠르', '빠른', '진도', '벌써', '바이엘', '속도'])) return { sit: 'compare', dir: 'practice' };
-    return { sit: 'compare', dir: 'practice' };
+    if (has(['친구', '비교', '체르니', '느리', '느린', '빠르', '빠른', '진도', '벌써', '바이엘', '속도', '다음 곡', '다음곡', '언제쯤', '세 주', '세주'])) return { sit: 'compare', dir: 'pace' };
+    return { sit: 'compare', dir: 'pace' };
   }
   function rhDefaultDir(sit, memo) {
     var inf = rhInfer(memo);
     if (inf.sit === sit && rhDirLabel(sit, inf.dir)) return inf.dir;
     var list = RH_DIRS[sit] || [];
+    /* 방향을 직접 고르지 않았을 때는 규정을 단정하는 '거절'보다 '일정 확인'·'완성도 중심'을 기본값으로 */
+    if (sit === 'absence') return 'check';
+    if (sit === 'compare') return 'pace';
     return list.length ? list[0].id : '';
   }
   function rhRenderDirs() {
@@ -1796,7 +1803,7 @@
     var list = RH_DIRS[rhSit] || [];
     var found = false;
     list.forEach(function (d) { if (d.id === rhDir) found = true; });
-    if (!found) rhDir = list.length ? list[0].id : '';
+    if (!found) rhDir = (rhSit === 'absence') ? 'check' : ((rhSit === 'compare') ? 'pace' : (list.length ? list[0].id : ''));
     rhDirWrap.innerHTML = '';
     list.forEach(function (d) {
       var b = document.createElement('button');
@@ -2013,6 +2020,8 @@
     var tone = opts.tone || rhTone;
     var source = opts.source || 'form';
     var consume = opts.consume !== false;
+    /* 상황·대응 방향을 사용자가 직접 고르지 않았으면 auto=true 로 보낸다 — 서버가 규정 단정을 막는다 */
+    var dirAuto = opts.dirAuto !== undefined ? !!opts.dirAuto : !rhDirManual;
     var name = opts.name !== undefined ? opts.name : rhNameInput.value;
     var memo = opts.memo !== undefined ? opts.memo : rhMemo.value;
     var masked = rhMaskMemo(memo, name);
@@ -2045,6 +2054,7 @@
       tone: tone,
       memo: masked,
       hasName: hasName,
+      auto: dirAuto,
       licenseCode: rhLicenseCode()
     }).then(function (data) {
       if (seq !== rhSeq) return;
@@ -2070,7 +2080,7 @@
       openRhLimit();
       return;
     }
-    trackEvent('reply_helper_generate', { situation: rhSit, direction: rhDir, tone: rhTone, source: 'form' });
+    trackEvent('reply_helper_generate', { situation: rhSit, direction: rhDir, tone: rhTone, source: 'form', direction_auto: rhDirManual ? 0 : 1 });
     rhRun({ sit: rhSit, dir: rhDir, tone: rhTone, source: 'form' });
   });
 
@@ -2081,7 +2091,7 @@
       var d = RH_DEMOS[key];
       if (!d) return;
       trackEvent('reply_helper_quick_try', { example: key, situation: d.sit, direction: d.dir, tone: d.tone });
-      rhRun({ sit: d.sit, dir: d.dir, tone: d.tone, source: 'quick', consume: false, name: '', memo: '' });
+      rhRun({ sit: d.sit, dir: d.dir, tone: d.tone, source: 'quick', consume: false, name: '', memo: '', dirAuto: false });
     });
   });
 
@@ -2113,7 +2123,7 @@
         return;
       }
       trackEvent('reply_helper_generate', { situation: sit, direction: dir, tone: rhTone, source: 'moment' });
-      rhRun({ sit: sit, dir: dir, tone: rhTone, source: 'moment' });
+      rhRun({ sit: sit, dir: dir, tone: rhTone, source: 'moment', dirAuto: false });
     });
   });
 
@@ -2173,6 +2183,12 @@
   if (rhGoPro) {
     rhGoPro.addEventListener('click', function () {
       trackEvent('pro_link_click', { source: 'counsel', context: 'reply_helper_limit' });
+    });
+  }
+  var rhMorePlans = document.getElementById('rhMorePlans');
+  if (rhMorePlans) {
+    rhMorePlans.addEventListener('click', function () {
+      trackEvent('pro_link_click', { source: 'counsel', context: 'reply_helper_limit_more' });
     });
   }
 

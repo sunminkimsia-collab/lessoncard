@@ -289,6 +289,8 @@
   .locked-price .lp-num s{font-weight:500;font-size:12.5px;color:var(--muted);margin-right:4px}
   .locked-price .lp-note{font-size:11.4px;color:var(--pine);font-weight:600;line-height:1.5}
   .locked-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0}
+  .br-more{display:block;flex:1 1 100%;text-align:center;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .br-more:hover{color:var(--ink-2)}
   .br-lock-note{margin:12px auto 0 !important;font-size:11.6px !important;color:var(--muted) !important;line-height:1.6 !important}
 
   .br-res-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
@@ -437,15 +439,16 @@
         <span class="lock-ico" aria-hidden="true">🔒</span>
         <h2 id="brLockTitle">나머지 2명의 학기말 평가도 한 번에 만들기</h2>
         <p id="brLockLede">무료로는 한 번에 3명까지 만들어 볼 수 있어요. <b>Pro 이용권</b>이면 원생 30명까지 한 번에 만들어 전체 복사할 수 있어요.</p>
-        <div class="locked-price">
+        <div class="locked-price" id="brLockPrice">
           <span class="lp-name">레슨카드 Pro 1개월 이용권 · 오픈 특가</span>
           <span class="lp-num"><s>6,900원</s> 4,900원</span>
           <span class="lp-note">자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
         </div>
         <div class="locked-actions">
-          <a class="btn btn-primary btn-lg" id="brGoPro" href="index.html?open=pro&src=batch_report">나머지 2명도 한 번에 만들기 (4,900원 · 자동 결제 없음)</a>
+          <a class="btn btn-primary btn-lg" id="brGoPro" href="index.html?checkout=monthly&src=batch_report">1개월 4,900원 결제하기</a>
+          <a class="br-more" id="brMorePlans" href="index.html?open=pro&src=batch_report">다른 플랜 보기 →</a>
         </div>
-        <p class="br-lock-note">이미 이용권 코드를 받으셨다면 결제 화면의 ‘이용권 코드로 Pro 복원’에서 코드를 넣어 주세요. Pro가 적용되면 이 화면에서 ‘학기말 평가 만들기’를 한 번 더 누르면 돼요.</p>
+        <p class="br-lock-note">이미 이용권 코드를 받으셨다면 결제 화면의 ‘이용권 코드로 Pro 복원’에서 코드를 넣어 주세요. Pro가 적용되면 이 화면에서 ‘다시 만들기’를 한 번 더 누르면 돼요.</p>
       </div>
 
       <div class="br-res-foot">
@@ -493,6 +496,8 @@
   var BR_CHUNK = 8;             // AI 요청은 8명씩 나눠서 보낸다
   var BR_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
   var BR_TIMEOUT = 26000;
+  var BR_LAST_KEY = 'lc_batch_last_result_v1';   // 결제 페이지 갔다 와도 만든 결과를 되살린다
+  var BR_LAST_TTL = 24 * 60 * 60 * 1000;         // 24시간 지난 결과는 복원하지 않는다
 
   var LS_PLAN = 'lessoncard.plan.v1';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
@@ -514,7 +519,9 @@
   var lockEl = document.getElementById('brLock');
   var lockTitle = document.getElementById('brLockTitle');
   var lockLede = document.getElementById('brLockLede');
+  var lockPriceEl = document.getElementById('brLockPrice');
   var goProEl = document.getElementById('brGoPro');
+  var morePlansEl = document.getElementById('brMorePlans');
   var resCountEl = document.getElementById('brResCount');
   var resMetaEl = document.getElementById('brResMeta');
   var copyAllTop = document.getElementById('brCopyAllTop');
@@ -523,12 +530,26 @@
   var toast = document.getElementById('toast');
   var toastText = document.getElementById('toastText');
 
-  var state = { tone: 'warm', busy: false, results: [], locked: 0 };
+  var state = { tone: 'warm', busy: false, results: [], locked: 0, count: 0, mode: '' };
 
   /* ══════════════════════════════════════════════════════════
      유틸 — 저장소 · GA4 · 토스트
      ══════════════════════════════════════════════════════════ */
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function storeGet(k) {
+    var v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) { v = null; }
+    if (!v) { try { v = localStorage.getItem(k); } catch (e) { v = null; } }
+    return v;
+  }
+  function storeSet(k, v) {
+    try { sessionStorage.setItem(k, v); } catch (e) {}
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function storeDel(k) {
+    try { sessionStorage.removeItem(k); } catch (e) {}
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
   function trackEvent(name, params) {
     try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
   }
@@ -997,7 +1018,7 @@
   function setBusy(on, label) {
     state.busy = !!on;
     goBtn.disabled = !!on;
-    goBtn.textContent = on ? (label || '학기말 평가를 만들고 있어요…') : '학기말 평가 만들기';
+    goBtn.textContent = on ? (label || '학기말 평가를 만들고 있어요…') : (state.results.length ? '다시 만들기' : '학기말 평가 만들기');
   }
 
   function onGenerate() {
@@ -1019,6 +1040,7 @@
 
     state.results = [];
     state.locked = lockedCount;
+    state.count = count;
     resultsEl.hidden = true;
     lockEl.hidden = true;
     listEl.innerHTML = '';
@@ -1064,24 +1086,10 @@
       });
       state.results = results;
       var mode = !aiAttempted ? 'template' : (aiCount >= results.length ? 'ai' : 'fallback');
+      state.mode = mode;
       setBusy(false);
-
-      resCountEl.textContent = results.length + '명';
-      var meta = ['말투 ' + TONE_LABEL[tone]];
-      if (lockedCount > 0) meta.push('무료 3명까지 · 나머지 ' + lockedCount + '명은 Pro');
-      else if (pro) meta.push('Pro · 30명까지 한 번에');
-      resMetaEl.textContent = meta.join(' · ');
-
-      renderResults();
-
-      if (lockedCount > 0) {
-        lockTitle.textContent = '나머지 ' + lockedCount + '명의 학기말 평가도 한 번에 만들기';
-        lockLede.innerHTML = '무료로는 한 번에 3명까지 만들어 볼 수 있어요. <b>Pro 이용권</b>이면 원생 30명까지 한 번에 만들어 전체 복사할 수 있어요.';
-        goProEl.textContent = '나머지 ' + lockedCount + '명도 한 번에 만들기 (4,900원 · 자동 결제 없음)';
-        lockEl.hidden = false;
-      }
-
-      resultsEl.hidden = false;
+      paintResults();
+      saveLastResult();
       trackEvent('batch_report_generate', { count: count, free_count: freeCount, locked_count: lockedCount, tone: tone, mode: mode });
       if (lockedCount > 0) trackEvent('batch_report_pro_gate', { count: count, locked_count: lockedCount });
       try { resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
@@ -1089,6 +1097,120 @@
       setBusy(false);
       showAlert('문구를 만드는 중에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
     });
+  }
+
+  /* ── 결과 그리기 (새로 만든 결과 · 되살린 결과 둘 다) ─────────────── */
+  function paintResults() {
+    if (!state.results.length) return;
+    var results = state.results;
+    var tone = state.tone;
+    var lockedCount = state.locked || 0;
+    var pro = isProActive();
+
+    resCountEl.textContent = results.length + '명';
+    var meta = ['말투 ' + (TONE_LABEL[tone] || '')];
+    if (lockedCount > 0 && !pro) meta.push('무료 3명까지 · 나머지 ' + lockedCount + '명은 Pro');
+    else if (pro) meta.push('Pro · 30명까지 한 번에');
+    resMetaEl.textContent = meta.join(' · ');
+
+    renderResults();
+
+    if (lockedCount > 0) {
+      if (pro) {
+        /* 결제를 마치고 돌아온 경우 — 다시 결제 버튼 대신 '다시 만들기'를 안내 */
+        lockTitle.textContent = 'Pro 이용권이 적용됐어요';
+        lockLede.innerHTML = '이제 아래 <b>‘다시 만들기’</b>를 누르면 나머지 ' + lockedCount + '명까지 원생 30명 한 번에 만들어 드려요.';
+        if (lockPriceEl) lockPriceEl.hidden = true;
+        goProEl.hidden = true;
+        if (morePlansEl) morePlansEl.hidden = true;
+      } else {
+        lockTitle.textContent = '나머지 ' + lockedCount + '명의 학기말 평가도 한 번에 만들기';
+        lockLede.innerHTML = '무료로는 한 번에 3명까지 만들어 볼 수 있어요. <b>Pro 이용권</b>이면 원생 30명까지 한 번에 만들어 전체 복사할 수 있어요.';
+        goProEl.textContent = '1개월 4,900원 결제하기';
+        if (lockPriceEl) lockPriceEl.hidden = false;
+        goProEl.hidden = false;
+        if (morePlansEl) morePlansEl.hidden = false;
+      }
+      lockEl.hidden = false;
+    } else {
+      lockEl.hidden = true;
+    }
+
+    resultsEl.hidden = false;
+    goBtn.textContent = '다시 만들기';
+  }
+
+  /* ── 만든 결과 저장 · 복원 (결제 페이지 갔다 와도 그대로) ─────────
+     sessionStorage + localStorage 에 24시간만 보관하고, 지금 입력 칸의 명단과
+     일치할 때만(또는 입력 칸이 비어 있을 때만) 그대로 되살린다. */
+  function saveLastResult() {
+    if (!state.results.length) return;
+    var payload = {
+      v: 1,
+      ts: Date.now(),
+      studentsInput: input.value,
+      tone: state.tone,
+      mode: state.mode || 'template',
+      count: state.count || (state.results.length + (state.locked || 0)),
+      freeCount: state.results.length,
+      lockedCount: state.locked || 0,
+      results: state.results.map(function (r) {
+        return { name: r.name, notes: r.notes, tone: r.tone, text: r.text, source: r.source || 'template' };
+      })
+    };
+    try { storeSet(BR_LAST_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+  function readLastResult() {
+    var raw = storeGet(BR_LAST_KEY);
+    if (!raw) return null;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o || o.v !== 1 || !Array.isArray(o.results) || !o.results.length) return null;
+    if (!o.ts || (Date.now() - o.ts) > BR_LAST_TTL) { storeDel(BR_LAST_KEY); return null; }
+    return o;
+  }
+  function restoreLastResult() {
+    if (state.busy) return false;
+    var stored = readLastResult();
+    if (!stored) return false;
+    var cur = input.value;
+    if (cur === stored.studentsInput) {
+      /* 같은 명단 — 그대로 복원 */
+    } else if (!cur.trim()) {
+      /* 새로고침 등으로 입력 칸이 비었을 때만 저장해 둔 명단을 되돌려 둔다 */
+      input.value = stored.studentsInput || '';
+      updateCount();
+    } else {
+      return false;   /* 사용자가 명단을 새로 고친 경우 — 복원하지 않는다 */
+    }
+    state.tone = TONE_LABEL[stored.tone] ? stored.tone : 'warm';
+    state.results = stored.results.map(function (r) {
+      return {
+        name: String(r.name || ''),
+        notes: String(r.notes || ''),
+        tone: r.tone || state.tone,
+        text: String(r.text || ''),
+        source: r.source || 'template'
+      };
+    });
+    state.locked = Number(stored.lockedCount) || 0;
+    state.count = Number(stored.count) || (state.results.length + state.locked);
+    state.mode = stored.mode || 'template';
+    Array.prototype.forEach.call(document.querySelectorAll('.br-chip'), function (b) {
+      var on = b.getAttribute('data-tone') === state.tone;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    paintResults();
+    return true;
+  }
+  /* 입력을 새로 고치면 예전 결과 저장본은 버린다 — 새 결과로만 덮어쓴다 */
+  function dropStoredIfStale() {
+    var raw = storeGet(BR_LAST_KEY);
+    if (!raw) return;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o || o.studentsInput !== input.value) storeDel(BR_LAST_KEY);
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1181,12 +1303,13 @@
   /* ══════════════════════════════════════════════════════════
      이벤트
      ══════════════════════════════════════════════════════════ */
-  input.addEventListener('input', function () { hideAlert(); updateCount(); });
+  input.addEventListener('input', function () { hideAlert(); updateCount(); dropStoredIfStale(); });
 
   exampleBtn.addEventListener('click', function () {
     input.value = BR_SAMPLE;
     hideAlert();
     updateCount();
+    dropStoredIfStale();
     trackEvent('batch_report_example_click', { count: 3 });
     try { input.focus(); } catch (e) {}
   });
@@ -1221,18 +1344,30 @@
   goProEl.addEventListener('click', function () {
     trackEvent('pro_link_click', { source: 'batch_report', context: 'locked_students' });
   });
+  if (morePlansEl) {
+    morePlansEl.addEventListener('click', function () {
+      trackEvent('pro_link_click', { source: 'batch_report', context: 'locked_students_more' });
+    });
+  }
 
   /* 플랜이 다른 탭에서 바뀌거나 결제 후 뒤로 돌아오면 칩·카운터 갱신 */
   window.addEventListener('storage', function (e) {
-    if (e && (e.key === LS_PLAN || e.key === LS_PRO_EXP)) { updatePlanChip(); updateCount(); }
+    if (e && (e.key === LS_PLAN || e.key === LS_PRO_EXP)) {
+      updatePlanChip(); updateCount();
+      if (state.results.length) paintResults();
+    }
   });
-  window.addEventListener('pageshow', function () { updatePlanChip(); updateCount(); });
+  window.addEventListener('pageshow', function () {
+    updatePlanChip(); updateCount();
+    restoreLastResult();            // 결제 페이지에서 뒤로/앞으로 돌아온 경우(bfcache 포함) 그대로 복원
+  });
 
   /* ══════════════════════════════════════════════════════════
      시작
      ══════════════════════════════════════════════════════════ */
   updatePlanChip();
   updateCount();
+  restoreLastResult();
   trackEvent('batch_report_view', {});
 })();
 </script>
