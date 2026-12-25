@@ -691,8 +691,8 @@ function batchViolation(text, notes, honorific) {
   if (/모름|모르|미상|확인\s*안|알\s*수\s*없/.test(n)) {
     if (/(집에서|가정에서|방학|매일|연습량|연습\s*시간|연습한\s*양)[^.!?\n]{0,24}연습|연습[^.!?\n]{0,16}(더\s*해|늘려|시작)/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) return 'UNKNOWN_PRACTICE';
   }
-  // 반대 의미 왜곡 금지
-  if (/묻힘|묻힌|묻혀|묻히|가려|안\s*들리/.test(n) && /돋보/.test(t)) return 'REVERSED_MEANING';
+  // 반대 의미 왜곡 금지 — '왼손 반주가 커서 멜로디가 묻힘'을 '왼손 반주가 돋보인다'처럼 뒤집은 경우만 잡는다
+  if (/묻힘|묻힌|묻혀|묻히|가려|안\s*들리/.test(n) && /(?:왼손|반주)[^.!?\n]{0,20}돋보|돋보[^.!?\n]{0,12}(?:왼손|반주)/.test(t)) return 'REVERSED_MEANING';
   // 메모에 없는 원인 추측 금지
   for (const w of BATCH_CAUSE_WORDS) {
     if (t.includes(w) && !n.includes(w)) return 'CAUSE:' + w;
