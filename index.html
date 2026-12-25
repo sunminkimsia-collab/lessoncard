@@ -11873,9 +11873,9 @@
       s.async = true;
       s.onload = function () {
         if (window.TossPayments) resolve(window.TossPayments);
-        else reject(new Error('결제 모듈을 불러오지 못했어요'));
+        else { var e = new Error('결제 모듈을 불러오지 못했어요'); e.code = 'SDK_LOAD_FAILED'; reject(e); }
       };
-      s.onerror = function () { reject(new Error('결제 모듈을 불러오지 못했어요')); };
+      s.onerror = function () { var e = new Error('결제 모듈을 불러오지 못했어요'); e.code = 'SDK_LOAD_FAILED'; reject(e); };
       document.head.appendChild(s);
     });
     return tossSdkPromise;
@@ -11983,6 +11983,10 @@
         card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false }
       });
     }).catch(function (err) {
+      /* GA4: 결제 실패 — 사용자가 결제창을 닫은 것과 실제 오류를 reason으로 구분(개인정보 없음) */
+      var code = String((err && err.code) || '');
+      var reason = (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'request_error';
+      trackEvent('checkout_fail', { stage: 'request', reason: reason, code: code || 'UNKNOWN', plan: cycle, amount: amount });
       tossResult('결제를 시작하지 못했어요', (err && err.message) || '잠시 후 다시 시도해 주세요.', 'err');
     });
   }
@@ -12112,17 +12116,22 @@
     if (!status && !paymentKey && !failCode) return;
     cleanTossQuery();
     if (!TOSS_LIVE_ENABLED) return;          // 준비 중이면 주소만 정리하고 조용히 넘어간다
+    var planFromOrder = '';
+    var om = /^lc-(monthly|yearly)-/.exec(orderId || '');
+    if (om) planFromOrder = om[1];
 
     if (paymentKey && orderId && amount) {
       openModal('toss_redirect');
       tossResult('결제를 확인하고 있어요', '잠시만 기다려 주세요…', '');
       tossApi('/confirm', { paymentKey: paymentKey, orderId: orderId, amount: amount }).then(function (data) {
         applyProUntil(data.expiresAt, data.licenseCode);
+        trackEvent('checkout_success', { plan: planFromOrder || 'unknown', amount: amount });
         tossResult('결제가 완료됐어요 · Pro가 열렸습니다',
           (data.orderName ? data.orderName + ' · ' : '') +
           (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요.' : '이용 기간 내내 쓸 수 있어요.'), 'ok');
         showLicenseCode(data.licenseCode);
       }).catch(function (err) {
+        trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount });
         tossResult('결제를 마무리하지 못했어요',
           ((err && err.message) || '잠시 후 다시 시도해 주세요.') +
           ' 카드가 결제됐다면 고객센터(lessoncard@gmail.com)로 알려 주세요.', 'err');
@@ -12130,6 +12139,8 @@
       return;
     }
     if (status === 'fail' || failCode) {
+      var failReason = (failCode === 'USER_CANCEL' || failCode === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'toss_fail';
+      trackEvent('checkout_fail', { stage: 'redirect', reason: failReason, code: failCode || 'UNKNOWN', plan: planFromOrder || 'unknown' });
       openModal('toss_redirect');
       tossResult('결제가 취소됐어요',
         (qparam('message') || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ')', 'err');
@@ -13557,10 +13568,11 @@
       state.proSrc = ['counsel', 'report', 'logo', 'winter'].indexOf(openSrc) >= 0 ? openSrc : '';
       if (openQs.get('open') === 'pro') {
         setTimeout(function () {
-          openModal('link');
+          /* pricing_open 규칙 그대로, 출처를 counsel/report/logo/winter로 남긴다 */
+          openModal(state.proSrc || 'link');
           try {
             window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'pro_modal_open', source: 'link', src: state.proSrc || '' });
+            window.dataLayer.push({ event: 'pro_modal_open', source: state.proSrc || 'link', src: state.proSrc || '' });
           } catch (e2) {}
         }, 80);
       }
