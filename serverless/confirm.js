@@ -559,7 +559,7 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
   const H = BATCH_HONORIFICS[honKey];
   const honExample = H.self ? '[학생1]님' : ('[학생1] ' + H.word);
   const honRule = H.self
-    ? '학생 호칭은 "' + honExample + '" 형태로 통일하고(예: "' + honExample + ', ..."), 항상 존댓말로 쓰세요.'
+    ? '학생 호칭은 "' + honExample + '" 하나만 쓰세요(예: "' + honExample + ', 안녕하세요. ..."). "' + honExample + '" 뒤에 "님"을 또 붙이거나 이름만 따로 "' + honExample + '!" 하고 부르지 마세요. 항상 존댓말로 쓰세요.'
     : '학생 호칭은 "' + honExample + '" 형태로 통일하세요(예: "' + honExample + ', ..."). 문장 첫 인사나 호명에 반드시 "[학생N] ' + H.word + '"를 넣고, "학생"이나 "아이"로만 부르지 마세요.';
   return [
     '당신은 피아노·음악 레슨 선생님을 대신해 학기말에 학부모님께 보낼 원생별 평가 문구를 쓰는 도우미입니다.',
@@ -643,9 +643,14 @@ function repairBatchHonorific(text, honorific) {
   t = t.replace(/^(?:안녕하세요|안녕하십니까|안녕)?[\s,.!~]*\[학생(\d+)\]\s*(?:입니다|이에요|예요|이랍니다)\.?\s*/, (m, n) => addr(n) + ', 안녕하세요. ');
   // "안녕하세요, [학생1]!" / "안녕 [학생1]~" (학생에게 말함)
   t = t.replace(/^(?:안녕하세요|안녕하십니까|안녕)[\s,.!~]*\[학생(\d+)\][\s,!~]*/, (m, n) => addr(n) + ', 안녕하세요. ');
-  // "[학생1]아," / "[학생1]야," / "[학생1]!"
+  // "[학생1]아," / "[학생1]야," / "[학생1]!
   t = t.replace(/^\[학생(\d+)\][아야][\s,!~]*/, (m, n) => addr(n) + ', ');
   t = t.replace(/^\[학생(\d+)\]\s*[!~]\s*/, (m, n) => addr(n) + ', ');
+  // 본인(성인) 호칭에서 "[학생1]님, 안녕하세요. 님!"처럼 '님'이 겹친 경우를 정리한다
+  if (normalizeBatchHonorific(honorific) === 'self') {
+    t = t.replace(/^\[학생(\d+)\]님[,.\s]*안녕하세요[.!~]*\s*님[!~.,\s]*/, (m, n) => '[학생' + n + ']님, 안녕하세요. ');
+    t = t.replace(/\[학생(\d+)\]님[,.\s]*님[!~.,\s]+/g, (m, n) => '[학생' + n + ']님, ');
+  }
   return t;
 }
 
