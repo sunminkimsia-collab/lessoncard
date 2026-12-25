@@ -8,6 +8,9 @@
  */
 import worker from '../../confirm.js';
 
+// 학기말 일괄 평가(/batch-report)는 원생 8명을 한 번에 생성하므로 응답 시간을 조금 넉넉히 둔다.
+export const maxDuration = 60;
+
 export default async function handler(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
 

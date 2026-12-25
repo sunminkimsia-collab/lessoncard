@@ -8929,7 +8929,7 @@
     logo: null,
     logoImg: null,
     lastDeleted: null,
-    proSrc: ''          // ?open=pro&src=counsel|report|logo|winter 로 들어온 출처
+    proSrc: ''          // ?open=pro&src=counsel|report|logo|winter|batch_report 로 들어온 출처
   };
 
   var $ = function (sel) { return document.querySelector(sel); };
@@ -11076,6 +11076,8 @@
         el.textContent = '무료 플랜 · 학원 로고 삽입은 Pro 전용 기능이에요. Pro에서는 카드와 리포트에 학원 로고를 넣을 수 있어요.';
       } else if (src === 'winter') {
         el.textContent = '무료 플랜 · 겨울특강 PRO 자료는 Pro 이용권으로 열려요. Pro에서는 모든 기능을 제한 없이 쓸 수 있어요.';
+      } else if (src === 'batch_report') {
+        el.textContent = '무료 플랜 · 학기말 평가는 한 번에 3명까지 무료예요. Pro에서는 원생 30명까지 한 번에 만들 수 있어요.';
       } else {
         var left = Math.max(0, FREE_LIMIT - state.usage);
         el.textContent = left > 0
@@ -13565,10 +13567,10 @@
     try {
       var openQs = new URLSearchParams(window.location.search);
       var openSrc = String(openQs.get('src') || '').toLowerCase();
-      state.proSrc = ['counsel', 'report', 'logo', 'winter'].indexOf(openSrc) >= 0 ? openSrc : '';
+      state.proSrc = ['counsel', 'report', 'logo', 'winter', 'batch_report'].indexOf(openSrc) >= 0 ? openSrc : '';
       if (openQs.get('open') === 'pro') {
         setTimeout(function () {
-          /* pricing_open 규칙 그대로, 출처를 counsel/report/logo/winter로 남긴다 */
+          /* pricing_open 규칙 그대로, 출처를 counsel/report/logo/winter/batch_report로 남긴다 */
           openModal(state.proSrc || 'link');
           try {
             window.dataLayer = window.dataLayer || [];

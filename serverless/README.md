@@ -19,6 +19,7 @@ serverless/
 | `POST /confirm` | 토스 결제 승인(`/v1/payments/confirm`) → 이용권 코드 발급 |
 | `POST /license` | 다른 기기에서 이용권 코드 검증 → Pro 만료일 반환 |
 | `POST /reply` | 학부모 카톡 AI 맞춤 답장(OpenAI `gpt-4o-mini`) → `{ ok, reply, mode: 'ai' }` · 메모는 저장하지 않음 |
+| `POST /batch-report` | 학기말 일괄 평가 문구(OpenAI `gpt-4o-mini`) → `{ ok, items:[{id,text}], mode: 'ai' }` · 원생 1~10명씩, 이름은 `[학생N]` 토큰만 받음 · 메모는 저장하지 않음 |
 
 ### `POST /reply` — 학부모 카톡 AI 맞춤 답장
 
@@ -31,6 +32,16 @@ serverless/
 - AI 호출이 실패(`AI_FAILED`·`AI_TIMEOUT`·`AI_UNREACHABLE`·`AI_EMPTY`)해도 프론트엔드가 템플릿으로 폴백하므로
   서버 오류는 502/504와 코드로만 알린다(내부 사유는 서버 로그에만).
 - `GET /health`의 `aiMode`는 `on`/`off`로 키 설정 여부만 보여준다(키 원문은 내보내지 않음).
+
+### `POST /batch-report` — 학기말 일괄 평가 문구
+
+- 입력: `{ tone, students: [{ id, notes }], licenseCode }`
+  - `tone`: `warm`(따뜻하게) · `pro`(전문적으로) · `key`(핵심만)
+  - 한 요청에 최대 10명(`id` 1~99, `notes` 300자까지). `batch-report.html`이 30명을 8명씩 나눠 보낸다.
+  - **원생 이름은 프론트엔드가 기기 안에서 `[학생1]`·`[학생2]` 토큰으로 가린 뒤에만 보내고, 이름 필드 자체를 보내지 않는다.**
+  - 본문 24KB 제한, IP당 10분에 12회(유효한 이용권 코드가 있으면 40회) 요청 제한.
+- 응답: `{ ok:true, items:[{ id, text }], mode:'ai' }` — 요청된 원생별 학기말 평가 문구.
+- `OPENAI_API_KEY`가 없거나 AI 호출이 실패해도 프론트엔드가 자체 폴백 문장(원생마다 문장 구조가 다른 템플릿)으로 채운다.
 
 - **결제 금액은 이 파일의 `PRICES`가 기준**입니다. 브라우저에서 금액을 조작해도 표와 다르면 승인하지 않습니다.
   (`monthly` 4,900원 / `yearly` 49,000원 — `index.html`의 `data-toss-amount`와 같아야 합니다.)
