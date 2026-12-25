@@ -452,7 +452,7 @@ function batchHonorificAfter(honorific) {
   const H = BATCH_HONORIFICS[normalizeBatchHonorific(honorific)];
   return H.self ? '님' : ' ' + H.word;
 }
-const BATCH_MAX_ATTEMPTS = 3;
+const BATCH_MAX_ATTEMPTS = 4;
 
 async function batchReportHelper(request, env) {
   const { tooLarge, body } = await readJsonLimited(request, BATCH_MAX_BODY);
@@ -508,7 +508,7 @@ async function batchReportHelper(request, env) {
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
         body: JSON.stringify({
           model: env.OPENAI_MODEL || BATCH_MODEL,
-          temperature: 0.8,
+          temperature: attempt === 0 ? 0.7 : 0.55,
           max_tokens: BATCH_MAX_OUT_TOKENS,
           response_format: { type: 'json_object' },
           messages: [
@@ -590,7 +590,8 @@ function buildBatchUserPrompt({ students, toneLabel, honorific, retryNote }) {
   const honName = H.self ? '[학생N]님' : ('[학생N] ' + H.word);
   const lines = ['[말투] ' + toneLabel, '[학생 호칭] ' + honName, '[원생 목록]'];
   for (const s of students) {
-    lines.push('id ' + s.id + ' — [학생' + s.id + '] 메모: ' + s.notes);
+    const nums = [...new Set(s.notes.match(/\d+/g) || [])];
+    lines.push('id ' + s.id + ' — [학생' + s.id + '] 메모: ' + s.notes + (nums.length ? '  / 필수 숫자(아라비아 숫자 그대로 반드시 포함): ' + nums.join(', ') : ''));
   }
   lines.push('');
   lines.push('위 원생 전원의 학기말 평가 문구를 규칙에 맞게 만들어 JSON으로만 출력하세요.');
@@ -661,6 +662,17 @@ function collectBatchViolations(items, students, honorific) {
 }
 
 const BATCH_CAUSE_WORDS = ['긴장', '떨림', '떨려', '떨었', '컨디션', '컨디', '연습 부족', '연습이 부족', '연습량이 부족', '연습량 부족', '가족 행사', '경조사', '시험', '여행', '아파서', '병원', '성격', '재능 없', 'ADHD', '집중력이 부족', '바빠서', '바쁜'];
+/* 메모에서 반드시 지켜야 할 숫자 — 마디 수·횟수·손가락 번호·분·개처럼 결과를 좌우하는 수치 */
+function batchRequiredNumbers(notes) {
+  const out = [];
+  const re = /(\d+(?:\s*[·,]\s*\d+)*)\s*(?:마디|번|회|분|개|장|쪽|%|퍼센트)/g;
+  let m;
+  while ((m = re.exec(String(notes || ''))) !== null) {
+    const parts = m[1].match(/\d+/g) || [];
+    for (const x of parts) { if (!out.includes(x)) out.push(x); }
+  }
+  return out;
+}
 function batchViolation(text, notes, honorific) {
   const t = String(text || '');
   const n = String(notes || '');
@@ -673,11 +685,11 @@ function batchViolation(text, notes, honorific) {
   if (H.self) { if (!/\[학생\d+\]님/.test(t)) return 'NO_HONORIFIC'; }
   else if (!t.includes(H.word)) return 'NO_HONORIFIC';
   // 수치·마디·손가락 번호 보존
-  const nums = n.match(/\d+/g) || [];
+  const nums = batchRequiredNumbers(n);
   for (const num of nums) { if (!t.includes(num)) return 'MISSING_NUMBER:' + num; }
-  // "모름" 항목을 전제로 한 연습 조언 금지
+  // "모름" 항목을 전제로 한 연습 조언 금지 (집에서·가정에서·연습량 등에 한정)
   if (/모름|모르|미상|확인\s*안|알\s*수\s*없/.test(n)) {
-    if (/연습/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) return 'UNKNOWN_PRACTICE';
+    if (/(집에서|가정에서|방학|매일|연습량|연습\s*시간|연습한\s*양)[^.!?\n]{0,24}연습|연습[^.!?\n]{0,16}(더\s*해|늘려|시작)/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) return 'UNKNOWN_PRACTICE';
   }
   // 반대 의미 왜곡 금지
   if (/묻힘|묻힌|묻혀|묻히|가려|안\s*들리/.test(n) && /돋보/.test(t)) return 'REVERSED_MEANING';
@@ -689,17 +701,30 @@ function batchViolation(text, notes, honorific) {
 }
 
 function buildBatchRetryNote(violations) {
-  const reasons = [...new Set(violations.map((v) => String(v.reason).split(':')[0]))];
   const map = {
     SELF_INTRO: '학생 본인이 되어 "[학생N]입니다"처럼 자기소개하지 마세요. 선생님이 학부모님께 보내는 문장입니다.',
     ADDRESS_STUDENT: '학생에게 직접 말하거나 "[학생N]!", "[학생N]아"처럼 부르지 마세요.',
     NO_HONORIFIC: '문장에 지정된 호칭([학생N] 어머님/아버님/학부모님/님)을 반드시 넣으세요.',
-    MISSING_NUMBER: '메모에 적힌 숫자·마디 수·손가락 번호를 아라비아 숫자 그대로 모두 포함하세요.',
     UNKNOWN_PRACTICE: '메모에 "모름"이라고 적힌 항목을 전제로 연습을 권하지 마세요.',
     REVERSED_MEANING: '메모의 문제점을 반대 의미의 긍정어(예: 묻힘→돋보임)로 바꾸지 마세요.',
     CAUSE: '메모에 없는 원인(긴장·연습 부족·컨디션 등)을 추측하지 마세요.',
   };
-  return '이전 초안에서 다음 규칙 위반이 발견되었습니다: ' + reasons.map((r) => map[r] || r).join(' / ') + ' 위반한 원생의 문장을 다시 써 주세요.';
+  const byId = new Map();
+  for (const v of violations) {
+    if (!byId.has(v.id)) byId.set(v.id, []);
+    byId.get(v.id).push(String(v.reason));
+  }
+  const parts = [];
+  for (const [id, rs] of byId) {
+    const lines = [];
+    for (const r of rs) {
+      if (r.indexOf('MISSING_NUMBER:') === 0) lines.push('숫자 ' + r.split(':')[1] + ' 누락 — 아라비아 숫자 그대로 반드시 포함');
+      else if (r.indexOf('CAUSE:') === 0) lines.push('메모에 없는 원인 "' + r.split(':')[1] + '" 추측 금지');
+      else lines.push(map[r] || r);
+    }
+    parts.push('id ' + id + ' — ' + lines.join(' / '));
+  }
+  return '이전 초안에서 다음 규칙 위반이 발견되었습니다. 위반한 원생의 문장을 다시 쓰세요. [' + parts.join(' | ') + ']';
 }
 
 function cleanBatchText(raw) {
