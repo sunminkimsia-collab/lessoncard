@@ -790,7 +790,7 @@
             <div class="stat s-present"><span>출석</span><b id="statPresent">0</b><small>회</small></div>
             <div class="stat s-absent"><span>결석</span><b id="statAbsent">0</b><small>회</small></div>
             <div class="stat s-makeup"><span>보강</span><b id="statMakeup">0</b><small>회</small></div>
-            <div class="stat s-left"><span>잔여</span><b id="statLeft">–</b><small id="statLeftUnit">회</small></div>
+            <div class="stat s-left"><span>잔여</span><b id="statLeft">0</b><small id="statLeftUnit">회</small></div>
           </div>
           <p class="stat-note" id="statNote">잔여 회차 = 월 회차 − (출석 + 보강)</p>
 
@@ -1476,10 +1476,11 @@
     byId('statPresent').textContent = c.p;
     byId('statAbsent').textContent = c.a;
     byId('statMakeup').textContent = c.m;
-    byId('statLeft').textContent = hasLeft ? left : '–';
+    byId('statLeft').textContent = hasLeft ? String(left) : '0';
+    byId('statLeftUnit').textContent = '회';
     byId('statNote').textContent = cur
       ? (qty ? '잔여 회차 = 월 회차(' + qty + '회) − (출석 ' + c.p + ' + 보강 ' + c.m + ')'
-             : '학생을 추가할 때 월 회차를 정하면 잔여 회차가 자동으로 계산돼요.')
+             : '월 회차가 아직 정해지지 않았어요 · 잔여 회차 0회로 표시되는 중이에요. 학생을 다시 추가할 때 월 회차를 정하면 잔여 회차가 자동으로 계산돼요.')
       : '학생을 선택하면 이번 달 출석·결석·보강·잔여 회차가 자동으로 집계돼요.';
 
     var grid = byId('calGrid');

@@ -295,6 +295,10 @@
 
   .br-res-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
   .br-res-foot .btn{min-width:200px}
+  .br-stale-note{margin:0 0 12px;padding:10px 13px;border-radius:12px;background:#FDF3F0;border:1px solid rgba(168,69,47,.28);color:#8C3B27;font-size:12.5px;font-weight:600;line-height:1.55}
+  .br-stale-note[hidden]{display:none}
+  .br-results.is-stale .br-item{opacity:.56}
+  .br-results.is-stale .br-text{filter:grayscale(.25)}
   .br-foot-note{margin:0;font-size:11.6px;color:var(--muted);text-align:center;line-height:1.55}
 
   /* ── 토스트 ─────────────────────────────────────────────── */
@@ -432,6 +436,8 @@
         <button class="btn btn-primary btn-sm" id="brCopyAllTop" type="button">전체 복사</button>
       </div>
 
+      <p class="br-stale-note" id="brStaleNote" role="status" hidden>명단이나 말투가 바뀌었어요 — [다시 만들기]를 누르면 새 내용으로 다시 만들어 드려요. 그전까지 복사 버튼은 잠겨 있어요.</p>
+
       <ol class="br-list" id="brList"></ol>
 
       <!-- ── 4명 이상 → 잠금 안내 카드 ─────────────────── -->
@@ -502,6 +508,19 @@
   var LS_PLAN = 'lessoncard.plan.v1';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
   var LS_LICENSE = 'lessoncard.license.v1';
+  var LS_HONORIFIC = 'lessoncard.honorific.v1';   // index.html의 학생 호칭 설정과 공유
+  var HONORIFIC_WORDS = { mother: '어머님', father: '아버님', parent: '학부모님', self: '님' };
+  function honorificKey() {
+    var v = lsGet(LS_HONORIFIC);
+    return HONORIFIC_WORDS[v] ? v : 'mother';
+  }
+  function honorificWord(k) { return HONORIFIC_WORDS[honorificKey()] || '어머님'; }
+  function honorificWho(name, key) {
+    var n = String(name || '').trim();
+    key = key || honorificKey();
+    if (key === 'self') return n ? (n + '님') : '수강생님';
+    return n ? (n + ' ' + HONORIFIC_WORDS[key]) : '학부모님';
+  }
   var BETA_OPEN = false;
   var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
 
@@ -526,11 +545,12 @@
   var resMetaEl = document.getElementById('brResMeta');
   var copyAllTop = document.getElementById('brCopyAllTop');
   var copyAllBottom = document.getElementById('brCopyAllBottom');
+  var staleNote = document.getElementById('brStaleNote');
   var planChip = document.getElementById('planChip');
   var toast = document.getElementById('toast');
   var toastText = document.getElementById('toastText');
 
-  var state = { tone: 'warm', busy: false, results: [], locked: 0, count: 0, mode: '' };
+  var state = { tone: 'warm', busy: false, results: [], locked: 0, count: 0, mode: '', stale: false, genInput: '', genTone: '' };
 
   /* ══════════════════════════════════════════════════════════
      유틸 — 저장소 · GA4 · 토스트
@@ -655,7 +675,7 @@
       if (tail === '과' || tail === '와') return word + (bat ? '과' : '와');
       return word + tail;
     });
-    return fillName(s, name);
+    return fillName(s, name).replace(/\{h\}/g, honorificWho(name));
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -762,7 +782,7 @@
     var opts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tone: tone, students: students, licenseCode: lsGet(LS_LICENSE) || '' })
+      body: JSON.stringify({ tone: tone, students: students, licenseCode: lsGet(LS_LICENSE) || '', honorific: honorificKey() })
     };
     if (ctrl) {
       opts.signal = ctrl.signal;
@@ -793,12 +813,11 @@
   var FALLBACK = {
     warm: {
       greet: [
-        '학부모님, 안녕하세요.',
-        '학부모님, 한 학기 동안 수업을 함께해 주셔서 감사해요.',
-        '안녕하세요, 학부모님!',
-        '학부모님, 12월도 잘 마무리하고 계시죠?',
-        '어머니, 안녕하세요 :)',
-        '학부모님, 학기말 인사 드려요.',
+        '{h}, 안녕하세요.',
+        '{h}, 한 학기 동안 수업을 함께해 주셔서 감사해요.',
+        '{h}, 안녕하세요!',
+        '{h}, 12월도 잘 마무리하고 계시죠?',
+        '{h}, 학기말 인사 드려요.',
         '안녕하세요! 한 학기 동안 정말 수고 많으셨어요.'
       ],
       posOpen: [
@@ -863,13 +882,13 @@
     },
     pro: {
       greet: [
-        '학부모님, 안녕하세요. 이번 학기 {n}의 수업을 정리해 안내드려요.',
-        '학부모님, 한 학기 동안 {n}의 레슨을 함께해 주셔서 감사합니다.',
-        '학부모님, 학기말 {n}의 피아노 수업 피드백을 드립니다.',
-        '안녕하세요, 학부모님. 이번 학기 {n}의 수업을 정리해 드려요.',
-        '학부모님, 이번 학기 {n}의 학습 내용을 간단히 정리해 드립니다.',
-        '학부모님, 수업 시간에 지켜본 {n}의 성장 포인트를 나눠 드려요.',
-        '학부모님, 학기말을 맞아 {n}의 수업을 점검해 보았습니다.'
+        '{h}, 안녕하세요. 이번 학기 {n}의 수업을 정리해 안내드려요.',
+        '{h}, 한 학기 동안 {n}의 레슨을 함께해 주셔서 감사합니다.',
+        '{h}, 학기말 {n}의 피아노 수업 피드백을 드립니다.',
+        '{h}, 안녕하세요. 이번 학기 {n}의 수업을 정리해 드려요.',
+        '{h}, 이번 학기 {n}의 학습 내용을 간단히 정리해 드립니다.',
+        '{h}, 수업 시간에 지켜본 {n}의 성장 포인트를 나눠 드려요.',
+        '{h}, 학기말을 맞아 {n}의 수업을 점검해 보았습니다.'
       ],
       posOpen: [
         '이번 학기 가장 두드러진 점은 \'{p}\'입니다.',
@@ -933,39 +952,39 @@
     },
     key: {
       keyBoth: [
-        '학부모님, {n}의 이번 학기 핵심은 \'{p}\'입니다. 다음 학기는 \'{m}\'을 다듬어 가겠습니다.',
+        '{h}, {n}의 이번 학기 핵심은 \'{p}\'입니다. 다음 학기는 \'{m}\'을 다듬어 가겠습니다.',
         '{n}: 이번 학기 가장 큰 성장은 \'{p}\'. 보완할 점은 \'{m}\'입니다.',
         '한 학기 동안 {n}은 \'{p}\'이 돋보였습니다. 다음 학기에는 \'{m}\'을 함께 연습합니다.',
         '학기말 한 줄 요약 — {n}은 \'{p}\'이 강점이고, \'{m}\'은 다음 학기 과제입니다.',
         '{n} 이번 학기: \'{p}\'. 다음 학기 목표: \'{m}\'.',
-        '학부모님, 한 학기 동안 {n}의 \'{p}\'이 컸습니다. 다음 학기에는 \'{m}\'을 챙기겠습니다.',
+        '{h}, 한 학기 동안 {n}의 \'{p}\'이 컸습니다. 다음 학기에는 \'{m}\'을 챙기겠습니다.',
         '{n}의 학기말 요약입니다. 강점은 \'{p}\', 다음 학기에는 \'{m}\'을 보완합니다.'
       ],
       keyPos: [
-        '학부모님, {n}의 이번 학기 핵심은 \'{p}\'입니다. 이 흐름을 다음 학기에도 이어 가겠습니다.',
+        '{h}, {n}의 이번 학기 핵심은 \'{p}\'입니다. 이 흐름을 다음 학기에도 이어 가겠습니다.',
         '{n}: 이번 학기 가장 큰 성장은 \'{p}\'. 다음 학기에도 이 장점을 살려 지도하겠습니다.',
         '한 학기 동안 {n}은 \'{p}\'이 돋보였습니다. 다음 학기에는 한 단계 더 나아가겠습니다.',
         '학기말 한 줄 요약 — {n}의 가장 큰 강점은 \'{p}\'입니다.',
         '{n} 이번 학기: \'{p}\'. 다음 학기에는 이 강점을 더 넓혀 가겠습니다.',
-        '학부모님, 한 학기 동안 {n}의 \'{p}\'이 컸습니다. 다음 학기에도 기대해 주세요.',
+        '{h}, 한 학기 동안 {n}의 \'{p}\'이 컸습니다. 다음 학기에도 기대해 주세요.',
         '{n}의 학기말 요약입니다. 강점은 \'{p}\'입니다.'
       ],
       keyNeg: [
-        '학부모님, 이번 학기 {n}은 수업에 잘 참여해 주었습니다. 다음 학기에는 \'{m}\'을 함께 다듬어 가겠습니다.',
+        '{h}, 이번 학기 {n}은 수업에 잘 참여해 주었습니다. 다음 학기에는 \'{m}\'을 함께 다듬어 가겠습니다.',
         '{n}: 다음 학기 목표는 \'{m}\'을 해결하는 것입니다.',
         '한 학기 동안 {n}은 수업에 꾸준히 참여했습니다. 다음 학기에는 \'{m}\'을 함께 연습합니다.',
         '학기말 한 줄 요약 — {n}의 다음 학기 과제는 \'{m}\'입니다.',
         '{n} 다음 학기 목표: \'{m}\'. 꾸준히 함께 연습하겠습니다.',
-        '학부모님, 다음 학기에는 {n}의 \'{m}\'을 챙겨 지도하겠습니다.',
+        '{h}, 다음 학기에는 {n}의 \'{m}\'을 챙겨 지도하겠습니다.',
         '{n}의 학기말 요약입니다. 다음 학기에는 \'{m}\'을 보완합니다.'
       ],
       keyNone: [
-        '학부모님, {n}은 한 학기 동안 수업에 성실히 참여했습니다. 다음 학기에도 함께해요.',
+        '{h}, {n}은 한 학기 동안 수업에 성실히 참여했습니다. 다음 학기에도 함께해요.',
         '{n}: 이번 학기 동안 꾸준히 수업을 따라왔습니다. 다음 학기에도 잘 부탁드립니다.',
         '한 학기 동안 {n}의 수업 태도가 좋았습니다. 다음 학기에도 이 흐름을 이어 가겠습니다.',
         '학기말 한 줄 요약 — {n}은 이번 학기 수업을 착실히 잘 따라왔습니다.',
         '{n} 이번 학기: 수업에 꾸준히 참여했습니다. 다음 학기에도 함께해요.',
-        '학부모님, 한 학기 동안 {n}은 잘 따라와 주었습니다. 감사합니다.',
+        '{h}, 한 학기 동안 {n}은 잘 따라와 주었습니다. 감사합니다.',
         '{n}의 학기말 요약입니다. 이번 학기 동안 참 성실하게 수업에 참여했습니다.'
       ]
     }
@@ -1030,6 +1049,7 @@
       try { input.focus(); } catch (e) {}
       return;
     }
+    var genInput = input.value;
     var capped = parsed.slice(0, BR_PRO_MAX);
     var pro = isProActive();
     var count = capped.length;
@@ -1041,7 +1061,12 @@
     state.results = [];
     state.locked = lockedCount;
     state.count = count;
+    state.stale = false;
+    state.genInput = genInput;
+    state.genTone = tone;
     resultsEl.hidden = true;
+    resultsEl.classList.remove('is-stale');
+    if (staleNote) staleNote.hidden = true;
     lockEl.hidden = true;
     listEl.innerHTML = '';
     setBusy(true, '학기말 평가를 만들고 있어요…');
@@ -1089,6 +1114,7 @@
       state.mode = mode;
       setBusy(false);
       paintResults();
+      refreshStale();
       saveLastResult();
       trackEvent('batch_report_generate', { count: count, free_count: freeCount, locked_count: lockedCount, tone: tone, mode: mode });
       if (lockedCount > 0) trackEvent('batch_report_pro_gate', { count: count, locked_count: lockedCount });
@@ -1138,6 +1164,24 @@
 
     resultsEl.hidden = false;
     goBtn.textContent = '다시 만들기';
+    applyStaleUi();
+  }
+
+  /* 입력 명단·말투가 바뀌면 이전 결과를 그대로 복사하지 못하게 잠근다 */
+  function resultsMatchInputs() {
+    return !!state.results.length && input.value === state.genInput && state.tone === state.genTone;
+  }
+  function applyStaleUi() {
+    var stale = !!state.results.length && !!state.stale;
+    resultsEl.classList.toggle('is-stale', stale);
+    if (staleNote) staleNote.hidden = !stale;
+    copyAllTop.disabled = stale;
+    copyAllBottom.disabled = stale;
+    Array.prototype.forEach.call(listEl.querySelectorAll('.br-copy'), function (b) { b.disabled = stale; });
+  }
+  function refreshStale() {
+    state.stale = !!state.results.length && !resultsMatchInputs();
+    applyStaleUi();
   }
 
   /* ── 만든 결과 저장 · 복원 (결제 페이지 갔다 와도 그대로) ─────────
@@ -1196,6 +1240,9 @@
     state.locked = Number(stored.lockedCount) || 0;
     state.count = Number(stored.count) || (state.results.length + state.locked);
     state.mode = stored.mode || 'template';
+    state.genInput = input.value;
+    state.genTone = state.tone;
+    state.stale = false;
     Array.prototype.forEach.call(document.querySelectorAll('.br-chip'), function (b) {
       var on = b.getAttribute('data-tone') === state.tone;
       b.classList.toggle('is-on', on);
@@ -1276,6 +1323,7 @@
   }
 
   function copyOne(btn, i) {
+    if (state.stale) { showToast('명단이나 말투가 바뀌었어요 · [다시 만들기]를 먼저 눌러 주세요'); return; }
     var r = state.results[i];
     if (!r) return;
     copyText(r.text).then(function (ok) {
@@ -1292,6 +1340,7 @@
 
   function copyAll() {
     if (!state.results.length) return;
+    if (state.stale) { showToast('명단이나 말투가 바뀌었어요 · [다시 만들기]를 먼저 눌러 주세요'); return; }
     var text = state.results.map(function (r) { return r.name + '\n' + r.text; }).join('\n\n');
     copyText(text).then(function (ok) {
       trackEvent('batch_report_copy_all', { count: state.results.length, copied: !!ok });
@@ -1303,13 +1352,14 @@
   /* ══════════════════════════════════════════════════════════
      이벤트
      ══════════════════════════════════════════════════════════ */
-  input.addEventListener('input', function () { hideAlert(); updateCount(); dropStoredIfStale(); });
+  input.addEventListener('input', function () { hideAlert(); updateCount(); dropStoredIfStale(); refreshStale(); });
 
   exampleBtn.addEventListener('click', function () {
     input.value = BR_SAMPLE;
     hideAlert();
     updateCount();
     dropStoredIfStale();
+    refreshStale();
     trackEvent('batch_report_example_click', { count: 3 });
     try { input.focus(); } catch (e) {}
   });
@@ -1322,6 +1372,7 @@
         b.classList.toggle('is-on', on);
         b.setAttribute('aria-checked', on ? 'true' : 'false');
       });
+      refreshStale();
     });
   });
 
@@ -1360,6 +1411,7 @@
   window.addEventListener('pageshow', function () {
     updatePlanChip(); updateCount();
     restoreLastResult();            // 결제 페이지에서 뒤로/앞으로 돌아온 경우(bfcache 포함) 그대로 복원
+    refreshStale();
   });
 
   /* ══════════════════════════════════════════════════════════
