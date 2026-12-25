@@ -23,14 +23,16 @@ serverless/
 
 ### `POST /reply` — 학부모 카톡 AI 맞춤 답장
 
-- 입력: `{ situation, direction, tone, memo, hasName, licenseCode }`
-  - `memo` 최대 500자. **학생 이름은 프론트엔드(counsel.html)가 기기 안에서 `[학생]`으로 마스킹한 뒤에만 보내고, 이름 입력칸 값 자체는 보내지 않는다**(`hasName` 불리언만).
+- 입력: `{ situation, direction, tone, memo, hasName, auto, licenseCode }`
+  - `memo` 최대 500자. **학생 이름은 프론트엔드(counsel.html)가 기기 안에서 `[학생]`으로 마스킹한 뒤에만 보내고, 이름 입력칸 값 자체를 보내지 않는다**(`hasName` 불리언만).
+  - `auto: true`면 사용자가 대응 방향을 직접 고르지 않고 메시지에서 자동으로 추정해 넘긴 요청이다. 서버는 `absence`+`refuse`를 `check`(일정 확인)로 내리고, 프롬프트에 “확정되지 않은 자동 추정 방향”으로 표시한다.
   - 본문 4KB 제한, IP당 10분에 20회(유효한 이용권 코드가 있으면 60회) 요청 제한.
 - 환경변수 `OPENAI_API_KEY`(선택): **없으면** `503 { ok:false, code:'NO_AI_KEY', message:'AI 키 미설정' }`을 돌려주고, "
   프론트엔드가 기존 72개 템플릿으로 자동 폴백한다. 키 값은 절대 프론트엔드·깃에 넣지 않는다.
   - (선택) `OPENAI_MODEL` — 기본값 `gpt-4o-mini`.
 - AI 호출이 실패(`AI_FAILED`·`AI_TIMEOUT`·`AI_UNREACHABLE`·`AI_EMPTY`)해도 프론트엔드가 템플릿으로 폴백하므로
   서버 오류는 502/504와 코드로만 알린다(내부 사유는 서버 로그에만).
+- `AI_UNSAFE`: 프롬프트를 무시하고 메시지에 없는 사유(`가족 행사`·`시험`·`여행`·`병결` 등)나 “원칙상 보강이 불가능하다” 같은 학원 규정 단정이 응답에 남으면 그 응답을 버리고 502로 돌려보낸다(프론트는 안전한 기본 문장으로 폴백).
 - `GET /health`의 `aiMode`는 `on`/`off`로 키 설정 여부만 보여준다(키 원문은 내보내지 않음).
 
 ### `POST /batch-report` — 학기말 일괄 평가 문구
