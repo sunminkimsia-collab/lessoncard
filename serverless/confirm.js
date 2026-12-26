@@ -755,6 +755,19 @@ function batchInventedNumber(text, notes) {
   }
   return '';
 }
+/* 교사용 메모("이전 수업과 비교 불가" 등)를 중간에서 잘라 붙인 조각까지 잡는다 —
+   '이전/지난 수업' 문맥을 뺀 핵심 조각(예: '비교불가', '비교할수없')의 4글자 창이 그대로 나타나면 노출로 본다. */
+function batchMetaFragmentLeak(text, notes) {
+  const m = String(notes || '').match(/(?:이전|지난|전)\s*(?:수업|기록)?\s*(?:과|와)?\s*비교\s*(?:가\s*)?(?:불가|어려|안\s*됨|되지\s*않|힘들)|비교할\s*수\s*없/);
+  if (!m) return false;
+  const flat = (s) => String(s || '').replace(/\s+/g, '');
+  const core = flat(m[0]).replace(/^(?:이전|지난|전)(?:수업|기록)?(?:과|와)?/, '');
+  const body = flat(text);
+  for (let i = 0; i + 4 <= core.length; i++) {
+    if (body.includes(core.slice(i, i + 4))) return true;
+  }
+  return false;
+}
 /* 한 원생 문장에서 걸린 위반을 모두 모임으로 돌려준다 — 재시도 안내에 빠짐 없이 넣기 위해서 */
 function batchViolations(text, notes, honorific) {
   const t = String(text || '');
@@ -792,7 +805,7 @@ function batchViolations(text, notes, honorific) {
   }
   // 교사용 메모('이전 수업과 비교 불가' 등) 노출·비교 과장 금지
   if (BATCH_META_NOTE_RE.test(n)) {
-    if (BATCH_META_LEAK_RE.test(t)) v.push('META_NOTE_LEAK');
+    if (BATCH_META_LEAK_RE.test(t) || batchMetaFragmentLeak(t, n)) v.push('META_NOTE_LEAK');
     if (BATCH_META_EXAGGERATE_RE.test(t)) v.push('META_EXAGGERATE');
   }
   // 학생에게 쓰는 '-시-' 과잉 높임 금지 (호칭이 '본인(성인)'일 때만 수강생 본인 존대 유지)
