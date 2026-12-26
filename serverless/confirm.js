@@ -606,6 +606,11 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
     '1-3. 메모에 적힌 숫자·마디 수·손가락 번호·연습 횟수·기간(예: "4마디→16마디", "3·4번", "3주째")은 말투와 관계없이(특히 "핵심만"에서도) 절대 생략하지 말고 아라비아 숫자 그대로 포함하세요. 숫자를 다른 숫자로 바꾸거나 "네 마디"처럼 한글로 바꾸지 마세요.',
     '1-4. 메모에 "모름"이라고 적힌 항목은 전제로 삼아 조언하지 마세요. 예를 들어 "집에서 연습한 양은 모름"이라고 했으면 "집에서 더 연습해 보세요"처럼 쓰지 말고, 그 항목은 언급하지 말거나 확인이 필요하다고만 쓰세요.',
     '1-5. 메모의 문제점·아쉬운 점(크다·묻힌다·멈춘다·틀린다 등)을 반대 의미의 긍정어(예: "묻힌다"→"돋보인다")로 뒤집거나 왜곡하지 마세요. 사실은 사실대로 담백하게 적고, 다음 수업에서 다듬을 방향만 부드럽게 적으세요. 메모에 없는 원인(긴장·떨림·연습 부족·컨디션·성격·재능 등)을 절대 추측하지 마세요.',
+    '1-6. 횟수·일수·진도(예: "1회", "4회", "3주째", "16마디")는 반드시 원문의 시제와 의미(이미 진행한 완료 vs 앞으로 예정)를 그대로 보존하세요. "이번 달 첫 수업 1회", "1회 진행"처럼 이미 진행한 수업을 가리키는 말을 "앞으로 1회 더 수업", "추가 수업 진행", "다음에 또 한 번" 같은 미래의 약속·예정으로 절대 바꾸지 마세요. 원문에 없는 향후 수업 횟수·일정·약속을 지어내지 마세요.',
+    '1-7. 원문에 "이전 수업과 비교 불가", "비교 어려움", "이전 기록 없음"처럼 선생님이 적어 둔 교사용 메모·제약이 있으면, 그 문장을 평가 본문에 그대로 옮기거나 잘라 붙이지 말고 의미만 반영하세요. 이때는 "늘었다", "발전했다", "향상됐다", "이전보다 많이 늘었다", "지난번보다 크게 좋아졌다" 같은 성장·비교 과장을 쓰지 말고, 지금 확인된 관찰 사실(예: "8분쉼표를 정확히 지켰어요")만 담백하게 서술하세요.',
+    '1-8. 받는 분은 학부모님(어머님·아버님·학부모님)이고 서술 대상은 학생입니다. 학생에게 "-시-" 높임을 쓰지 마세요(예: "초견이 빠르셔서" ✗ → "초견이 빨라요" ○, "연습을 잘 하셔서" ✗ → "연습을 잘해요" ○). 단, 호칭이 "본인(성인)"일 때만 수강생 본인에게 존댓말을 쓰세요.',
+    '1-9. 원문에 없는 숫자(마디 수·횟수·손가락 번호·분 등)를 새로 지어내지 마세요. 원문에 "16마디까지 성공"만 있으면 "4마디씩" 같은 숫자를 만들지 말고, "16마디까지 성공"을 잘 못 치는 것처럼 왜곡하지도 말고 사실 그대로 긍정적으로 서술하세요.',
+    '1-10. "꾸준한 지도 부탁드립니다", "앞으로 지도해 주세요", "가정에서 가르쳐 주세요"처럼 선생님이 할 일을 학부모에게 떠넘기는 표현은 쓰지 마세요. 지도는 선생님이 주체가 되어 "레슨에서 차근차근 지도하겠습니다"처럼 쓰고, 부모님께 부탁할 일은 "집에서는 가볍게 응원해 주세요" 정도로만 하세요.',
     '2. 메모의 문구를 그대로 옮기지 말고, 선생님이 그 아이를 직접 가르치며 쓴 듣기 좋은 문장으로 자연스럽게 풀어 쓰세요. 번역체·중복·어순이 꼬인 어색한 문장 없이 매끄러운 한국어로 다듬으세요.',
     '3. 부족한 점·교정이 필요한 점은 아이를 낙인찍는 말(성격, 재능 없음, ADHD 같은 표현) 없이, 앞으로 함께 연습할 방향으로 부드럽게 표현하세요.',
     '4. 학생을 부를 때는 반드시 "[학생1]", "[학생2]" 같은 토큰만 쓰세요. 실제 이름을 지어내지 말고, 토큰 뒤에는 받침에 맞는 조사를 자연스럽게 붙여도 됩니다(예: "[학생1]은", "[학생1]이", "[학생1]의"). 토큰은 그 학생의 id와 같은 번호를 쓰세요.',
@@ -623,7 +628,12 @@ function buildBatchUserPrompt({ students, toneLabel, honorific, retryNote }) {
   const lines = ['[말투] ' + toneLabel, '[학생 호칭] ' + honName, '[원생 목록]'];
   for (const s of students) {
     const nums = [...new Set(s.notes.match(/\d+/g) || [])];
-    lines.push('id ' + s.id + ' — [학생' + s.id + '] 메모: ' + s.notes + (nums.length ? '  / 필수 숫자(아라비아 숫자 그대로 반드시 포함): ' + nums.join(', ') : ''));
+    const hints = [];
+    if (BATCH_META_NOTE_RE.test(s.notes)) hints.push('교사용 메모(비교 불가류) 포함 — 본문에 그대로 옮기지 말고 비교·성장 과장 금지');
+    if (BATCH_FIRST_LESSON_RE.test(s.notes)) hints.push('이미 진행한 첫 수업 단계 — 한 학기 전체의 성장처럼 쓰지 말고 오늘 확인된 사실만');
+    lines.push('id ' + s.id + ' — [학생' + s.id + '] 메모: ' + s.notes
+      + (nums.length ? '  / 필수 숫자(아라비아 숫자 그대로 반드시 포함, 원문에 없는 숫자는 새로 만들지 말 것): ' + nums.join(', ') : '')
+      + (hints.length ? '  / 참고: ' + hints.join('; ') : ''));
   }
   lines.push('');
   lines.push('위 원생 전원의 학기말 평가 문구를 규칙에 맞게 만들어 JSON으로만 출력하세요.');
@@ -692,8 +702,7 @@ function collectBatchViolations(items, students, honorific) {
   for (const it of items) {
     const st = map.get(it.id);
     if (!st) continue;
-    const reason = batchViolation(it.text, st.notes, honorific);
-    if (reason) out.push({ id: it.id, reason });
+    for (const reason of batchViolations(it.text, st.notes, honorific)) out.push({ id: it.id, reason });
   }
   return out;
 }
@@ -710,31 +719,89 @@ function batchRequiredNumbers(notes) {
   }
   return out;
 }
-function batchViolation(text, notes, honorific) {
+/* ── 추가 가드: 미래 횟수 약속 왜곡 · 교사용 메모 노출 · 학생 과잉 높임 · 없는 숫자 창작 · 지도 책임 전가 ── */
+const BATCH_META_NOTE_RE = /비교\s*(?:가\s*)?(?:불가|어려|안\s*됨|되지\s*않|힘들)|비교할\s*수\s*없|(?:이전|지난|전)\s*(?:수업|기록)\s*(?:이|가)?\s*없/;
+const BATCH_FIRST_LESSON_RE = /(?:첫\s*(?:수업|레슨)|처음\s*(?:하는|시작하는|받는)?\s*(?:수업|레슨)|첫\s*등원)/;
+const BATCH_META_LEAK_RE = /비교\s*(?:가\s*)?(?:불가|어려|안\s*됨|되지\s*않|힘들)|비교할\s*수\s*없|(?:이전|지난)\s*수업과\s*비교/;
+const BATCH_META_EXAGGERATE_RE = /(?:이전|지난(?:번)?|전)\s*(?:수업)?\s*(?:보다|에\s*비해|대비)|(?:늘었|늘어났|발전했|발전된|발전을|발전이|향상됐|향상되었|향상될|향상이|성장했|성장한|성장을|성장이|많이\s*좋아|크게\s*좋아|놀랍게|눈에\s*띄게)/;
+const BATCH_FUTURE_MEMO_RE = /(?:앞으로|추후|향후|추가\s*(?:로|수업|진행|레슨|보강)|더\s*(?:수업|진행|레슨|보강)|예정|계획|남은\s*(?:수업|회차|\d)|주\s*\d+\s*(?:회|번)|매주|격주|다음\s*(?:달|학기|주)[^.!?\n]{0,10}(?:수업|레슨|\d+\s*(?:회|번)))/;
+const BATCH_FUTURE_PATTERNS = [
+  /(?:앞으로|추후|향후|다음\s*(?:달|주|번|차시|학기))[^.!?\n]{0,12}(?:\d+\s*(?:회|번|차시)|(?:한|두|세|네|다섯)\s*(?:번|회))/,
+  /(?:\d+\s*(?:회|번|차시)|(?:한|두|세|네|다섯)\s*(?:번|회))\s*(?:더|이상)[^.!?\n]{0,10}(?:수업|레슨|진행|보강)/,
+  /(?:추가(?:로)?|더)\s*\d+\s*(?:회|번|차시)/,
+  /(?:추가|더)\s*(?:수업|레슨|보강)[^.!?\n]{0,10}(?:진행|하겠|드리겠|할\s*예정|예정)/,
+  /\d+\s*(?:회|번|차시)\s*(?:추가|이상)[^.!?\n]{0,8}(?:수업|레슨|진행|보강)/,
+];
+/* 학생에게 쓰는 '-시-' 과잉 높임 (호칭이 '본인(성인)'일 때는 검사하지 않는다) */
+const BATCH_STUDENT_SI_RE = new RegExp('(?:' + [
+  '빠르', '느리', '좋으', '좋아하', '싫어하', '잘하', '못하', '틀리', '지키', '연습하', '연주하',
+  '집중하', '성실하', '정확하', '즐거워하', '즐기', '노력하', '배우', '익히', '따라오', '따라가', '따라와',
+  '이해하', '기억하', '표현하', '시작하', '끝내', '해내', '극복하', '성장하', '발전하', '향상되',
+  '늘', '늘어', '늘으', '자라', '자라나', '크', '어리', '귀여우', '예쁘', '밝으', '활발하', '적극적이',
+  '세심하', '차분하', '꼼꼼하', '재미있어하', '무서워하', '힘들어하', '기뻐하', '알아가', '깨우치',
+  '적응하', '도전하', '완주하', '성취하', '부지런하', '씩씩하', '참여하', '질문하', '대답하', '수줍', '낯가리',
+  '산만하', '소극적이', '보이', '화내', '떼쓰', '장난치', '조르', '투정하', '고집부리'
+].join('|') + ')(?:셔서|셨|시는|시고|시면|시며|시던|시지|십니다|시네요|시기를|시길|시기|실\\s*때)');
+const BATCH_ADVERB_SI_RE = /(?:잘|열심히|꾸준히|스스로|재밌게|즐겁게|성실히|정확히|꼼꼼히|차분히|적극적으로|열정적으로|밝게|힘차게)\s*하(?:셔서|셨|시는|시고|시면|시며|시던|시지|십니다|시네요|시기|시길|실\s*때)/;
+const BATCH_SUBJECT_HA_SI_RE = /(?:연습|숙제|레슨|수업|연주|악보|피아노)[^.!?\n]{0,5}하(?:셔서|셨|시는|시고|시면|시며|시던|시지|십니다|시네요)/;
+const BATCH_OFFLOAD_RE = /(?:지도\s*(?:를\s*)?(?:부탁|해\s*주(?!겠)|해주(?!겠))|(?:앞으로|계속|꾸준히|가정에서|집에서|학부모님(?:께서|이|께)|어머님(?:께서|이|께)|아버님(?:께서|이|께))[^.!?\n]{0,12}지도\s*해\s*주(?!겠)|(?:가정|집)에서\s*(?:도\s*)?[^.!?\n]{0,8}(?:가르쳐\s*(?:주|보)|지도\s*해\s*주(?!겠))|(?:어머님|아버님|학부모님)\s*(?:께|에게|이)\s*[^.!?\n]{0,10}지도)/;
+const BATCH_NUMBER_UNIT_RE = /(\d+)\s*(마디|회|번|분|개|장|쪽|차시|퍼센트|%)/g;
+function batchInventedNumber(text, notes) {
+  const have = new Set(String(notes || '').match(/\d+/g) || []);
+  const re = new RegExp(BATCH_NUMBER_UNIT_RE.source, 'g');
+  let m;
+  while ((m = re.exec(String(text || ''))) !== null) {
+    if (!have.has(m[1])) return m[1] + m[2];
+  }
+  return '';
+}
+/* 한 원생 문장에서 걸린 위반을 모두 모임으로 돌려준다 — 재시도 안내에 빠짐 없이 넣기 위해서 */
+function batchViolations(text, notes, honorific) {
   const t = String(text || '');
   const n = String(notes || '');
   const honKey = normalizeBatchHonorific(honorific);
   const H = BATCH_HONORIFICS[honKey];
+  const v = [];
   // 화자·호칭 — 자기소개·학생 호명 금지
   if (/(?:^|[.!?]\s*)(?:안녕하세요|안녕하십니까|안녕)[\s,.!~]*\[학생\d+\]\s*(?:입니다|이에요|예요|이랍니다)/.test(t) ||
-      /^\[학생\d+\]\s*(?:입니다|이에요|예요|이랍니다)/.test(t)) return 'SELF_INTRO';
-  if (/^(?:안녕하세요|안녕하십니까|안녕)[\s,.!~]*\[학생\d+\][\s,!~]/.test(t) || /\[학생\d+\][아야](?:[\s,!~]|$)/.test(t)) return 'ADDRESS_STUDENT';
-  if (H.self) { if (!/\[학생\d+\]님/.test(t)) return 'NO_HONORIFIC'; }
-  else if (!t.includes(H.word)) return 'NO_HONORIFIC';
+      /^\[학생\d+\]\s*(?:입니다|이에요|예요|이랍니다)/.test(t)) v.push('SELF_INTRO');
+  if (/^(?:안녕하세요|안녕하십니까|안녕)[\s,.!~]*\[학생\d+\][\s,!~]/.test(t) || /\[학생\d+\][아야](?:[\s,!~]|$)/.test(t)) v.push('ADDRESS_STUDENT');
+  if (H.self) { if (!/\[학생\d+\]님/.test(t)) v.push('NO_HONORIFIC'); }
+  else if (!t.includes(H.word)) v.push('NO_HONORIFIC');
   // 수치·마디·손가락 번호 보존
   const nums = batchRequiredNumbers(n);
-  for (const num of nums) { if (!t.includes(num)) return 'MISSING_NUMBER:' + num; }
+  for (const num of nums) { if (!t.includes(num)) v.push('MISSING_NUMBER:' + num); }
   // "모름" 항목을 전제로 한 연습 조언 금지 (집에서·가정에서·연습량 등에 한정)
   if (/모름|모르|미상|확인\s*안|알\s*수\s*없/.test(n)) {
-    if (/(집에서|가정에서|방학|매일|연습량|연습\s*시간|연습한\s*양)[^.!?\n]{0,24}연습|연습[^.!?\n]{0,16}(더\s*해|늘려|시작)/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) return 'UNKNOWN_PRACTICE';
+    if (/(집에서|가정에서|방학|매일|연습량|연습\s*시간|연습한\s*양)[^.!?\n]{0,24}연습|연습[^.!?\n]{0,16}(더\s*해|늘려|시작)/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) v.push('UNKNOWN_PRACTICE');
   }
   // 반대 의미 왜곡 금지 — '왼손 반주가 커서 멜로디가 묻힘'을 '왼손 반주가 돋보인다'처럼 뒤집은 경우만 잡는다
-  if (/묻힘|묻힌|묻혀|묻히|가려|안\s*들리/.test(n) && /(?:왼손|반주)[^.!?\n]{0,20}돋보|돋보[^.!?\n]{0,12}(?:왼손|반주)/.test(t)) return 'REVERSED_MEANING';
+  if (/묻힘|묻힌|묻혀|묻히|가려|안\s*들리/.test(n) && /(?:왼손|반주)[^.!?\n]{0,20}돋보|돋보[^.!?\n]{0,12}(?:왼손|반주)/.test(t)) v.push('REVERSED_MEANING');
   // 메모에 없는 원인 추측 금지
   for (const w of BATCH_CAUSE_WORDS) {
-    if (t.includes(w) && !n.includes(w)) return 'CAUSE:' + w;
+    if (t.includes(w) && !n.includes(w)) { v.push('CAUSE:' + w); break; }
   }
-  return '';
+  // 미래 횟수 약속 왜곡 금지 — 원문에 미래 약속 표현이 없는데 "앞으로 1회 더", "1회 더 수업", "추가로 2회" 같은 약속을 지어내면 차단
+  if (!BATCH_FUTURE_MEMO_RE.test(n)) {
+    for (const re of BATCH_FUTURE_PATTERNS) { if (re.test(t)) { v.push('FUTURE_COUNT'); break; } }
+  }
+  // 교사용 메모('이전 수업과 비교 불가' 등) 노출·비교 과장 금지
+  if (BATCH_META_NOTE_RE.test(n)) {
+    if (BATCH_META_LEAK_RE.test(t)) v.push('META_NOTE_LEAK');
+    if (BATCH_META_EXAGGERATE_RE.test(t)) v.push('META_EXAGGERATE');
+  }
+  // 학생에게 쓰는 '-시-' 과잉 높임 금지 (호칭이 '본인(성인)'일 때만 수강생 본인 존대 유지)
+  if (honKey !== 'self' && (BATCH_STUDENT_SI_RE.test(t) || BATCH_ADVERB_SI_RE.test(t) || BATCH_SUBJECT_HA_SI_RE.test(t))) v.push('STUDENT_HONORIFIC');
+  // 원문에 없는 숫자(마디·회·번 등) 창작 금지
+  const invented = batchInventedNumber(t, n);
+  if (invented) v.push('INVENTED_NUMBER:' + invented);
+  // 지도 책임 전가 표현 금지
+  if (BATCH_OFFLOAD_RE.test(t)) v.push('OFFLOAD_TEACHING');
+  return v;
+}
+/* 위반이 하나라도 있으면 첫 번째 사유를, 없으면 빈 문자열을 돌려준다 */
+function batchViolation(text, notes, honorific) {
+  return batchViolations(text, notes, honorific)[0] || '';
 }
 
 function buildBatchRetryNote(violations) {
@@ -745,6 +812,11 @@ function buildBatchRetryNote(violations) {
     UNKNOWN_PRACTICE: '메모에 "모름"이라고 적힌 항목을 전제로 연습을 권하지 마세요.',
     REVERSED_MEANING: '메모의 문제점을 반대 의미의 긍정어(예: 묻힘→돋보임)로 바꾸지 마세요.',
     CAUSE: '메모에 없는 원인(긴장·연습 부족·컨디션 등)을 추측하지 마세요.',
+    FUTURE_COUNT: '원문에 없는 향후 수업 횟수·약속("앞으로 1회 더", "1회 더 수업", "추가로 2회" 등)을 지어내지 마세요. 원문의 횟수("첫 수업 1회" 등)는 이미 진행한 사실 그대로만 쓰세요.',
+    META_NOTE_LEAK: '교사용 메모("이전 수업과 비교 불가" 등)를 평가 본문에 그대로 옮기거나 잘라 붙이지 말고 의미만 반영하세요.',
+    META_EXAGGERATE: '비교할 수 없는 메모입니다. "이전보다/지난번보다", "늘었다·발전했다·향상됐다·성장했다" 같은 비교·성장 과장 없이 확인된 관찰 사실만 담백하게 쓰세요.',
+    STUDENT_HONORIFIC: '받는 분(학부모님)에게만 존댓말을 쓰고, 학생을 서술할 때는 "-시-" 높임(예: "빠르셔서", "잘 하셔서")을 쓰지 마세요("빠르고", "잘하고"처럼).',
+    OFFLOAD_TEACHING: '"꾸준한 지도 부탁드립니다", "앞으로 지도해 주세요", "가정에서 가르쳐 주세요"처럼 지도를 학부모에게 떠넘기지 말고, "레슨에서 차근차근 지도하겠습니다"처럼 선생님이 주체가 되어 쓰세요.',
   };
   const byId = new Map();
   for (const v of violations) {
@@ -757,6 +829,7 @@ function buildBatchRetryNote(violations) {
     for (const r of rs) {
       if (r.indexOf('MISSING_NUMBER:') === 0) lines.push('숫자 ' + r.split(':')[1] + ' 누락 — 아라비아 숫자 그대로 반드시 포함');
       else if (r.indexOf('CAUSE:') === 0) lines.push('메모에 없는 원인 "' + r.split(':')[1] + '" 추측 금지');
+      else if (r.indexOf('INVENTED_NUMBER:') === 0) lines.push('원문에 없는 숫자 "' + r.split(':')[1] + '" 지어냄 — 원문에 있는 숫자만 그대로 쓰기');
       else lines.push(map[r] || r);
     }
     parts.push('id ' + id + ' — ' + lines.join(' / '));

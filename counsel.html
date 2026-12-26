@@ -523,6 +523,21 @@
   .rh-out-actions{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0 0}
   .rh-out-actions .copy-btn{flex:1 1 110px}
   .rh-out-actions .card-btn{flex:1.45 1 170px}
+  /* 입력이 바뀌어 이전 답장이 더 이상 현재 입력과 맞지 않을 때(stale) — 흐릿하게 표시하고 복사·미리보기를 잠근다 */
+  .rh-out.is-stale .rh-bubble{opacity:.42;filter:grayscale(.4)}
+  .rh-out.is-stale .rh-text{color:var(--muted)}
+  .rh-stale-note{
+    display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:9px 12px;border-radius:10px;
+    background:#FFF1EC;border:1px solid #F0C4B5;color:#9A3B26;
+    font-size:12.2px;font-weight:700;line-height:1.5;letter-spacing:-.01em;
+  }
+  .rh-stale-note[hidden]{display:none}
+  .rh-out-actions .copy-btn.is-disabled,
+  .rh-out-actions .card-btn.is-disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .rh-out-actions .copy-btn.is-disabled:hover,
+  .rh-out-actions .card-btn.is-disabled:hover{border-color:var(--line-2);color:var(--muted);background:#fff;box-shadow:none}
+  .rh-out-actions .copy-btn.is-disabled:active,
+  .rh-out-actions .card-btn.is-disabled:active{transform:none}
 
   /* ── 멘트·답장 → 카드 미리보기 모달 / Pro 안내 모달 ─────────── */
   .pv-modal{
@@ -772,6 +787,7 @@
             </div>
             <span class="rh-out-meta" id="rhOutMeta"></span>
           </div>
+          <p class="rh-stale-note" id="rhStaleNote" role="status" aria-live="polite" hidden><span aria-hidden="true">✏️</span><span>입력이 바뀌었어요. 새 답장을 만들어 주세요.</span></p>
           <div class="rh-bubble">
             <textarea class="rh-text" id="rhText" rows="4" aria-label="만들어진 답장 — 여기서 바로 고칠 수 있어요" spellcheck="false"></textarea>
           </div>
@@ -1364,6 +1380,7 @@
     try { localStorage.setItem(LS_HONORIFIC, key); } catch (e) {}
     renderHonorificUI();
     applyName();
+    rhCheckStale();
   }
   if (honRow) {
     honRow.addEventListener('click', function (ev) {
@@ -1382,6 +1399,7 @@
       honorific = normalizeHonorific(ev.newValue);
       renderHonorificUI();
       applyName();
+      rhCheckStale();
     }
   });
 
@@ -1428,6 +1446,7 @@
     nameInput.value = '';
     if (rhNameInput) rhNameInput.value = '';
     applyName();
+    rhCheckStale();
     nameInput.focus();
   });
 
@@ -1815,6 +1834,47 @@
   var rhCard = document.getElementById('rhCard');
   var rhLimit = document.getElementById('rhLimit');
 
+  /* ── 입력 스냅샷 — 답장을 만든 시점의 입력(받은 카톡·학생 이름·호칭·말투·상황·대응 방향)을 기억해,
+     그중 하나라도 바뀌면 이전 답장을 stale로 잠근다(흐릿 표시 + 안내 + 복사·카드 미리보기 차단) ── */
+  var rhSnap = '';
+  var rhStale = false;
+  var rhStaleNoteEl = document.getElementById('rhStaleNote');
+  function rhNormText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+  function rhSnapKey(o) {
+    return JSON.stringify([
+      rhNormText(o.memo), rhNormText(o.name), String(o.honorific || ''),
+      String(o.tone || ''), String(o.sit || ''), String(o.dir || '')
+    ]);
+  }
+  function rhInputSnap() {
+    return {
+      memo: rhMemo ? rhMemo.value : '',
+      name: rhNameInput ? rhNameInput.value : '',
+      honorific: honorific,
+      tone: rhTone, sit: rhSit, dir: rhDir
+    };
+  }
+  function rhApplyStale() {
+    if (!rhOut) return;
+    rhOut.classList.toggle('is-stale', !!rhStale);
+    if (rhStaleNoteEl) rhStaleNoteEl.hidden = !rhStale;
+    [rhCopy, rhCard].forEach(function (b) {
+      if (!b) return;
+      b.classList.toggle('is-disabled', !!rhStale);
+      /* 실제 disabled 속성을 쓰면 클릭 자체가 막혀 안내 토스트를 띄울 수 없어서, 잠금 상태를 data 속성으로 표시하고 클릭 핸들러에서 막는다 */
+      if (rhStale) b.setAttribute('data-stale-lock', 'true');
+      else b.removeAttribute('data-stale-lock');
+      if (rhStale) b.setAttribute('title', '입력이 바뀌었어요. 새 답장을 만들어 주세요.');
+      else b.removeAttribute('title');
+    });
+  }
+  function rhCheckStale() {
+    if (!rhSnap) return false;
+    var next = rhSnapKey(rhInputSnap()) !== rhSnap;
+    if (next !== rhStale) { rhStale = next; rhApplyStale(); }
+    return rhStale;
+  }
+
   function rhMonthKey() {
     var d = new Date();
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -1891,13 +1951,14 @@
       return false;
     };
     if (!t) return { sit: 'compare', dir: 'pace' };
+    /* 환불·해지·수업 중단·그만두기 — 결석·보강 단어가 섞여 있어도 '보강(당일 결석)'이 아니라 퇴원·정산 상담으로 잡는다 */
+    if (has(['환불', '해지', '중단', '그만', '그만두', '그만 둘', '관두', '퇴원', '탈퇴', '쉴래', '쉬고 싶', '하기 싫', '하기싫', '재미없', '재미가 없', '흥미'])) return { sit: 'quit', dir: 'consult' };
     if (has(['수강료', '학원비', '레슨비', '교습비', '할인', '형제', '자매', '등록비', '인상', '입금', '미납', '납부', '냈는데', '보냈는데'])) {
       var tdir = 'raise';
       if (has(['할인', '형제', '자매'])) tdir = 'discount';
       else if (has(['입금', '미납', '납부', '냈는데', '보냈는데'])) tdir = 'unpaid';
       return { sit: 'tuition', dir: tdir };
     }
-    if (has(['그만', '관두', '퇴원', '쉴래', '쉬고 싶', '하기 싫', '하기싫', '재미없', '재미가 없', '흥미'])) return { sit: 'quit', dir: 'consult' };
     if (has(['무례', '말대꾸', '버릇', '태도', '소리를 지', '대들', '존중', '싸가지', '화를 내', '화내', '험한 말', '막말'])) return { sit: 'attitude', dir: 'first' };
     if (has(['보강', '결석', '결근', '병결', '못 가', '못가', '못 갈', '못갈', '못 와', '못와', '못 올', '못올', '못 오', '못오', '아파', '아픈', '아프', '병원', '오늘 못', '오늘은 못', '오늘 쉴', '쉴게', '쉬어야', '쉬겠', '컨디션', '몸이 안', '몸이 좋지', '취소', '빠질', '빠져', '다른 날', '다른날', '일정 변경', '날짜 변경', '당일', '연기', '미룰', '미뤄'])) return { sit: 'absence', dir: 'check' };
     if (has(['연습', '숙제', '안 해', '안해', '게을', '게으', '집에서'])) return { sit: 'practice', dir: 'habit' };
@@ -2094,6 +2155,7 @@
     rhDir = rhDefaultDir(rhSit, rhMemo ? rhMemo.value : '');
     rhSelectChip(rhSitWrap, 'data-sit', rhSit);
     rhRenderDirs();
+    rhCheckStale();
     rhSaveDraftSoon();
   });
   if (rhDirWrap) {
@@ -2103,6 +2165,7 @@
       rhDir = b.getAttribute('data-dir');
       rhDirManual = true;
       rhSelectChip(rhDirWrap, 'data-dir', rhDir);
+      rhCheckStale();
       rhSaveDraftSoon();
     });
   }
@@ -2111,18 +2174,21 @@
     if (!b) return;
     rhTone = b.getAttribute('data-tone');
     rhSelectChip(rhToneWrap, 'data-tone', rhTone);
+    rhCheckStale();
     rhSaveDraftSoon();
   });
-  if (rhMemo) rhMemo.addEventListener('input', function () { rhSyncFromMemo(); rhSaveDraftSoon(); });
+  if (rhMemo) rhMemo.addEventListener('input', function () { rhSyncFromMemo(); rhCheckStale(); rhSaveDraftSoon(); });
 
   /* 이름은 위쪽 '학생 이름'(15선과 공용)과 같은 값을 쓴다 */
   rhNameInput.addEventListener('input', function () {
     nameInput.value = rhNameInput.value;
     applyName();
+    rhCheckStale();
     rhSaveDraftSoon();
   });
   nameInput.addEventListener('input', function () {
     rhNameInput.value = nameInput.value;
+    rhCheckStale();
     rhSaveDraftSoon();
   });
 
@@ -2142,7 +2208,6 @@
     once: { sit: 'absence', dir: 'once', tone: 'soft' },
     boundary: { sit: 'attitude', dir: 'first', tone: 'firm' }
   };
-
   function rhMetaText(sit, dir, tone) {
     return RH_SITS[sit] + ' · ' + rhDirLabel(sit, dir) + ' · ' + RH_TONES[tone];
   }
@@ -2153,6 +2218,11 @@
     if (rhAiBadge) rhAiBadge.hidden = !isAi;
     rhOut.hidden = false;
     rhLast = { sit: meta.sit, dir: meta.dir, tone: meta.tone, source: meta.source, ai: !!isAi };
+    /* 이 답장을 만든 시점의 입력 스냅샷 — 생성 중에 입력이 바뀐 경우까지 포함해 현재 입력과 다르면 바로 잠근다 */
+    rhSnap = meta.snap || rhSnapKey({ memo: rhMemo ? rhMemo.value : '', name: rhNameInput ? rhNameInput.value : '', honorific: honorific, tone: meta.tone, sit: meta.sit, dir: meta.dir });
+    rhStale = false;
+    rhApplyStale();
+    rhCheckStale();
     if (meta.consume !== false && !rhIsPro()) rhWriteUsed(rhReadUsed() + 1);
     rhRenderLeft();
     rhAutoGrow();
@@ -2191,6 +2261,7 @@
         reply: rhText ? rhText.value : '',
         outMeta: rhOutMeta ? rhOutMeta.textContent : '',
         ai: !!(rhAiBadge && !rhAiBadge.hidden),
+        snap: rhSnap || '',
         last: { sit: rhLast.sit, dir: rhLast.dir, tone: rhLast.tone, source: rhLast.source, ai: !!rhLast.ai }
       };
       counselDraftSet(COUNSEL_DRAFT_KEY, JSON.stringify(payload));
@@ -2228,6 +2299,12 @@
       if (rhOutMeta) rhOutMeta.textContent = d.outMeta || rhMetaText(rhLast.sit, rhLast.dir, rhLast.tone);
       if (rhAiBadge) rhAiBadge.hidden = !d.ai;
       rhOut.hidden = false;
+      /* 스냅샷 키가 저장된 입력과 다르면(예: 답장을 만든 뒤 입력을 고치고 나갔다 돌아온 경우) stale 상태를 유지한다.
+         결제 취소 후 복귀처럼 같은 입력이면 스냅샷이 일치해 그대로 복구된다. */
+      rhSnap = (typeof d.snap === 'string' && d.snap) ? d.snap : rhSnapKey(rhInputSnap());
+      rhStale = false;
+      rhApplyStale();
+      rhCheckStale();
       rhAutoGrow();
     }
     return true;
@@ -2247,11 +2324,17 @@
     var memo = opts.memo !== undefined ? opts.memo : rhMemo.value;
     var masked = rhMaskMemo(memo, name);
     var hasName = !!String(name || '').replace(/\s+/g, ' ').trim();
+    /* 스냅샷 키 — 실제로 답장을 만드는 데 쓴 입력값 기준(예시 답장은 메모·이름 칸과 무관하게 만들므로 현재 입력칸 기준) */
+    var snap = rhSnapKey({
+      memo: source === 'quick' ? (rhMemo ? rhMemo.value : '') : memo,
+      name: source === 'quick' ? (rhNameInput ? rhNameInput.value : '') : name,
+      honorific: honorific, tone: tone, sit: sit, dir: dir
+    });
 
     function useTemplate(isFallback, reason) {
       var text = rhBuildText(sit, dir, tone, name, memo);
       if (!text) return;
-      rhPaint(text, false, { sit: sit, dir: dir, tone: tone, source: source, consume: consume, text: rhMetaText(sit, dir, tone) });
+      rhPaint(text, false, { sit: sit, dir: dir, tone: tone, source: source, consume: consume, text: rhMetaText(sit, dir, tone), snap: snap });
       if (isFallback) {
         showToast('기본 맞춤 문장으로 작성했어요');
         trackEvent('reply_helper_ai_fallback', { situation: sit, direction: dir, tone: tone, source: source, reason: reason || 'unknown' });
@@ -2283,7 +2366,7 @@
       rhSetBusy(false);
       var text = rhRestoreName(String(data.reply || '').trim(), name);
       if (!text || text.length < 10) { useTemplate(true, 'EMPTY'); return; }
-      rhPaint(text, true, { sit: sit, dir: dir, tone: tone, source: source, consume: consume, text: rhMetaText(sit, dir, tone) });
+      rhPaint(text, true, { sit: sit, dir: dir, tone: tone, source: source, consume: consume, text: rhMetaText(sit, dir, tone), snap: snap });
       trackEvent('reply_helper_ai_ok', { situation: sit, direction: dir, tone: tone, source: source });
     }, function (err) {
       if (seq !== rhSeq) return;
@@ -2313,6 +2396,11 @@
       var d = RH_DEMOS[key];
       if (!d) return;
       trackEvent('reply_helper_quick_try', { example: key, situation: d.sit, direction: d.dir, tone: d.tone });
+      /* 예시 칩의 상황·방향·말투를 화면 상태에 반영해야 답장 스냅샷과 현재 입력이 어긋나지 않는다 */
+      rhSit = d.sit; rhDir = d.dir; rhTone = d.tone;
+      if (rhSitWrap) rhSelectChip(rhSitWrap, 'data-sit', rhSit);
+      rhRenderDirs();
+      rhSelectChip(rhToneWrap, 'data-tone', rhTone);
       rhRun({ sit: d.sit, dir: d.dir, tone: d.tone, source: 'quick', consume: false, name: '', memo: '', dirAuto: false });
     });
   });
@@ -2352,6 +2440,7 @@
   rhText.addEventListener('input', function () { rhAutoGrow(); rhSaveDraftSoon(); });
 
   rhCopy.addEventListener('click', function () {
+    if (rhCheckStale()) { showToast('입력이 바뀌었어요 · 새 답장을 만들어 주세요'); return; }
     var text = rhText.value;
     if (!text) return;
     var label = rhCopy.querySelector('.copy-label');
@@ -2374,6 +2463,7 @@
   });
 
   rhCard.addEventListener('click', function () {
+    if (rhCheckStale()) { showToast('입력이 바뀌었어요 · 새 답장을 만들어 주세요'); return; }
     var text = rhText.value.trim();
     if (!text) return;
     trackEvent('card_preview_click', { source: 'reply_helper', situation: rhLast.sit, direction: rhLast.dir, tone: rhLast.tone });
@@ -2451,6 +2541,7 @@
   rhRenderLeft();
   rhSyncFromMemo();
   rhRestoreDraft();
+  rhApplyStale();
 })();
 </script>
 
