@@ -571,6 +571,10 @@
   .honorific-row{display:flex;flex-wrap:wrap;gap:6px}
   .honorific-row .chip{font-size:12px;padding:5px 11px}
   .hint.is-max{color:#A8452F;font-weight:700}
+  .hint.is-trunc{color:#A8452F;font-weight:700}
+  .mission-warn{margin:7px 0 0;padding:8px 10px;border-radius:10px;background:#FDF3F0;border:1px solid rgba(168,69,47,.28);font-size:11.6px;line-height:1.55;color:#8C3B27;font-weight:600}
+  .mission-warn[hidden]{display:none}
+  .textarea.is-truncated{border-color:#D9A294;box-shadow:0 0 0 3px rgba(168,69,47,.10)}
 
   /* ── 결제 직전 요약 배너 (토스 결제창 뒤 모달 상단) ───────── */
   .checkout-summary{
@@ -1790,7 +1794,8 @@
 
         <div class="field" data-modes="lesson">
           <div class="label-row"><label for="mission">집에서 연습할 미션</label><span class="hint" id="missionCount">0 / 240</span></div>
-          <textarea class="textarea" id="mission" name="mission" rows="2" maxlength="240" placeholder="매일 15분, 오른손 8마디씩 메트로놈 60에 맞춰 연습하기"></textarea>
+          <textarea class="textarea" id="mission" name="mission" rows="2" aria-describedby="missionWarn" placeholder="매일 15분, 오른손 8마디씩 메트로놈 60에 맞춰 연습하기"></textarea>
+          <p class="mission-warn" id="missionWarn" role="status" hidden>240자까지만 들어가서 마지막 부분이 잘렸어요. 문장 끝이 어색하지 않은지 확인해 주세요.</p>
           <div class="mission-presets">
             <div class="mp-head">
               <span class="mp-title">자주 쓰는 문구 <em>누르면 바로 입력</em></span>
@@ -8783,7 +8788,8 @@
   var CUSTOM_TAG_MAX = 20;                           // 탭별 저장해 두는 직접 입력 태그 수
   var CUSTOM_TAG_MAX_CHARS = 20;                     // 입력창 maxlength와 같다
   var LS_MISSION_PHRASES = 'lessoncard.missionPhrases.v1';
-  var MISSION_MAX_CHARS = 240;     // textarea maxlength와 같다 — 긴 미션도 카드에 그대로 담는다
+  var MISSION_MAX_CHARS = 240;     // 긴 미션도 카드에 그대로 담되, 넘치면 잘린 부분을 알려 준다
+  var MISSION_TRUNC_MSG = '240자까지만 들어가서 마지막 부분이 잘렸어요. 문장 끝이 어색하지 않은지 확인해 주세요.';
   var MISSION_MAX_PHRASES = 20;
   var LS_MISSION_MAX_WARNED = false;
   var LS_HONORIFIC = 'lessoncard.honorific.v1';
@@ -8990,6 +8996,8 @@
     warmAuto: true,         // true면 태그·미션을 고쳐 만든 문장(입력이 바뀌면 자동으로 다시 맞춤)
     warmStale: false,       // 직접 고친 문장을 두고 입력이 바뀐 상태(복사 버튼 잠금)
     honorific: 'mother',    // 학생 호칭 — mother(어머님) · father(아버님) · parent(학부모님) · self(본인·성인)
+    missionTruncated: false, // 연습 미션이 240자를 넘어 잘린 직후인지 — 경고 표시를 붙인다
+    missionTruncatedLen: 0,  // 잘리기 전 원문 길이
     theme: DEFAULT_THEME,
     set: 'clean',
     recitalStyle: DEFAULT_RECITAL_STYLE,
@@ -9198,11 +9206,7 @@
       els.tagCount.textContent = '잘하고 있는 ' + state.tags.length + '/' + MAX_TAGS +
         ' · 함께 연습 ' + state.improveTags.length + '/' + MAX_TAGS;
     }
-    if (els.missionCount) {
-      var mLen = els.mission ? els.mission.value.length : 0;
-      els.missionCount.textContent = mLen + ' / ' + MISSION_MAX_CHARS + (mLen >= MISSION_MAX_CHARS ? ' · 최대 글자수예요' : '');
-      els.missionCount.classList.toggle('is-max', mLen >= MISSION_MAX_CHARS);
-    }
+    syncMissionCounter();
     els.noteCount.textContent = els.note.value.length + ' / 260';
     if (els.coachNoteCount && els.coachNote) els.coachNoteCount.textContent = els.coachNote.value.length + ' / 160';
     if (els.billDatesCount) els.billDatesCount.textContent = els.billDates.value.length + ' / 90';
@@ -9213,6 +9217,42 @@
       els.programCount.textContent = lines + ' / 8줄';
     }
     updateBillTotal();
+  }
+
+  function syncMissionCounter() {
+    if (!els.missionCount) return;
+    var mLen = els.mission ? els.mission.value.length : 0;
+    var max = mLen >= MISSION_MAX_CHARS;
+    var trunc = !!state.missionTruncated;
+    els.missionCount.textContent = mLen + ' / ' + MISSION_MAX_CHARS + (trunc ? ' · 끝이 잘렸어요' : (max ? ' · 최대 글자수예요' : ''));
+    els.missionCount.classList.toggle('is-max', max);
+    els.missionCount.classList.toggle('is-trunc', trunc);
+  }
+
+  /* 240자를 넘게 붙여 넣거나 입력해 잘렸을 때 — 카운터·인라인 안내·토스트로 알린다.
+     240자 이하로 줄이거나 다시 정상 편집하면 경고를 해제한다. */
+  function setMissionTruncated(on, origLen) {
+    state.missionTruncated = !!on;
+    state.missionTruncatedLen = on ? (origLen || 0) : 0;
+    if (els.missionWarn) els.missionWarn.hidden = !on;
+    if (els.mission) els.mission.classList.toggle('is-truncated', !!on);
+    syncMissionCounter();
+  }
+
+  function clampMissionInput() {
+    var el = els.mission;
+    if (!el) return false;
+    var raw = String(el.value || '');
+    if (raw.length > MISSION_MAX_CHARS) {
+      var cut = raw.slice(0, MISSION_MAX_CHARS);
+      el.value = cut;
+      try { if (document.activeElement === el) el.setSelectionRange(cut.length, cut.length); } catch (e) {}
+      setMissionTruncated(true, raw.length);
+      toast(MISSION_TRUNC_MSG);
+      return true;
+    }
+    if (state.missionTruncated) setMissionTruncated(false);
+    return false;
   }
 
   function subjectById(id) {
@@ -9923,11 +9963,18 @@
     set('studio', d.studio);
     set('teacher', d.teacher);
     set('student', d.student);
-    if (Object.prototype.hasOwnProperty.call(d, 'honorific')) setHonorific(d.honorific, { silent: true, syncWarm: false });
+    /* 호칭은 lessoncard.honorific.v1(전용 키, 상담 페이지와 공유)이 기준이다.
+       오래된 초안의 호칭이 방금 고른 값(상담 페이지에서 바꾼 값 포함)을 되돌리지 않게,
+       전용 키가 비어 있을 때만 초안 값을 쓴다. */
+    if (!safeGet(LS_HONORIFIC) && Object.prototype.hasOwnProperty.call(d, 'honorific')) setHonorific(d.honorific, { silent: true, syncWarm: false });
     set('date', d.date || todayISO());
     set('session', d.session);
     set('piece', d.piece);
     set('mission', d.mission);
+    state.missionTruncated = false;
+    state.missionTruncatedLen = 0;
+    if (els.missionWarn) els.missionWarn.hidden = true;
+    if (els.mission) els.mission.classList.remove('is-truncated');
     set('note', d.note);
     set('coachNote', d.coachNote);
     // 레슨비 정산
@@ -11217,7 +11264,14 @@
     }
     var name = els.student ? els.student.value.trim() : '';
     var content = lessonContentCheck();
-    if (name && content.any) return true;
+    if (name && content.any) {
+      /* 저장은 막지 않되, 잘린 미션을 아직 고치지 않았으면 한 번 더 알린다 */
+      if (state.mode === 'lesson' && state.missionTruncated) {
+        if (els.missionWarn) els.missionWarn.hidden = false;
+        toast(MISSION_TRUNC_MSG);
+      }
+      return true;
+    }
     toast('학생 이름과 오늘 수업 내용을 입력하면 저장할 수 있어요');
     if (!name) {
       if (els.student) { try { els.student.focus(); } catch (e) {} }
@@ -12413,6 +12467,7 @@
     els.session.value = '';
     els.piece.value = '';
     els.mission.value = '';
+    setMissionTruncated(false);
     els.note.value = '';
     els.coachNote.value = '';
     state.tags = [];
@@ -12553,7 +12608,7 @@
      'customTag', 'addTagBtn', 'exampleBtn', 'resetBtn', 'chipWrap',
      'tagTabs', 'notePresets', 'noteCustomChips', 'noteAddToggle', 'noteAddRow', 'noteNewPhrase', 'noteAddBtn',
      'missionPresets', 'missionAddToggle', 'missionAddRow', 'missionNewPhrase', 'missionAddBtn',
-     'tagCount', 'missionCount', 'noteCount', 'coachNoteCount', 'autosaveText',
+     'tagCount', 'missionCount', 'missionWarn', 'noteCount', 'coachNoteCount', 'autosaveText',
      'studentChips', 'saveRecordBtn', 'logoPick', 'logoRemove', 'logoInput',
      'logoThumb', 'logoInfoText', 'toastAction',
      'guardian', 'billPeriod', 'billDue', 'billSpec', 'billDates', 'billTuition',
@@ -12578,18 +12633,12 @@
       if (!els[k]) return;
       els[k].addEventListener('input', function () {
         markCardCreated();
+        if (k === 'mission') clampMissionInput();
         if (k === 'note') { syncNotePresetState(); syncNoteCustomState(); }
         if (k === 'mission') syncMissionPresetState();
         if (k === 'billNote' || k === 'recitalNote') syncPresetStates();
         syncCounters();
         if (k === 'student' || k === 'piece' || k === 'mission' || k === 'note') syncWarmOnInput();
-        if (k === 'mission') {
-          var mMax = els.mission.value.length >= MISSION_MAX_CHARS;
-          if (mMax && !els.mission._maxWarn) {
-            els.mission._maxWarn = true;
-            toast('연습 미션은 ' + MISSION_MAX_CHARS + '자까지 카드에 그대로 들어가요');
-          } else if (!mMax) { els.mission._maxWarn = false; }
-        }
         scheduleRender();
         clearTimeout(els[k]._saveT);
         els[k]._saveT = setTimeout(saveDraft, 500);
@@ -12663,7 +12712,18 @@
         els.student.focus();
         return;
       }
-      if (persistStudent(false)) recordHistory(readData());
+      if (persistStudent(false)) {
+        recordHistory(readData());
+        if (state.missionTruncated) {
+          toast('저장했어요 · 연습 미션 끝이 240자에서 잘렸어요. 문장 끝을 확인해 주세요', {
+            label: '미션 확인',
+            run: function () {
+              if (!els.mission) return;
+              try { els.mission.focus(); els.mission.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            }
+          });
+        }
+      }
     });
 
     els.logoPick.addEventListener('click', function () {
@@ -12705,11 +12765,19 @@
         setHonorific(b.getAttribute('data-honorific'));
       });
     }
+    // 상담 페이지(counsel.html) 등 다른 탭에서 호칭을 바꿔도 같은 값을 유지한다
+    window.addEventListener('storage', function (ev) {
+      if (ev && ev.key === LS_HONORIFIC) {
+        var next = normalizeHonorific(ev.newValue);
+        if (next !== state.honorific) setHonorific(next);
+      }
+    });
     // 연습 미션이 최대 글자수에 닿았을 때 더 입력하려 하면 친절히 알려 준다
     if (els.mission) {
       els.mission.addEventListener('beforeinput', function (ev) {
         if (!ev || !ev.inputType || ev.inputType.indexOf('insert') !== 0) return;
         var el = els.mission;
+        if (ev.inputType === 'insertFromPaste' || ev.inputType === 'insertFromDrop') return;   // 붙여넣기는 아래 input 처리에서 잘림 안내로
         var selLen = Math.abs((el.selectionEnd || 0) - (el.selectionStart || 0));
         if (el.value.length - selLen >= MISSION_MAX_CHARS) {
           toast('연습 미션은 ' + MISSION_MAX_CHARS + '자까지예요 · 지금이 최대 글자수예요');

@@ -264,6 +264,20 @@
   .name-clear:hover{background:var(--surface-2);color:var(--ink-2)}
   .name-hint{margin:0;font-size:12.2px;color:var(--muted);line-height:1.5}
   .name-hint b{color:var(--gold-deep);font-weight:700}
+  /* ── 받는 분 호칭 선택 (레슨카드 index.html 과 같은 키를 쓴다) ── */
+  .hon-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line-2)}
+  .hon-label{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .hon-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .hon-chip{
+    display:inline-flex;align-items:center;height:36px;padding:0 14px;
+    font-family:inherit;font-size:12.8px;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
+    background:#fff;border:1px solid var(--line-2);border-radius:999px;cursor:pointer;
+    transition:border-color .15s ease,background .15s ease,color .15s ease;
+  }
+  .hon-chip:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFCF7}
+  .hon-chip.is-on{background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-deep);font-weight:700}
+  .hon-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .hon-hint{margin:0;flex:1 1 100%;font-size:11.8px;color:var(--muted);line-height:1.5}
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:14px 0 0;border-top:1px dashed var(--line-2)}
   .filter-btn{
     display:inline-flex;align-items:center;gap:6px;
@@ -791,6 +805,17 @@
           <p class="name-hint" id="nameHint">이름을 넣으면 멘트 속 <b>○○</b> 자리에 바로 들어가요. 비워 두면 <b>○○</b> 그대로예요.</p>
         </div>
 
+        <div class="hon-row">
+          <span class="hon-label" id="honorificLabel">받는 분 호칭</span>
+          <div class="hon-chips" id="honorificRow" role="radiogroup" aria-labelledby="honorificLabel">
+            <button class="hon-chip is-on" type="button" role="radio" aria-checked="true" data-honorific="mother">어머님</button>
+            <button class="hon-chip" type="button" role="radio" aria-checked="false" data-honorific="father">아버님</button>
+            <button class="hon-chip" type="button" role="radio" aria-checked="false" data-honorific="parent">학부모님</button>
+            <button class="hon-chip" type="button" role="radio" aria-checked="false" data-honorific="self">본인(성인)</button>
+          </div>
+          <p class="hon-hint" id="honorificHint">고른 호칭이 상담 멘트 15선과 카톡 답장 도우미에 함께 쓰여요.</p>
+        </div>
+
         <div class="filters" role="group" aria-label="상황 카테고리 필터">
           <button class="filter-btn is-on" type="button" data-filter="all" aria-pressed="true">전체 <span class="cnt">15</span></button>
           <button class="filter-btn" type="button" data-filter="new" aria-pressed="false">신규·이탈 방어 <span class="cnt">3</span></button>
@@ -821,7 +846,7 @@
               <h3>신규 등록 상담할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님은 나중에 ○○이가 피아노로 어떤 걸 할 수 있게 되면 ‘피아노 배우길 참 잘했다’ 싶으실 것 같으세요?”">“학부모님은 나중에 ○○이가 피아노로 어떤 걸 할 수 있게 되면 ‘피아노 배우길 참 잘했다’ 싶으실 것 같으세요?”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님은 나중에 ○○이가 피아노로 어떤 걸 할 수 있게 되면 ‘피아노 배우길 참 잘했다’ 싶으실 것 같으세요?”" data-self-template="“○○님은 나중에 피아노로 어떤 걸 할 수 있게 되면 ‘피아노 배우길 참 잘했다’ 싶으실 것 같으세요?”">“학부모님은 나중에 ○○이가 피아노로 어떤 걸 할 수 있게 되면 ‘피아노 배우길 참 잘했다’ 싶으실 것 같으세요?”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">신규 상담에서 학부모가 미래의 아이 모습을 그려 보게 되는 질문</p>
             <div class="m-actions">
@@ -843,7 +868,7 @@
               <h3>아이의 진도가 느리다고 걱정할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 예전에는 한 번 틀리면 처음부터 다시 쳤는데 요즘은 틀린 곳만 스스로 짚어 다시 해 보려고 해요. 그런 태도가 참 반가워요. 이제 스스로 어디를 어떻게 연습해야 하는지 알기 시작한 거예요.”">“학부모님, 예전에는 한 번 틀리면 처음부터 다시 쳤는데 요즘은 틀린 곳만 스스로 짚어 다시 해 보려고 해요. 그런 태도가 참 반가워요. 이제 스스로 어디를 어떻게 연습해야 하는지 알기 시작한 거예요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 예전에는 한 번 틀리면 처음부터 다시 쳤는데 요즘은 틀린 곳만 스스로 짚어 다시 해 보려고 해요. 그런 태도가 참 반가워요. 이제 스스로 어디를 어떻게 연습해야 하는지 알기 시작한 거예요.”" data-self-template="“○○님, 예전에는 한 번 틀리면 처음부터 다시 쳤는데 요즘은 틀린 곳만 스스로 짚어 다시 해 보려고 해요. 그런 태도가 참 반가워요. 이제 스스로 어디를 어떻게 연습해야 하는지 알기 시작한 거예요.”">“학부모님, 예전에는 한 번 틀리면 처음부터 다시 쳤는데 요즘은 틀린 곳만 스스로 짚어 다시 해 보려고 해요. 그런 태도가 참 반가워요. 이제 스스로 어디를 어떻게 연습해야 하는지 알기 시작한 거예요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">진도의 '속도'가 아니라 '태도'가 달라진 순간을 보여 주는 멘트</p>
             <div class="m-actions">
@@ -865,7 +890,7 @@
               <h3>우리 아이가 소질이 있냐고 물을 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“같은 곡을 조금 다르게 두 번 쳐 보면, ○○이가 두 번째 연주에서 느낌이 다르다는 걸 자기 말로 표현하곤 해요. 그 차이를 듣고 자기 말로 풀어내는 게 참 인상적이에요.”">“같은 곡을 조금 다르게 두 번 쳐 보면, ○○이가 두 번째 연주에서 느낌이 다르다는 걸 자기 말로 표현하곤 해요. 그 차이를 듣고 자기 말로 풀어내는 게 참 인상적이에요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“같은 곡을 조금 다르게 두 번 쳐 보면, ○○이가 두 번째 연주에서 느낌이 다르다는 걸 자기 말로 표현하곤 해요. 그 차이를 듣고 자기 말로 풀어내는 게 참 인상적이에요.”" data-self-template="“같은 곡을 조금 다르게 두 번 쳐 보면, 두 번째 연주에서 느낌이 다르다는 걸 말로 표현하곤 해요. 그 차이를 듣고 말로 풀어내는 게 참 인상적이에요.”">“같은 곡을 조금 다르게 두 번 쳐 보면, ○○이가 두 번째 연주에서 느낌이 다르다는 걸 자기 말로 표현하곤 해요. 그 차이를 듣고 자기 말로 풀어내는 게 참 인상적이에요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">'소질'을 추상적으로 말하지 않고 구체적인 장면으로 보여 주는 멘트</p>
             <div class="m-actions">
@@ -887,7 +912,7 @@
               <h3>집에서 연습을 안 한다고 할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님도 매일 연습하라고 말씀하시기 힘드시죠? 이번 주는 제가 아이와 연습할 분량을 직접 정해 볼게요. 했는지도 제가 챙길 테니까, 학부모님은 연습 때문에 스트레스받지 않으셔도 돼요.”">“학부모님도 매일 연습하라고 말씀하시기 힘드시죠? 이번 주는 제가 아이와 연습할 분량을 직접 정해 볼게요. 했는지도 제가 챙길 테니까, 학부모님은 연습 때문에 스트레스받지 않으셔도 돼요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님도 매일 연습하라고 말씀하시기 힘드시죠? 이번 주는 제가 아이와 연습할 분량을 직접 정해 볼게요. 했는지도 제가 챙길 테니까, 학부모님은 연습 때문에 스트레스받지 않으셔도 돼요.”" data-self-template="“집에서 매일 연습하는 게 쉽지 않으시죠? 이번 주는 제가 연습할 분량을 직접 정해 볼게요. 했는지도 제가 챙길 테니까, 연습 때문에 스트레스받지 않으셔도 돼요.”">“학부모님도 매일 연습하라고 말씀하시기 힘드시죠? 이번 주는 제가 아이와 연습할 분량을 직접 정해 볼게요. 했는지도 제가 챙길 테니까, 학부모님은 연습 때문에 스트레스받지 않으셔도 돼요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">학부모의 부담을 먼저 덜어 주고, 선생님이 맡겠다고 말하는 멘트</p>
             <div class="m-actions">
@@ -909,7 +934,7 @@
               <h3>아이가 자신감이 없을 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“예전에는 틀리면 제 눈치를 먼저 봤는데 요즘은 스스로 다시 해 보겠다고 나서요. 오늘은 학부모님께 이 얘기를 제일 먼저 해 드리고 싶었어요.”">“예전에는 틀리면 제 눈치를 먼저 봤는데 요즘은 스스로 다시 해 보겠다고 나서요. 오늘은 학부모님께 이 얘기를 제일 먼저 해 드리고 싶었어요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“예전에는 틀리면 제 눈치를 먼저 봤는데 요즘은 스스로 다시 해 보겠다고 나서요. 오늘은 학부모님께 이 얘기를 제일 먼저 해 드리고 싶었어요.”" data-self-template="“예전에는 틀리면 제 눈치를 먼저 봤는데 요즘은 스스로 다시 해 보겠다고 나서요. 오늘은 이 얘기를 제일 먼저 직접 해 드리고 싶었어요.”">“예전에는 틀리면 제 눈치를 먼저 봤는데 요즘은 스스로 다시 해 보겠다고 나서요. 오늘은 학부모님께 이 얘기를 제일 먼저 해 드리고 싶었어요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">작은 변화 하나를 학부모에게 '오늘 제일 전하고 싶었던 얘기'로 건네는 멘트</p>
             <div class="m-actions">
@@ -931,7 +956,7 @@
               <h3>다른 아이와 비교하는 학부모에게</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 다른 아이와 비교하지 않으셔도 돼요. ○○이가 처음 왔을 때와 지금을 떠올려 보면 저도 깜짝 놀랄 만큼 달라졌거든요. 매일 보는 저도 이렇게 많이 달라진 줄 몰랐더라고요.”">“학부모님, 다른 아이와 비교하지 않으셔도 돼요. ○○이가 처음 왔을 때와 지금을 떠올려 보면 저도 깜짝 놀랄 만큼 달라졌거든요. 매일 보는 저도 이렇게 많이 달라진 줄 몰랐더라고요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 다른 아이와 비교하지 않으셔도 돼요. ○○이가 처음 왔을 때와 지금을 떠올려 보면 저도 깜짝 놀랄 만큼 달라졌거든요. 매일 보는 저도 이렇게 많이 달라진 줄 몰랐더라고요.”" data-self-template="“○○님, 다른 회원과 비교하지 않으셔도 돼요. 처음 오셨을 때와 지금을 떠올려 보면 저도 깜짝 놀랄 만큼 달라지셨거든요. 매일 보는 저도 이렇게 많이 달라진 줄 몰랐더라고요.”">“학부모님, 다른 아이와 비교하지 않으셔도 돼요. ○○이가 처음 왔을 때와 지금을 떠올려 보면 저도 깜짝 놀랄 만큼 달라졌거든요. 매일 보는 저도 이렇게 많이 달라진 줄 몰랐더라고요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">남이 아니라 '우리 아이의 처음과 지금'을 보여 주는 멘트</p>
             <div class="m-actions">
@@ -953,7 +978,7 @@
               <h3>연습을 못 해서 학원 보내기 민망하다고 할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 그런 날도 편하게 보내 주세요. 연습이 안 됐으면 왜 안 됐는지 저와 같이 찾아봐야죠. 잘 쳐 오는 날에만 레슨이 필요한 건 아니잖아요.”">“학부모님, 그런 날도 편하게 보내 주세요. 연습이 안 됐으면 왜 안 됐는지 저와 같이 찾아봐야죠. 잘 쳐 오는 날에만 레슨이 필요한 건 아니잖아요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 그런 날도 편하게 보내 주세요. 연습이 안 됐으면 왜 안 됐는지 저와 같이 찾아봐야죠. 잘 쳐 오는 날에만 레슨이 필요한 건 아니잖아요.”" data-self-template="“○○님, 그런 날도 편하게 오세요. 연습이 안 됐으면 왜 안 됐는지 저와 같이 찾아봐야죠. 잘 쳐 오는 날에만 레슨이 필요한 건 아니잖아요.”">“학부모님, 그런 날도 편하게 보내 주세요. 연습이 안 됐으면 왜 안 됐는지 저와 같이 찾아봐야죠. 잘 쳐 오는 날에만 레슨이 필요한 건 아니잖아요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">학부모가 아이를 데려오는 일을 '죄송한 일'이 아니라고 말해 주는 멘트</p>
             <div class="m-actions">
@@ -975,7 +1000,7 @@
               <h3>아이가 그만두고 싶다고 할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 혹시 ○○이가 피아노의 어떤 부분이 싫어졌는지 이야기한 적 있을까요? 저도 그게 좀 궁금해서요. 그만두더라도 자기가 피아노를 못해서 그만뒀다는 기억은 안 남았으면 좋겠어요.”">“학부모님, 혹시 ○○이가 피아노의 어떤 부분이 싫어졌는지 이야기한 적 있을까요? 저도 그게 좀 궁금해서요. 그만두더라도 자기가 피아노를 못해서 그만뒀다는 기억은 안 남았으면 좋겠어요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 혹시 ○○이가 피아노의 어떤 부분이 싫어졌는지 이야기한 적 있을까요? 저도 그게 좀 궁금해서요. 그만두더라도 자기가 피아노를 못해서 그만뒀다는 기억은 안 남았으면 좋겠어요.”" data-self-template="“○○님, 혹시 피아노의 어떤 부분이 싫어지셨는지 이야기해 주실 수 있을까요? 저도 그게 좀 궁금해서요. 그만두시더라도 피아노를 못해서 그만뒀다는 기억은 안 남았으면 좋겠어요.”">“학부모님, 혹시 ○○이가 피아노의 어떤 부분이 싫어졌는지 이야기한 적 있을까요? 저도 그게 좀 궁금해서요. 그만두더라도 자기가 피아노를 못해서 그만뒀다는 기억은 안 남았으면 좋겠어요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">그만두는 결정조차 아이의 기억을 먼저 생각하는 마음을 보여 주는 멘트</p>
             <div class="m-actions">
@@ -997,7 +1022,7 @@
               <h3>학부모가 피아노를 몰라서 걱정할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“제가 수업 끝나기 전에 꼭 물어보는 게 있어요. ‘자, 지금 집에 도착했어. 악보 펴고 뭐부터 할 거야?’ 아이가 혼자 연습을 시작할 수 있는지까지 확인하고 보내려고 해요.”">“제가 수업 끝나기 전에 꼭 물어보는 게 있어요. ‘자, 지금 집에 도착했어. 악보 펴고 뭐부터 할 거야?’ 아이가 혼자 연습을 시작할 수 있는지까지 확인하고 보내려고 해요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“제가 수업 끝나기 전에 꼭 물어보는 게 있어요. ‘자, 지금 집에 도착했어. 악보 펴고 뭐부터 할 거야?’ 아이가 혼자 연습을 시작할 수 있는지까지 확인하고 보내려고 해요.”" data-self-template="“제가 수업 끝나기 전에 꼭 물어보는 게 있어요. ‘자, 집에 가서 악보 펴고 뭐부터 할 거예요?’ 혼자 연습을 시작할 수 있는지까지 확인하고 보내려고 해요.”">“제가 수업 끝나기 전에 꼭 물어보는 게 있어요. ‘자, 지금 집에 도착했어. 악보 펴고 뭐부터 할 거야?’ 아이가 혼자 연습을 시작할 수 있는지까지 확인하고 보내려고 해요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">부모가 몰라도 되는 이유를 '아이가 혼자 시작하는지 확인한다'는 말로 안심시키는 멘트</p>
             <div class="m-actions">
@@ -1019,7 +1044,7 @@
               <h3>특별한 일 없이 학부모에게 연락할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 무슨 일 있는 건 아니고요. 오늘은 그냥 ○○이 자랑 좀 해 드리려고 전화드렸어요.”">“학부모님, 무슨 일 있는 건 아니고요. 오늘은 그냥 ○○이 자랑 좀 해 드리려고 전화드렸어요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 무슨 일 있는 건 아니고요. 오늘은 그냥 ○○이 자랑 좀 해 드리려고 전화드렸어요.”" data-self-template="“○○님, 무슨 일 있는 건 아니고요. 오늘은 그냥 칭찬 좀 해 드리려고 전화드렸어요.”">“학부모님, 무슨 일 있는 건 아니고요. 오늘은 그냥 ○○이 자랑 좀 해 드리려고 전화드렸어요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">전화를 받은 학부모가 가장 먼저 안심하는 첫 문장</p>
             <div class="m-actions">
@@ -1041,7 +1066,7 @@
               <h3>아이의 성향을 이야기할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“○○이는 칭찬해 주면 좋아하는 티를 별로 안 내는 편이잖아요. 그런데 칭찬했던 부분을 그다음 주에 더 신경 써서 연습해 오더라고요. 다 듣고 있나 봐요.”">“○○이는 칭찬해 주면 좋아하는 티를 별로 안 내는 편이잖아요. 그런데 칭찬했던 부분을 그다음 주에 더 신경 써서 연습해 오더라고요. 다 듣고 있나 봐요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“○○이는 칭찬해 주면 좋아하는 티를 별로 안 내는 편이잖아요. 그런데 칭찬했던 부분을 그다음 주에 더 신경 써서 연습해 오더라고요. 다 듣고 있나 봐요.”" data-self-template="“○○님은 칭찬해 드리면 좋아하는 티를 별로 안 내는 편이잖아요. 그런데 칭찬했던 부분을 그다음 주에 더 신경 써서 연습해 오시더라고요. 다 듣고 있으신가 봐요.”">“○○이는 칭찬해 주면 좋아하는 티를 별로 안 내는 편이잖아요. 그런데 칭찬했던 부분을 그다음 주에 더 신경 써서 연습해 오더라고요. 다 듣고 있나 봐요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">티 안 내는 아이의 마음을 읽어 주는 다정한 멘트</p>
             <div class="m-actions">
@@ -1063,7 +1088,7 @@
               <h3>상담을 마무리할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“아, 그리고 학부모님. 오늘 제가 칭찬한 얘기 ○○이한테 꼭 전해 주세요. 자기 없는 데서도 선생님이 자기 칭찬했다는 걸 알면 굉장히 좋아할 거예요.”">“아, 그리고 학부모님. 오늘 제가 칭찬한 얘기 ○○이한테 꼭 전해 주세요. 자기 없는 데서도 선생님이 자기 칭찬했다는 걸 알면 굉장히 좋아할 거예요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“아, 그리고 학부모님. 오늘 제가 칭찬한 얘기 ○○이한테 꼭 전해 주세요. 자기 없는 데서도 선생님이 자기 칭찬했다는 걸 알면 굉장히 좋아할 거예요.”" data-self-template="“아, 그리고 ○○님. 오늘 제가 칭찬했던 부분, 집에서도 한 번 떠올려 보세요. 잘하고 계시니까 자신감 가지셔도 돼요.”">“아, 그리고 학부모님. 오늘 제가 칭찬한 얘기 ○○이한테 꼭 전해 주세요. 자기 없는 데서도 선생님이 자기 칭찬했다는 걸 알면 굉장히 좋아할 거예요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">상담을 아이에게 건네는 한마디로 닫아, 집에서도 자존감이 남게 하는 멘트</p>
             <div class="m-actions">
@@ -1085,7 +1110,7 @@
               <h3>수업 중 무례한 말·거친 행동을 보였을 때 (1차 안내)</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 오늘 ○○이가 수업 중에 건반을 내리치고 악보를 던지는 모습이 있어서요. 저희는 서로 존중하는 마음으로 수업한다는 규칙이 있어요. 그래서 그런 행동이 나오면 잠깐 멈추고 왜 그러면 안 되는지 이야기한 뒤, 다시 진정하고 수업을 이어 가고 있어요. 오늘도 그렇게 이야기하고 수업을 마무리했어요. 집에서도 오늘 있었던 일을 한 번만 가볍게 짚어 주시면 좋겠어요. ‘선생님과 수업할 때는 그렇게 하면 안 돼’ 정도로 말씀해 주시면 충분해요.”">“학부모님, 오늘 ○○이가 수업 중에 건반을 내리치고 악보를 던지는 모습이 있어서요. 저희는 서로 존중하는 마음으로 수업한다는 규칙이 있어요. 그래서 그런 행동이 나오면 잠깐 멈추고 왜 그러면 안 되는지 이야기한 뒤, 다시 진정하고 수업을 이어 가고 있어요. 오늘도 그렇게 이야기하고 수업을 마무리했어요. 집에서도 오늘 있었던 일을 한 번만 가볍게 짚어 주시면 좋겠어요. ‘선생님과 수업할 때는 그렇게 하면 안 돼’ 정도로 말씀해 주시면 충분해요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 오늘 ○○이가 수업 중에 건반을 내리치고 악보를 던지는 모습이 있어서요. 저희는 서로 존중하는 마음으로 수업한다는 규칙이 있어요. 그래서 그런 행동이 나오면 잠깐 멈추고 왜 그러면 안 되는지 이야기한 뒤, 다시 진정하고 수업을 이어 가고 있어요. 오늘도 그렇게 이야기하고 수업을 마무리했어요. 집에서도 오늘 있었던 일을 한 번만 가볍게 짚어 주시면 좋겠어요. ‘선생님과 수업할 때는 그렇게 하면 안 돼’ 정도로 말씀해 주시면 충분해요.”" data-self-template="“○○님, 오늘 수업 중에 건반을 내리치고 악보를 던지는 모습이 있어서요. 저희는 서로 존중하는 마음으로 수업한다는 규칙이 있어요. 그래서 그런 행동이 나오면 잠깐 멈추고 왜 그러면 안 되는지 이야기한 뒤, 다시 진정하고 수업을 이어 가고 있어요. 오늘도 그렇게 이야기하고 수업을 마무리했어요. 다음 수업 때는 그런 행동 없이 함께해 주시면 좋겠어요.”">“학부모님, 오늘 ○○이가 수업 중에 건반을 내리치고 악보를 던지는 모습이 있어서요. 저희는 서로 존중하는 마음으로 수업한다는 규칙이 있어요. 그래서 그런 행동이 나오면 잠깐 멈추고 왜 그러면 안 되는지 이야기한 뒤, 다시 진정하고 수업을 이어 가고 있어요. 오늘도 그렇게 이야기하고 수업을 마무리했어요. 집에서도 오늘 있었던 일을 한 번만 가볍게 짚어 주시면 좋겠어요. ‘선생님과 수업할 때는 그렇게 하면 안 돼’ 정도로 말씀해 주시면 충분해요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">‘버릇없다’는 감정적인 말 없이, 오늘 있었던 행동과 멈춘 이유만 담담하게 전하는 1차 안내 멘트</p>
             <div class="m-actions">
@@ -1107,7 +1132,7 @@
               <h3>같은 태도 문제가 반복돼 진지하게 가정 협조를 부탁할 때</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 지난번에도 말씀드렸던 수업 태도가 오늘 또 한 번 나와서요. 혼내자는 이야기는 아니고요. ○○이 실력은 분명 올라가고 있는데, 그런 순간에 수업이 자꾸 끊기니까 제가 보기에는 너무 아깝더라고요. 다음 수업 오시기 전에 ○○이랑 약속을 딱 하나만 같이 정해 주시면 좋겠어요. ‘수업 중에는 선생님 말을 끝까지 듣는다’처럼 아이가 지킬 수 있는 걸로요. 제가 수업에서도 그 약속을 같이 챙겨 볼게요.”">“학부모님, 지난번에도 말씀드렸던 수업 태도가 오늘 또 한 번 나와서요. 혼내자는 이야기는 아니고요. ○○이 실력은 분명 올라가고 있는데, 그런 순간에 수업이 자꾸 끊기니까 제가 보기에는 너무 아깝더라고요. 다음 수업 오시기 전에 ○○이랑 약속을 딱 하나만 같이 정해 주시면 좋겠어요. ‘수업 중에는 선생님 말을 끝까지 듣는다’처럼 아이가 지킬 수 있는 걸로요. 제가 수업에서도 그 약속을 같이 챙겨 볼게요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, 지난번에도 말씀드렸던 수업 태도가 오늘 또 한 번 나와서요. 혼내자는 이야기는 아니고요. ○○이 실력은 분명 올라가고 있는데, 그런 순간에 수업이 자꾸 끊기니까 제가 보기에는 너무 아깝더라고요. 다음 수업 오시기 전에 ○○이랑 약속을 딱 하나만 같이 정해 주시면 좋겠어요. ‘수업 중에는 선생님 말을 끝까지 듣는다’처럼 아이가 지킬 수 있는 걸로요. 제가 수업에서도 그 약속을 같이 챙겨 볼게요.”" data-self-template="“○○님, 지난번에도 말씀드렸던 수업 태도가 오늘 또 한 번 나와서요. 혼내자는 이야기는 아니고요. ○○님 실력은 분명 올라가고 있는데, 그런 순간에 수업이 자꾸 끊기니까 제가 보기에는 너무 아깝더라고요. 다음 수업 전에 지킬 수 있는 약속을 저와 딱 하나만 같이 정해 주시면 좋겠어요. ‘수업 중에는 선생님 말을 끝까지 듣는다’처럼요. 제가 수업에서도 그 약속을 같이 챙겨 볼게요.”">“학부모님, 지난번에도 말씀드렸던 수업 태도가 오늘 또 한 번 나와서요. 혼내자는 이야기는 아니고요. ○○이 실력은 분명 올라가고 있는데, 그런 순간에 수업이 자꾸 끊기니까 제가 보기에는 너무 아깝더라고요. 다음 수업 오시기 전에 ○○이랑 약속을 딱 하나만 같이 정해 주시면 좋겠어요. ‘수업 중에는 선생님 말을 끝까지 듣는다’처럼 아이가 지킬 수 있는 걸로요. 제가 수업에서도 그 약속을 같이 챙겨 볼게요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">비난 대신 ‘수업이 아깝다’는 진심으로 말하고, 약속은 딱 하나만 부탁하는 멘트</p>
             <div class="m-actions">
@@ -1129,7 +1154,7 @@
               <h3>아이가 삐져서 집에 갔을 때 미리 보내는 케어 톡</h3>
             </div>
           </div>
-          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, ○○이가 오늘 집에 가서 조금 속상해했을 수 있어서 먼저 말씀드려요. 수업 중에 지켜야 할 약속을 짚느라 잠깐 수업을 멈추고 이야기했는데요, 아이를 나무라려던 건 아니고 같이 약속하자는 거였어요. 이야기하고 나니 금세 풀어졌고, 끝날 때는 웃으면서 잘 마무리했어요. 혹시 집에서 속상한 얘기를 하면 ‘선생님이 너랑 약속하자고 한 거지, 미워서 그런 건 아니야’ 하고 한 번만 전해 주세요.”">“학부모님, ○○이가 오늘 집에 가서 조금 속상해했을 수 있어서 먼저 말씀드려요. 수업 중에 지켜야 할 약속을 짚느라 잠깐 수업을 멈추고 이야기했는데요, 아이를 나무라려던 건 아니고 같이 약속하자는 거였어요. 이야기하고 나니 금세 풀어졌고, 끝날 때는 웃으면서 잘 마무리했어요. 혹시 집에서 속상한 얘기를 하면 ‘선생님이 너랑 약속하자고 한 거지, 미워서 그런 건 아니야’ 하고 한 번만 전해 주세요.”</p></blockquote>
+          <blockquote class="m-quote"><p class="q-text" data-template="“학부모님, ○○이가 오늘 집에 가서 조금 속상해했을 수 있어서 먼저 말씀드려요. 수업 중에 지켜야 할 약속을 짚느라 잠깐 수업을 멈추고 이야기했는데요, 아이를 나무라려던 건 아니고 같이 약속하자는 거였어요. 이야기하고 나니 금세 풀어졌고, 끝날 때는 웃으면서 잘 마무리했어요. 혹시 집에서 속상한 얘기를 하면 ‘선생님이 너랑 약속하자고 한 거지, 미워서 그런 건 아니야’ 하고 한 번만 전해 주세요.”" data-self-template="“○○님, 오늘 수업 중에 조금 속상하셨을 수 있어서 먼저 말씀드려요. 수업 중에 지켜야 할 약속을 짚느라 잠깐 수업을 멈추고 이야기했는데요, 나무라려던 건 아니고 같이 약속하자는 거였어요. 이야기하고 나니 금세 풀어졌고, 끝날 때는 웃으면서 잘 마무리하셨어요. 다음 수업 때는 기분 좋게 봬요.”">“학부모님, ○○이가 오늘 집에 가서 조금 속상해했을 수 있어서 먼저 말씀드려요. 수업 중에 지켜야 할 약속을 짚느라 잠깐 수업을 멈추고 이야기했는데요, 아이를 나무라려던 건 아니고 같이 약속하자는 거였어요. 이야기하고 나니 금세 풀어졌고, 끝날 때는 웃으면서 잘 마무리했어요. 혹시 집에서 속상한 얘기를 하면 ‘선생님이 너랑 약속하자고 한 거지, 미워서 그런 건 아니야’ 하고 한 번만 전해 주세요.”</p></blockquote>
           <div class="m-foot">
             <p class="m-tip">아이 말만 듣고 학부모가 오해하기 전에, 오늘 있었던 일과 끝날 때 분위기를 먼저 안심시키는 선제 케어 톡</p>
             <div class="m-actions">
@@ -1294,10 +1319,81 @@
     try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
   }
 
-  /* 각 멘트의 원문(○○ 포함)을 저장해 두고, 이름을 넣으면 실시간으로 바꿔 그린다 */
+  /* ── 받는 분 호칭 — index.html 의 학생 호칭과 localStorage 키를 공유한다 ──
+     lessoncard.honorific.v1 : mother(어머님) · father(아버님) · parent(학부모님) · self(본인·성인) */
+  var LS_HONORIFIC = 'lessoncard.honorific.v1';
+  var HONORIFIC_OPTIONS = [
+    { id: 'mother', label: '어머님' },
+    { id: 'father', label: '아버님' },
+    { id: 'parent', label: '학부모님' },
+    { id: 'self', label: '본인(성인)' }
+  ];
+  function normalizeHonorific(v) {
+    var s = String(v || '').trim().toLowerCase();
+    for (var i = 0; i < HONORIFIC_OPTIONS.length; i++) { if (HONORIFIC_OPTIONS[i].id === s) return s; }
+    return 'mother';
+  }
+  function honorificWord(key) {
+    key = normalizeHonorific(key);
+    return key === 'mother' ? '어머님' : key === 'father' ? '아버님' : key === 'parent' ? '학부모님' : '회원님';
+  }
+  function readHonorific() {
+    try { return normalizeHonorific(localStorage.getItem(LS_HONORIFIC)); } catch (e) { return 'mother'; }
+  }
+  var honorific = readHonorific();
+  var honRow = document.getElementById('honorificRow');
+
+  function renderHonorificUI() {
+    if (!honRow) return;
+    Array.prototype.forEach.call(honRow.querySelectorAll('.hon-chip'), function (b) {
+      var on = b.getAttribute('data-honorific') === honorific;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var hint = document.getElementById('honorificHint');
+    if (hint) {
+      hint.textContent = honorific === 'self'
+        ? "성인 수강생 본인에게 보내는 말로 바뀌어요 · 이름을 넣으면 '지우님'처럼 쓰여요"
+        : "고른 호칭이 상담 멘트 15선과 카톡 답장 도우미에 함께 쓰여요.";
+    }
+  }
+
+  function setHonorific(v) {
+    var key = normalizeHonorific(v);
+    honorific = key;
+    try { localStorage.setItem(LS_HONORIFIC, key); } catch (e) {}
+    renderHonorificUI();
+    applyName();
+  }
+  if (honRow) {
+    honRow.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== honRow && !(b.classList && b.classList.contains('hon-chip'))) b = b.parentNode;
+      if (!b || b === honRow) return;
+      var key = b.getAttribute('data-honorific');
+      if (!key) return;
+      setHonorific(key);
+      track('honorific-' + key);
+    });
+  }
+  /* 다른 탭(index.html 등)에서 호칭을 바꾸면 바로 따라간다 */
+  window.addEventListener('storage', function (ev) {
+    if (ev && ev.key === LS_HONORIFIC) {
+      honorific = normalizeHonorific(ev.newValue);
+      renderHonorificUI();
+      applyName();
+    }
+  });
+
+  /* 각 멘트의 원문(○○ 포함)을 저장해 두고, 호칭과 이름을 넣으면 실시간으로 바꿔 그린다 */
   var texts = cards.map(function (card) {
     var p = card.querySelector('.q-text');
-    return { el: p, tpl: p.getAttribute('data-template') || p.textContent, title: card.querySelector('h3').textContent.trim() };
+    return {
+      el: p,
+      tpl: p.getAttribute('data-template') || p.textContent,
+      selfTpl: p.getAttribute('data-self-template') || '',
+      title: card.querySelector('h3').textContent.trim()
+    };
   });
 
   function currentName() {
@@ -1305,13 +1401,27 @@
     return v.slice(0, 12);
   }
 
+  /* 선택한 호칭에 맞는 원문 — 어머님·아버님·학부모님은 '학부모님' 자리를 바꾸고,
+     본인(성인)은 성인 수강생에게 쓰는 문장(data-self-template)으로 따로 준비해 둔다 */
+  function honorificTemplate(t) {
+    if (honorific === 'self') return t.selfTpl || String(t.tpl).replace(/학부모님/g, '회원님');
+    var word = honorificWord(honorific);
+    return String(t.tpl).replace(/학부모님/g, word);
+  }
+
   function applyName() {
     var name = currentName();
     nameClear.hidden = !nameInput.value;
     texts.forEach(function (t) {
-      t.el.textContent = fillName(t.tpl, name);
+      var tpl = honorificTemplate(t);
+      if (honorific === 'self') {
+        /* '○○님'은 이름이 있으면 '지우님', 없으면 '회원님'으로 */
+        tpl = tpl.replace(/○○님/g, name ? (name + '님') : '회원님');
+      }
+      t.el.textContent = fillName(tpl, name);
     });
   }
+  renderHonorificUI();
 
   nameInput.addEventListener('input', applyName);
   nameClear.addEventListener('click', function () {
@@ -1552,8 +1662,7 @@
       { id: 'unpaid', label: '미납 안내', desc: '입금 확인 부탁' }
     ]
   };
-  /* 인사 + 메모 입력 시에만 붙는 확인 문장 — 학부모가 보낸 원문은 절대 그대로 인용하지 않는다 */
-  var RH_GREET = '안녕하세요, 학부모님. ';
+  /* 인사(rhGreeting) + 메모 입력 시에만 붙는 확인 문장 — 학부모가 보낸 원문은 절대 그대로 인용하지 않는다 */
   var RH_MEMO_ACK = {
     soft: '보내주신 메시지 잘 읽었어요. ',
     pro: '보내주신 내용 확인했습니다. ',
@@ -1751,8 +1860,14 @@
     }
   }
 
-  function rhNameForms(raw) {
-    var n = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 12) || '○○';
+  function rhNameForms(raw, forSelf) {
+    var base = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if (forSelf) {
+      /* 본인(성인)은 이름 뒤에 '님'을 붙여 '지우님은'·'지우님을'처럼 부른다 */
+      var nn = base ? (base + '님') : '회원님';
+      return { n: nn, t: nn + '은', s: nn + '이', o: nn + '을', v: nn + '아' };
+    }
+    var n = base || '○○';
     var jong = hasBatchim(n);
     return {
       n: n,
@@ -1826,14 +1941,41 @@
     if (rhSitWrap) rhSelectChip(rhSitWrap, 'data-sit', rhSit);
     rhRenderDirs();
   }
+  /* 선택한 호칭으로 인사 — 본인(성인)은 이름이 있으면 '지우님', 없으면 '회원님' */
+  function rhGreeting(name) {
+    if (honorific === 'self') {
+      var nm = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+      return '안녕하세요, ' + (nm ? (nm + '님') : '회원님') + '. ';
+    }
+    return '안녕하세요, ' + honorificWord(honorific) + '. ';
+  }
+  /* 본인(성인) 템플릿 — 학부모에게 보내는 '아이·가정·부모님' 표현을 성인 수강생에게 맞게 바꾼다 */
+  function rhSelfWording(text) {
+    return String(text || '')
+      .replace(/아이한테/g, '학생에게')
+      .replace(/아이랑은/g, '학생과는')
+      .replace(/아이랑/g, '학생과')
+      .replace(/아이와/g, '학생과')
+      .replace(/아이도/g, '학생도')
+      .replace(/아이를/g, '학생을')
+      .replace(/아이의/g, '학생의')
+      .replace(/아이가/g, '학생이')
+      .replace(/아이는/g, '학생은')
+      .replace(/아이마다/g, '학생마다')
+      .replace(/아이/g, '학생')
+      .replace(/가정에서의/g, '집에서의')
+      .replace(/가정에서/g, '집에서')
+      .replace(/부모님 몫/g, '본인 몫');
+  }
   function rhBuildText(sit, dir, tone, name, memo) {
     var tpl = (RH_T[sit] && RH_T[sit][dir] && RH_T[sit][dir][tone]) || '';
     if (!tpl) return '';
     /* 메모는 '받은 메시지가 있다'는 확인 인사에만 쓰고, 원문은 답장에 절대 인용하지 않는다 */
     var hasMemo = !!String(memo || '').replace(/\s+/g, ' ').trim();
-    var lead = RH_GREET + (hasMemo ? (RH_MEMO_ACK[tone] || '') : '');
-    var forms = rhNameForms(name);
+    var lead = rhGreeting(name) + (hasMemo ? (RH_MEMO_ACK[tone] || '') : '');
+    var forms = rhNameForms(name, honorific === 'self');
     var body = tpl.replace(/\{(n|t|s|o|v)\}/g, function (all, k) { return forms[k]; });
+    if (honorific === 'self') body = rhSelfWording(body);
     return (lead + body).replace(/\s+/g, ' ').trim();
   }
 
@@ -2134,6 +2276,7 @@
       memo: masked,
       hasName: hasName,
       auto: dirAuto,
+      honorific: honorific,
       licenseCode: rhLicenseCode()
     }).then(function (data) {
       if (seq !== rhSeq) return;
@@ -2280,6 +2423,8 @@
     if (document.visibilityState === 'hidden') rhSaveDraft();
   });
   window.addEventListener('pageshow', function () {
+    var latest = readHonorific();
+    if (latest !== honorific) { honorific = latest; renderHonorificUI(); applyName(); }
     rhRenderLeft();
     rhRestoreDraft();
   });
