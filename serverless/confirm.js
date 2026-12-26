@@ -768,9 +768,10 @@ function batchViolations(text, notes, honorific) {
   if (/^(?:안녕하세요|안녕하십니까|안녕)[\s,.!~]*\[학생\d+\][\s,!~]/.test(t) || /\[학생\d+\][아야](?:[\s,!~]|$)/.test(t)) v.push('ADDRESS_STUDENT');
   if (H.self) { if (!/\[학생\d+\]님/.test(t)) v.push('NO_HONORIFIC'); }
   else if (!t.includes(H.word)) v.push('NO_HONORIFIC');
-  // 수치·마디·손가락 번호 보존
+  // 수치·마디·손가락 번호 보존 — '[학생1]' 토큰 안의 숫자는 메모 수치로 치지 않고 토큰을 뺀 본문에서 확인한다
+  const tNoTok = t.replace(/\[학생\s*\d+\]/g, '[학생]');
   const nums = batchRequiredNumbers(n);
-  for (const num of nums) { if (!t.includes(num)) v.push('MISSING_NUMBER:' + num); }
+  for (const num of nums) { if (!tNoTok.includes(num)) v.push('MISSING_NUMBER:' + num); }
   // "모름" 항목을 전제로 한 연습 조언 금지 (집에서·가정에서·연습량 등에 한정)
   if (/모름|모르|미상|확인\s*안|알\s*수\s*없/.test(n)) {
     if (/(집에서|가정에서|방학|매일|연습량|연습\s*시간|연습한\s*양)[^.!?\n]{0,24}연습|연습[^.!?\n]{0,16}(더\s*해|늘려|시작)/.test(t) && !/모름|모르|확인|알\s*수\s*없/.test(t)) v.push('UNKNOWN_PRACTICE');
