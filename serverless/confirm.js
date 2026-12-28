@@ -12,15 +12,22 @@
  *   OPENAI_API_KEY   (선택) 학부모 카톡 AI 맞춤 답장(/reply)용 OpenAI 키. 없으면 /reply는 503 NO_AI_KEY를 돌려주고
  *                            프론트엔드가 기존 72개 템플릿으로 폴백합니다. ※ 절대 프론트엔드에 넣지 마세요.
  *   OPENAI_MODEL     (선택) 기본값 gpt-4o-mini
+ *   VIP_CODES        (선택) 초대 코드 목록(쉼표 구분). '평생코드' 또는 '30일코드:30' 형식.
+ *                            코드 값은 오직 이 환경변수에만 둔다 — 프론트엔드·저장소에 적지 않는다.
+ *   SUPABASE_URL     (선택) 기본값 https://zwdzrmyaflljjwspfkdy.supabase.co
+ *   SUPABASE_SERVICE_ROLE_KEY (선택) Pro 전용 파일 비공개 버킷(pro-files) 120초 서명 URL 발급용. 서버에서만 사용.
  *
  * ── 라우트 ─────────────────────────────────────────────────
  *   GET  /health   → { ok: true }                      배포 확인용
  *   POST /confirm  → { paymentKey, orderId, amount }   토스 결제 승인 + 이용권 코드 발급
  *   POST /license  → { code }                          다른 기기에서 이용권 코드 검증
+ *   POST /vip      → { code }                          VIP 초대 코드 검증 → HMAC 이용권 코드 발급(평생 V / 기한 M)
+ *   POST /download-link → { key, licenseCode }         Pro 전용 파일 120초 서명 URL 발급
  *   POST /reply    → { situation, direction, tone, memo, hasName, honorific, licenseCode }
  *                                                    학부모 카톡 AI 맞춤 답장 (메모는 저장하지 않음)
  *   POST /batch-report → { tone, students:[{ id, notes }], licenseCode }
  *                                                    학기말 일괄 평가 문구 (원생 1~10명씩, 이름은 [학생N] 토큰만 받음)
+ *                                                    무료는 한 번에 3명까지(서버 강제)
  *
  * ── 결제 금액은 이 파일의 PRICES가 기준입니다. ────────────────
  *   프론트엔드에서 금액을 조작해도 여기 표와 다르면 승인하지 않습니다.
@@ -41,7 +48,9 @@ export default {
     try {
       return await route(request, env || {});
     } catch (err) {
-      return json({ ok: false, message: '서버 오류가 났어요', detail: String(err && err.message || err) }, 500, request, env || {});
+      // 내부 오류 문구는 응답에 싣지 않고 서버 로그에만 남긴다
+      console.error('[server]', (err && err.stack) || err);
+      return json({ ok: false, message: '서버 오류가 났어요' }, 500, request, env || {});
     }
   },
 };
@@ -66,6 +75,14 @@ async function route(request, env) {
   if (path === '/license') {
     if (request.method !== 'POST') return json({ ok: false, message: 'POST로 요청해 주세요' }, 405, request, env);
     return verifyLicense(await readBody(request), env, request);
+  }
+  if (path === '/vip') {
+    if (request.method !== 'POST') return json({ ok: false, message: 'POST로 요청해 주세요' }, 405, request, env);
+    return vipCode(request, env);
+  }
+  if (path === '/download-link') {
+    if (request.method !== 'POST') return json({ ok: false, message: 'POST로 요청해 주세요' }, 405, request, env);
+    return downloadLink(request, env);
   }
   if (path === '/reply') {
     if (request.method !== 'POST') return json({ ok: false, message: 'POST로 요청해 주세요' }, 405, request, env);
@@ -152,7 +169,7 @@ async function issue(pay, cycle, env, request) {
 /* ── 이용권 코드 검증 ────────────────────────────────────── */
 async function licenseState(code, env) {
   const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-  const m = /^LC1([MY])([0-9A-Z]{3})([0-9A-Z]{4})([0-9A-Z]{8})$/.exec(raw);
+  const m = /^LC1([MYV])([0-9A-Z]{3})([0-9A-Z]{4})([0-9A-Z]{8})$/.exec(raw);
   if (!m) return { ok: false, reason: 'format' };
   const days = unpad32(m[2]);
   if (isNaN(days)) return { ok: false, reason: 'format' };
@@ -163,11 +180,17 @@ async function licenseState(code, env) {
   if (expect !== m[4]) return { ok: false, reason: 'signature' };
 
   const expiresMs = EPOCH_DAYS + days * DAY;
-  if (expiresMs < Date.now()) return { ok: false, reason: 'expired' };
-  return { ok: true, cycle: m[1] === 'Y' ? 'yearly' : 'monthly', expiresAt: new Date(expiresMs).toISOString() };
+  const lifetime = m[1] === 'V';                     // V = VIP 평생 (만료일 자리는 2109-09-18)
+  if (!lifetime && expiresMs < Date.now()) return { ok: false, reason: 'expired' };
+  const cycle = lifetime ? 'vip' : (m[1] === 'Y' ? 'yearly' : 'monthly');
+  return { ok: true, cycle, lifetime, expiresAt: new Date(expiresMs).toISOString() };
 }
 
 async function verifyLicense(body, env, request) {
+  const ip = clientIp(request);
+  if (!allowReply('lic:' + ip, 60)) {
+    return json({ ok: false, code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요' }, 429, request, env);
+  }
   const raw = String((body && body.code) || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   const st = await licenseState(raw, env);
   if (!st.ok) {
@@ -175,7 +198,141 @@ async function verifyLicense(body, env, request) {
     if (st.reason === 'signature') return json({ ok: false, message: '사용할 수 없는 코드예요' }, 400, request, env);
     return json({ ok: false, expired: true, message: '이용 기간이 끝난 코드예요' }, 410, request, env);
   }
-  return json({ ok: true, plan: 'pro', cycle: st.cycle, expiresAt: st.expiresAt }, 200, request, env);
+  return json({ ok: true, plan: 'pro', cycle: st.cycle, lifetime: !!st.lifetime, expiresAt: st.expiresAt }, 200, request, env);
+}
+
+/* ── VIP 초대 코드 (값은 서버 환경변수 VIP_CODES에만) ──────────────────
+   VIP_CODES = '평생코드1,30일코드:30' 처럼 쉼표로 구분.
+   · ':일수'가 없으면 평생(V) 이용권 코드를, ':30'이면 지금부터 30일(M) 코드를 발급한다.
+   · 코드 비교는 대문자·숫자만 남겨서 한다(하이픈·공백 무시).
+   · 발급되는 것은 일반 이용권 코드(LC1…)라서 /license 로 어느 기기에서든 검증된다. */
+const VIP_MAX_BODY = 1024;
+const VIP_RATE_LIMIT = 10;          // IP당 10분에 10회
+const VIP_LIFETIME_DAYS = 32767;    // 3자리 Base32 최대 → 2109-09-18
+
+function normVipCode(s) {
+  return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+}
+
+function vipEntries(env) {
+  const out = [];
+  String(env.VIP_CODES || '').split(',').forEach(function (part) {
+    const item = String(part || '').trim();
+    if (!item) return;
+    const bits = item.split(':');
+    const code = normVipCode(bits[0]);
+    if (!code) return;
+    let days = 0;
+    if (bits.length > 1) {
+      const n = parseInt(String(bits[1]).trim(), 10);
+      if (!Number.isFinite(n) || n < 1 || n > 3650) return;
+      days = n;
+    }
+    out.push({ code: code, days: days });
+  });
+  return out;
+}
+
+async function vipCode(request, env) {
+  const { tooLarge, body } = await readJsonLimited(request, VIP_MAX_BODY);
+  if (tooLarge) return json({ ok: false, code: 'TOO_LARGE', message: '요청이 너무 커요' }, 413, request, env);
+
+  const entries = vipEntries(env);
+  if (!entries.length) {
+    return json({ ok: false, code: 'NO_VIP_CONFIG', message: '초대 코드 설정이 아직 없어요' }, 503, request, env);
+  }
+  const ip = clientIp(request);
+  if (!allowReply('vip:' + ip, VIP_RATE_LIMIT)) {
+    return json({ ok: false, code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요' }, 429, request, env);
+  }
+  const input = normVipCode(body && body.code);
+  if (!input) return json({ ok: false, code: 'INVALID_CODE', message: '사용할 수 없는 코드예요' }, 400, request, env);
+
+  let hit = null;
+  for (const e of entries) { if (e.code === input) { hit = e; break; } }
+  if (!hit) return json({ ok: false, code: 'INVALID_CODE', message: '사용할 수 없는 코드예요' }, 400, request, env);
+
+  const lifetime = !hit.days;
+  const rawExpires = lifetime ? (EPOCH_DAYS + VIP_LIFETIME_DAYS * DAY) : (Date.now() + hit.days * DAY);
+  const days = Math.floor((rawExpires - EPOCH_DAYS) / DAY);
+  const expiresMs = EPOCH_DAYS + days * DAY;
+  const cycle = lifetime ? 'vip' : 'monthly';
+  const code = await signCode(cycle, expiresMs, 'vip:' + hit.code, await licenseKey(env));
+  return json({
+    ok: true, plan: 'pro', cycle, lifetime,
+    expiresAt: new Date(expiresMs).toISOString(),
+    licenseCode: code,
+  }, 200, request, env);
+}
+
+/* ── Pro 전용 파일 (Supabase Storage 비공개 버킷 pro-files) ────────────
+   파일은 공개 저장소에 두지 않는다. 이용권 코드를 검증한 뒤 120초짜리 서명 URL만 내려준다.
+   key 는 프론트엔드의 data-pro-href 값과 같고, name 은 내려받기 파일명이다. */
+const PRO_BUCKET = 'pro-files';
+const DEFAULT_SUPABASE_URL = 'https://zwdzrmyaflljjwspfkdy.supabase.co';
+const DOWNLOAD_LINK_TTL = 120;        // 초
+const DOWNLOAD_RATE_LIMIT = 120;      // IP당 10분에 120회
+const PRO_FILE_MAP = {
+  cards:    { path: 'piano-symbols-cards-ed38c06e.pdf', name: '레슨카드_음악기호20종_수업카드_A4.pdf' },
+  poster:   { path: 'piano-symbols-poster-71b24c81.pdf', name: '레슨카드_음악기호20종_벽보_A4.pdf' },
+  personal: { path: 'attendance-personal-0f303f19.pdf', name: '레슨카드_개인레슨_월간출석부_A4.pdf' },
+  studio:   { path: 'attendance-studio-4acf0f9f.pdf', name: '레슨카드_학원교습소_일괄출석부_A4.pdf' },
+  joy:      { path: 'winter-score-05-joy-to-the-world-6620dc6e.pdf', name: '05_기쁘다구주오셨네_바이엘후반-체르니100_레슨카드_워크노트.pdf' },
+  wish:     { path: 'winter-score-06-we-wish-you-a-merry-christmas-0b3066d1.pdf', name: '06_위시유어메리크리스마스_체르니100_레슨카드_워크노트.pdf' },
+  holy:     { path: 'winter-score-07-o-holy-night-bc93695b.pdf', name: '07_거룩한밤_체르니30_레슨카드_워크노트.pdf' },
+  winter:   { path: 'winter-score-08-vivaldi-winter-largo-3571069d.pdf', name: '08_비발디겨울2악장_체르니30-40_레슨카드_워크노트.pdf' },
+  guide:    { path: 'winter-guide-8a5ffd13.pdf', name: '워크노트_겨울특강_교사용지도안과카드.pdf' },
+  sheet:    { path: 'winter-work-ead30d64.pdf', name: '워크노트_겨울특강_학생활동지10종.pdf' },
+  audio:    { path: 'winter-audio-6bf08031.zip', name: '워크노트_겨울특강_수업음원8곡.zip' },
+};
+
+async function downloadLink(request, env) {
+  const { tooLarge, body } = await readJsonLimited(request, VIP_MAX_BODY);
+  if (tooLarge) return json({ ok: false, code: 'TOO_LARGE', message: '요청이 너무 커요' }, 413, request, env);
+
+  const key = String((body && body.key) || '');
+  const file = PRO_FILE_MAP[key];
+  if (!file) return json({ ok: false, code: 'UNKNOWN_FILE', message: '파일을 찾을 수 없어요' }, 404, request, env);
+
+  const ip = clientIp(request);
+  if (!allowReply('dl:' + ip, DOWNLOAD_RATE_LIMIT)) {
+    return json({ ok: false, code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요' }, 429, request, env);
+  }
+
+  let st = { ok: false };
+  try { st = await licenseState(body && body.licenseCode, env); } catch (e) { st = { ok: false }; }
+  if (!st.ok) {
+    if (st.reason === 'expired') {
+      return json({ ok: false, code: 'PRO_REQUIRED', expired: true, message: '이용 기간이 끝난 코드예요. Pro를 다시 열어 주세요' }, 403, request, env);
+    }
+    return json({ ok: false, code: 'PRO_REQUIRED', message: 'Pro 이용권 코드가 있어야 내려받을 수 있어요' }, 403, request, env);
+  }
+
+  const storageKey = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!storageKey) {
+    return json({ ok: false, code: 'NO_STORAGE_KEY', message: '자료 저장소 설정이 아직 끝나지 않았어요' }, 503, request, env);
+  }
+  const base = String(env.SUPABASE_URL || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
+  let res = null, data = null;
+  try {
+    res = await fetch(base + '/storage/v1/object/sign/' + PRO_BUCKET + '/' + encodeURIComponent(file.path), {
+      method: 'POST',
+      headers: { apikey: storageKey, Authorization: 'Bearer ' + storageKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: DOWNLOAD_LINK_TTL }),
+    });
+    data = await res.json().catch(() => null);
+  } catch (err) {
+    console.error('[download-link] storage unreachable', err && err.message);
+    return json({ ok: false, code: 'STORAGE_FAILED', message: '다운로드 링크를 만들지 못했어요' }, 502, request, env);
+  }
+  if (!res.ok || !data || !data.signedURL) {
+    console.error('[download-link] storage error', res && res.status, data && data.error);
+    return json({ ok: false, code: 'STORAGE_FAILED', message: '다운로드 링크를 만들지 못했어요' }, 502, request, env);
+  }
+  let url = String(data.signedURL);
+  if (!/^https?:\/\//i.test(url)) url = base + '/storage/v1' + (url.charAt(0) === '/' ? url : '/' + url);
+  url += (url.indexOf('?') >= 0 ? '&' : '?') + 'download=' + encodeURIComponent(file.name);
+  return json({ ok: true, url: url, name: file.name, expiresIn: DOWNLOAD_LINK_TTL }, 200, request, env);
 }
 
 /* ── 학부모 카톡 AI 맞춤 답장 (OpenAI · 선택 기능) ─────────────────
@@ -457,6 +614,7 @@ function stripStockClosings(t) {
 const BATCH_MODEL = 'gpt-4o-mini';
 const BATCH_MAX_BODY = 24 * 1024;      // 요청 본문 24KB 제한(최대 10명)
 const BATCH_MAX_STUDENTS = 10;          // 한 요청에 최대 10명 (프론트가 30명을 8명씩 나눠 보냄)
+const BATCH_FREE_MAX_STUDENTS = 3;      // 무료 플랜은 한 번에 3명까지 (서버 강제)
 const BATCH_MAX_NOTES = 300;            // 원생당 메모 최대 300자
 const BATCH_TIMEOUT_MS = 20000;
 const BATCH_RATE_FREE = 12;             // IP당 10분에 12회
@@ -513,24 +671,29 @@ async function batchReportHelper(request, env) {
     return json({ ok: false, code: 'INVALID_INPUT', message: '원생 메모를 확인해 주세요' }, 400, request, env);
   }
 
+  // 이용권 코드가 유효하면 Pro — 무료는 한 번에 3명까지 (프론트 UI와 별개로 서버가 강제)
+  let pro = false;
+  try { pro = !!(body.licenseCode && (await licenseState(body.licenseCode, env)).ok); } catch (e) { pro = false; }
+  if (!pro && students.length > BATCH_FREE_MAX_STUDENTS) {
+    return json({ ok: false, code: 'PRO_REQUIRED', message: '무료 플랜은 한 번에 3명까지 만들 수 있어요' }, 403, request, env);
+  }
+
   const apiKey = String(env.OPENAI_API_KEY || '').trim();
   if (!apiKey) {
     return json({ ok: false, code: 'NO_AI_KEY', message: 'AI 키 미설정' }, 503, request, env);
   }
 
-  // 이용권 코드가 유효하면 요청 한도를 넓게 잡는다(없어도 무료 3명 생성 가능).
-  let pro = false;
-  try { pro = !!(body.licenseCode && (await licenseState(body.licenseCode, env)).ok); } catch (e) { pro = false; }
-
-  const ip = clientIp(request);
-  if (!allowReply('batch:' + ip, pro ? BATCH_RATE_PRO : BATCH_RATE_FREE)) {
-    return json({ ok: false, code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요' }, 429, request, env);
-  }
+  // 요청 한도는 OpenAI 호출 시도마다(첫 시도 + 가드 재시도 각각) 센다.
+  const rateKey = 'batch:' + clientIp(request);
+  const rateMax = pro ? BATCH_RATE_PRO : BATCH_RATE_FREE;
 
   let items = [];
   let violations = [];
   let retryNote = '';
   for (let attempt = 0; attempt < BATCH_MAX_ATTEMPTS; attempt++) {
+    if (!allowReply(rateKey, rateMax)) {
+      return json({ ok: false, code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요' }, 429, request, env);
+    }
     const ctrl = new AbortController();
     const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, BATCH_TIMEOUT_MS);
     let res = null, data = null;
@@ -880,7 +1043,13 @@ async function readJsonLimited(request, maxBytes) {
 
 function clientIp(request) {
   const h = request.headers;
-  return h.get('cf-connecting-ip') || (h.get('x-forwarded-for') || '').split(',')[0].trim() || h.get('x-real-ip') || 'unknown';
+  // Vercel은 플랫폼이 x-vercel-forwarded-for·x-forwarded-for를 덮어쓴다(클라이언트 위조 불가)
+  const vff = (h.get('x-vercel-forwarded-for') || '').split(',')[0].trim();
+  if (vff) return vff;
+  if (h.get('x-vercel-id')) return (h.get('x-real-ip') || '').trim() || 'unknown';
+  if (h.get('cf-ray')) return (h.get('cf-connecting-ip') || '').trim() || 'unknown';   // Cloudflare Workers 배포 시에만
+  const xff = (h.get('x-forwarded-for') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : 'unknown';                                  // 일반 프록시: 오른쪽(프록시가 본) 값
 }
 
 function allowReply(ip, max) {
@@ -895,11 +1064,12 @@ function allowReply(ip, max) {
   return rec.n <= max;
 }
 
-/* ── 코드 = LC1 + 이용권(M/Y) + 만료일(3) + 주문해시(4) + 서명(8) ── */
+/* ── 코드 = LC1 + 이용권(M/Y/V) + 만료일(3) + 주문해시(4) + 서명(8) ── */
 async function signCode(cycle, expiresMs, orderId, key) {
   const days = Math.floor((expiresMs - EPOCH_DAYS) / DAY);
   if (days < 0 || days >= 32 ** 3) throw new Error('만료일 범위를 벗어났어요');
-  const payload = (cycle === 'yearly' ? 'Y' : 'M') + pad32(days, 3) + (await hmac32(String(orderId), key, 4));
+  const tag = cycle === 'yearly' ? 'Y' : (cycle === 'vip' ? 'V' : 'M');
+  const payload = tag + pad32(days, 3) + (await hmac32(String(orderId), key, 4));
   return 'LC1' + payload.slice(0, 5) + '-' + payload.slice(5) + '-' + (await hmac32(payload, key, 8));
 }
 
