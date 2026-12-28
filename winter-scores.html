@@ -1576,7 +1576,7 @@
     var popup = null;
     if (newTab) { try { popup = window.open('', '_blank'); } catch (e) { popup = null; } }
     if (!newTab) toast('내려받기 링크를 준비하고 있어요…');
-    tossApi('/download-link', { key: key, licenseCode: get(LS_LICENSE) || '' }).then(function (data) {
+    tossApi('/download-link', { key: key, licenseCode: get(LS_LICENSE) || '', inline: !!newTab }).then(function (data) {
       track((newTab ? 'view_' : 'download_') + key);
       if (newTab) { if (popup) popup.location = data.url; else window.open(data.url, '_blank'); }
       else { window.location.href = data.url; }

@@ -22,7 +22,7 @@
  *   POST /confirm  → { paymentKey, orderId, amount }   토스 결제 승인 + 이용권 코드 발급
  *   POST /license  → { code }                          다른 기기에서 이용권 코드 검증
  *   POST /vip      → { code }                          VIP 초대 코드 검증 → HMAC 이용권 코드 발급(평생 V / 기한 M)
- *   POST /download-link → { key, licenseCode }         Pro 전용 파일 120초 서명 URL 발급
+ *   POST /download-link → { key, licenseCode, inline? }  Pro 전용 파일 120초 서명 URL 발급(기본 첨부 내려받기, inline:true면 브라우저에서 바로 보기)
  *   POST /reply    → { situation, direction, tone, memo, hasName, honorific, licenseCode }
  *                                                    학부모 카톡 AI 맞춤 답장 (메모는 저장하지 않음)
  *   POST /batch-report → { tone, students:[{ id, notes }], licenseCode }
@@ -331,7 +331,8 @@ async function downloadLink(request, env) {
   }
   let url = String(data.signedURL);
   if (!/^https?:\/\//i.test(url)) url = base + '/storage/v1' + (url.charAt(0) === '/' ? url : '/' + url);
-  url += (url.indexOf('?') >= 0 ? '&' : '?') + 'download=' + encodeURIComponent(file.name);
+  // 기본은 첨부(내려받기) — inline:true 를 보내면 새 탭에서 바로 보이도록 download 파라미터를 붙이지 않는다
+  if (!(body && body.inline === true)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'download=' + encodeURIComponent(file.name);
   return json({ ok: true, url: url, name: file.name, expiresIn: DOWNLOAD_LINK_TTL }, 200, request, env);
 }
 

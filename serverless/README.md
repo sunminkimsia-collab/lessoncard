@@ -19,7 +19,7 @@ serverless/
 | `POST /confirm` | 토스 결제 승인(`/v1/payments/confirm`) → 이용권 코드 발급 |
 | `POST /license` | 다른 기기에서 이용권 코드 검증 → Pro 만료일 반환 (`lifetime:true` = 평생 VIP 코드) · IP당 10분 60회 |
 | `POST /vip` | VIP 초대 코드 검증(환경변수 `VIP_CODES`) → HMAC 이용권 코드 발급(평생 `LC1V…` / 기한 `LC1M…`) · 본문 1KB · IP당 10분 10회 |
-| `POST /download-link` | `{ key, licenseCode }` → 이용권 코드 검증 후 Pro 전용 파일 120초 서명 URL 발급(Supabase 비공개 버킷 `pro-files`) · IP당 10분 120회 |
+| `POST /download-link` | `{ key, licenseCode, inline? }` → 이용권 코드 검증 후 Pro 전용 파일 120초 서명 URL 발급(Supabase 비공개 버킷 `pro-files`). 기본은 첨부 내려받기(`&download=한글파일명`), `inline:true`면 새 탭에서 바로 보기(악보 크게 보기) · IP당 10분 120회 |
 | `POST /reply` | 학부모 카톡 AI 맞춤 답장(OpenAI `gpt-4o-mini`) → `{ ok, reply, mode: 'ai' }` · 메모는 저장하지 않음 |
 | `POST /batch-report` | 학기말 일괄 평가 문구(OpenAI `gpt-4o-mini`) → `{ ok, items:[{id,text}], mode: 'ai' }` · 원생 1~10명씩, 이름은 `[학생N]` 토큰만 받음 · 메모는 저장하지 않음 |
 
