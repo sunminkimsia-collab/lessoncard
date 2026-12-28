@@ -40,7 +40,7 @@
 <meta name="twitter:image:alt" content="레슨카드 — 10초 만에 만드는 레슨 노트·레슨비 정산·발표회 팜플렛">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Gowun+Dodum&family=Jost:wght@200;300;400;500&family=Jua&family=Noto+Sans+KR:wght@200;300;400;500;600;700;800&family=Noto+Serif+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@200;300;400;500&family=Jua&family=Noto+Sans+KR:wght@200;300;400;500;600;700;800&family=Noto+Serif+KR:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ── 디자인 토큰 ─────────────────────────────────────────── */
   :root{
@@ -738,6 +738,9 @@
   .rec-jump:hover{background:#F7EEDD}
   .rec-jump:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   .rec-jump .rec-jump-ico{font-size:8.5px;opacity:.8}
+  .rec-jump.is-over{border-color:#E2B7A8;background:#FBEDE7;color:#A8452F}
+  .rec-jump .rec-over-tag{margin-left:2px;padding:1px 4px;border-radius:4px;background:#A8452F;color:#FFF7F2;font-size:8.6px;font-weight:800;letter-spacing:.02em;line-height:1.35}
+  .field .hint.is-over,.label-row .hint.is-over{color:#A8452F;font-weight:700}
   .rec-item-txt{
     flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.45;color:var(--ink-2);
     background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:text;
@@ -1493,6 +1496,188 @@
     .btn-guide.btn-guide-icon{width:30px;height:30px;padding:0;font-size:13px}
   }
 
+  /* ══════════════════════════════════════════════════════════
+     A안 · 리사이틀 프로그램북 — 상단 헤더 + 첫 화면(히어로)
+     웜 아이보리 #FAF8F3 · 미드나잇 네이비 #14213D · 브라스 골드 #B08D57
+     (아래 폼·미리보기 영역은 기존 기능·디자인 그대로 둔다)
+     ══════════════════════════════════════════════════════════ */
+  :root{
+    --ph-ivory:#FAF8F3;
+    --ph-navy:#14213D;
+    --ph-navy-deep:#0E1830;
+    --ph-gold:#B08D57;
+    --ph-gold-deep:#8E6C36;
+    --ph-gold-line:rgba(176,141,87,.34);
+    --ph-gold-soft:rgba(176,141,87,.55);
+    --ph-text:#2A3244;
+    --ph-muted:#6B707B;
+    --ph-serif:"Gowun Batang","Noto Serif KR",serif;
+    --ph-sans:"Noto Sans KR",system-ui,-apple-system,sans-serif;
+  }
+  body{background:var(--ph-ivory)}
+  body::before{display:none}
+  ::selection{background:rgba(176,141,87,.24)}
+
+  /* 상단 헤더 — 얇은 헤어라인 · 가운데 메뉴 · 오른쪽 로그인/Pro */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    height:72px;padding:0 clamp(18px,4vw,44px);margin:0;
+    background:rgba(250,248,243,.95);
+    backdrop-filter:saturate(120%) blur(10px);-webkit-backdrop-filter:saturate(120%) blur(10px);
+    border-bottom:1px solid rgba(20,33,61,.10);
+    box-shadow:none;border-radius:0;
+  }
+  .topbar .brand{display:flex;align-items:baseline;gap:10px;flex:none;min-width:0;text-decoration:none}
+  .topbar .brand-mark{display:none}
+  .topbar .brand-text{flex-direction:row;align-items:baseline;gap:10px;min-width:0}
+  .topbar .brand-name{font-family:var(--ph-serif);font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ph-navy);white-space:nowrap}
+  .topbar .brand-sub{font-family:var(--ph-sans);font-size:10px;font-weight:500;letter-spacing:.22em;color:var(--ph-gold);margin-top:0;white-space:nowrap}
+  .topbar .site-tabs{flex:1 1 auto;min-width:0;display:flex;justify-content:center;background:none;border:0;position:static;z-index:auto}
+  .topbar .site-tabs-in{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.6vw,34px);padding:0;margin:0;max-width:none}
+  .topbar .site-tab{
+    position:relative;display:inline-flex;align-items:center;width:auto;height:auto;padding:8px 0;border:0;border-radius:0;
+    background:none !important;box-shadow:none !important;
+    font-family:var(--ph-sans);font-size:13.5px;font-weight:400;letter-spacing:-.01em;color:#4C5464;white-space:nowrap;
+  }
+  .topbar .site-tab:hover{color:var(--ph-navy)}
+  .topbar .site-tab.is-on{color:var(--ph-navy);font-weight:600;box-shadow:none}
+  .topbar .site-tab.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--ph-gold)}
+  .topbar .site-tab:focus-visible{outline:2px solid var(--ph-gold);outline-offset:3px}
+  .topbar .topbar-right{display:flex;align-items:center;gap:14px;flex:none}
+  .topbar .sync-chip{
+    height:auto;padding:6px 0;border:0;border-radius:0;background:none !important;box-shadow:none;
+    font-family:var(--ph-sans);font-size:13px;font-weight:400;color:#4C5464;gap:0;
+  }
+  .topbar .sync-chip:hover{color:var(--ph-navy)}
+  .topbar .sync-chip svg{display:none}
+  .topbar .sync-chip.is-on{background:none !important;color:var(--ph-navy);font-weight:600;border:0}
+  .topbar .sync-chip #syncChipText{max-width:170px}
+  .topbar .btn-guide.btn-guide-icon{
+    width:auto;height:auto;padding:6px 0;border:0;border-radius:0;background:none !important;box-shadow:none;
+    font-family:var(--ph-sans);font-size:13px;font-weight:400;color:#4C5464;letter-spacing:0;
+  }
+  .topbar .btn-guide.btn-guide-icon:hover{color:var(--ph-navy);background:none}
+  .topbar .btn-upgrade{
+    display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:0;
+    border:1px solid var(--ph-navy);background:var(--ph-navy);color:#FAF8F3;
+    font-family:var(--ph-sans);font-size:12.5px;font-weight:500;letter-spacing:.01em;box-shadow:none;
+  }
+  .topbar .btn-upgrade:hover{background:var(--ph-navy-deep);border-color:var(--ph-navy-deep);box-shadow:none}
+
+  /* 첫 화면 — 가운데 대칭 프로그램북 표지 */
+  .hero.recital-hero{
+    position:relative;max-width:none;margin:6px 8px clamp(26px,3vw,40px);
+    padding:clamp(32px,4.2vw,58px) clamp(16px,4vw,54px) clamp(30px,3.6vw,48px);
+    background:var(--ph-ivory);text-align:center;
+    border:1px solid var(--ph-gold-soft);
+    box-shadow:0 0 0 5px var(--ph-ivory),0 0 0 6px var(--ph-gold-line);
+  }
+  .recital-hero .rh-frame{max-width:780px;margin:0 auto}
+  .recital-hero .rh-kicker{
+    margin:0;font-family:var(--ph-sans);font-size:11.5px;font-weight:500;letter-spacing:.34em;text-indent:.34em;
+    text-transform:uppercase;color:var(--ph-gold);
+  }
+  .recital-hero .rh-kicker-rule{display:block;width:34px;height:1px;margin:13px auto 0;background:var(--ph-gold);opacity:.85}
+  .recital-hero h1{
+    margin:22px 0 14px;font-family:var(--ph-serif);font-weight:400;
+    font-size:clamp(30px,4.5vw,50px);line-height:1.3;letter-spacing:-.03em;color:var(--ph-navy);word-break:keep-all;
+  }
+  .recital-hero .rh-lede{
+    margin:0 auto;max-width:640px;color:var(--ph-muted);
+    font-family:var(--ph-sans);font-size:clamp(13.5px,1.45vw,16px);font-weight:300;line-height:1.8;letter-spacing:-.01em;
+  }
+  .recital-hero .rh-cta{display:flex;justify-content:center;align-items:center;gap:12px;margin:30px 0 0;flex-wrap:wrap}
+  .recital-hero .rh-btn{
+    display:inline-flex;align-items:center;justify-content:center;min-width:196px;height:52px;padding:0 26px;border-radius:0;
+    font-family:var(--ph-sans);font-size:14.5px;font-weight:500;letter-spacing:-.01em;text-decoration:none;line-height:1.2;
+    transition:background .18s ease,color .18s ease,border-color .18s ease;
+  }
+  .recital-hero .rh-btn:focus-visible{outline:2px solid var(--ph-gold);outline-offset:3px}
+  .recital-hero .rh-btn-primary{background:var(--ph-navy);border:1px solid var(--ph-navy);color:#FAF8F3}
+  .recital-hero .rh-btn-primary:hover{background:var(--ph-navy-deep);border-color:var(--ph-navy-deep);color:#FAF8F3}
+  .recital-hero .rh-btn-ghost{background:transparent;border:1px solid var(--ph-navy);color:var(--ph-navy)}
+  .recital-hero .rh-btn-ghost:hover{background:var(--ph-navy);color:#FAF8F3}
+  .recital-hero .rh-meta{
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:20px auto 0;
+    font-family:var(--ph-sans);font-size:12.5px;font-weight:300;color:#8A8D95;
+  }
+  .recital-hero .rh-meta-dot{color:var(--ph-gold);opacity:.85}
+  .recital-hero .rh-meta-sale{
+    padding:0;border:0;border-bottom:1px solid rgba(176,141,87,.5);border-radius:0;background:none;
+    font-family:var(--ph-sans);font-size:12.5px;font-weight:500;color:var(--ph-gold);cursor:pointer;line-height:1.5;
+  }
+  .recital-hero .rh-meta-sale:hover{color:var(--ph-gold-deep);border-color:var(--ph-gold-deep)}
+  .recital-hero .rh-guide-link.hero-guide-link{
+    padding:0;border:0;border-bottom:1px solid rgba(20,33,61,.22);border-radius:0;background:none;
+    font-family:var(--ph-sans);font-size:12.5px;font-weight:400;color:#5A6170;cursor:pointer;line-height:1.5;
+  }
+  .recital-hero .rh-guide-link.hero-guide-link::after{content:""}
+  .recital-hero .rh-guide-link.hero-guide-link:hover{color:var(--ph-navy);border-color:var(--ph-navy)}
+
+  /* 2단 쇼케이스 — 좌: 박하은 레슨카드 / 우: 학부모 카톡 답장 비포·애프터 */
+  .recital-hero .rh-showcase{
+    max-width:1010px;margin:clamp(30px,3.6vw,46px) auto 0;text-align:left;
+    background:#FFFFFF;border-top:6px solid var(--ph-navy);
+    box-shadow:0 26px 50px -38px rgba(20,33,61,.4);
+  }
+  .recital-hero .rh-showcase-in{display:grid;grid-template-columns:1.04fr .96fr;margin:12px;border:1px solid var(--ph-gold-line)}
+  .recital-hero .rh-panel{padding:28px 30px 26px;min-width:0;display:flex;flex-direction:column}
+  .recital-hero .rh-reply-art{border-left:1px solid var(--ph-gold-line)}
+  .recital-hero .rh-panel-label{
+    margin:0 0 16px;font-family:var(--ph-sans);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--ph-gold);
+  }
+  .recital-hero .rh-student{margin:0;font-family:var(--ph-serif);font-weight:700;font-size:clamp(28px,3vw,36px);line-height:1.15;letter-spacing:-.02em;color:var(--ph-navy)}
+  .recital-hero .rh-piece{margin:6px 0 0;font-family:var(--ph-sans);font-size:13px;color:#4A5468;letter-spacing:-.01em}
+  .recital-hero .rh-divider{display:block;height:1px;background:rgba(176,141,87,.5);margin:18px 0 16px}
+  .recital-hero .rh-body{margin:0;font-family:var(--ph-serif);font-size:14.5px;line-height:1.9;color:var(--ph-text);letter-spacing:-.01em}
+  .recital-hero .rh-mission{margin:16px 0 0;font-family:var(--ph-sans);font-size:12.5px;line-height:1.7;color:#5A6170}
+  .recital-hero .rh-mission b{font-weight:600;color:var(--ph-navy);margin-right:6px}
+  .recital-hero .rh-panel-foot{margin:auto 0 0;padding-top:18px;font-family:var(--ph-sans);font-size:11.5px;font-weight:300;color:#989AA2;letter-spacing:.01em}
+  .recital-hero .rh-small-label{margin:0 0 8px;font-family:var(--ph-sans);font-size:11.5px;font-weight:400;color:#7A7D86}
+  .recital-hero .rh-before{
+    margin:0 0 20px;padding:13px 15px;background:#F5F1E8;border:1px solid rgba(176,141,87,.28);
+    font-family:var(--ph-serif);font-size:13.5px;line-height:1.75;color:#4E5563;
+  }
+  .recital-hero .rh-after-label{color:var(--ph-gold);font-weight:500}
+  .recital-hero .rh-after{margin:0 0 18px;font-family:var(--ph-serif);font-size:14.5px;line-height:1.9;color:var(--ph-navy);letter-spacing:-.01em}
+
+  @media (max-width:980px){
+    .topbar{flex-wrap:wrap;height:auto;padding:10px clamp(14px,4vw,24px) 0;row-gap:0;gap:8px 12px}
+    .topbar .site-tabs{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;padding:2px 0 4px;border-top:1px solid rgba(20,33,61,.08);scrollbar-width:none}
+    .topbar .site-tabs::-webkit-scrollbar{display:none}
+    .topbar .site-tabs-in{justify-content:flex-start;gap:20px;width:max-content;min-width:100%;padding:0}
+    .topbar .site-tab{font-size:12.8px;padding:7px 0 6px}
+    #lessonForm{scroll-margin-top:112px}
+    .recital-hero .rh-showcase-in{grid-template-columns:1fr}
+    .recital-hero .rh-reply-art{border-left:0;border-top:1px solid var(--ph-gold-line)}
+  }
+  @media (max-width:600px){
+    .topbar{padding:10px 14px 0}
+    .topbar .brand-name{font-size:18px}
+    .topbar .brand-sub{font-size:9px;letter-spacing:.18em}
+    .topbar .topbar-right{gap:10px}
+    .topbar .sync-chip{font-size:11.5px;padding:4px 0}
+    .topbar .sync-chip #syncChipText{max-width:64px}
+    .topbar .btn-guide.btn-guide-icon{display:none}
+    .topbar .btn-upgrade{height:34px;padding:0 12px;font-size:11.5px}
+    .topbar .site-tabs-in{gap:16px}
+    .topbar .site-tab{font-size:12.2px}
+    .hero.recital-hero{margin:4px 6px 20px;padding:28px 14px 26px;box-shadow:0 0 0 3px var(--ph-ivory),0 0 0 4px var(--ph-gold-line)}
+    .recital-hero .rh-kicker{font-size:10px;letter-spacing:.28em}
+    .recital-hero h1{margin:16px 0 10px;font-size:clamp(25px,7.2vw,31px);line-height:1.34}
+    .recital-hero .rh-lede{font-size:13px;line-height:1.7}
+    .recital-hero .rh-cta{flex-direction:column;gap:9px;margin-top:22px}
+    .recital-hero .rh-btn{width:100%;max-width:300px;min-width:0;height:48px;font-size:14px}
+    .recital-hero .rh-meta{font-size:11.6px;margin-top:16px;gap:3px 7px}
+    .recital-hero .rh-meta-sale,.recital-hero .rh-guide-link.hero-guide-link{font-size:11.6px}
+    .recital-hero .rh-showcase{margin-top:24px}
+    .recital-hero .rh-showcase-in{margin:8px}
+    .recital-hero .rh-panel{padding:20px 16px 18px}
+    .recital-hero .rh-body,.recital-hero .rh-after{font-size:13.5px;line-height:1.82}
+    .recital-hero .rh-before{font-size:12.6px;padding:11px 12px;margin-bottom:16px}
+  }
+
   @media (prefers-reduced-motion:reduce){
     *{transition-duration:.001ms !important;animation-duration:.001ms !important}
   }
@@ -1501,64 +1686,74 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="28" height="28" rx="8.5" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
-      <path d="M11.4 20.6V10.1l7.9-1.6v9.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="9.8" cy="20.8" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-      <circle cx="17.7" cy="19.2" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-    </svg>
+  <a class="brand" href="index.html" aria-label="레슨카드 홈">
     <span class="brand-text">
       <span class="brand-name">레슨카드</span>
       <span class="brand-sub">LessonCard</span>
     </span>
-  </div>
+  </a>
+  <nav class="site-tabs" aria-label="레슨카드 · 학부모 답장 · 출석부 · 월간리포트 · 자료실">
+    <div class="site-tabs-in">
+      <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-label">레슨카드</span></a>
+      <a class="site-tab" href="counsel.html#reply-helper"><span class="st-label">학부모 답장</span></a>
+      <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span></a>
+      <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 리포트</span></a>
+      <a class="site-tab" href="resources.html"><span class="st-label">자료실</span></a>
+    </div>
+  </nav>
   <div class="topbar-right">
     <button class="sync-chip" id="syncChip" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-label="로그인해서 다른 기기와 이어 쓰기">
       <svg class="ico-off" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 13.5v-4M8.2 11.2 10 9.4l1.8 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <svg class="ico-on" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 11.5 9.3 13.4 12.9 9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="syncChipText">로그인 · 동기화</span>
     </button>
-    <button class="btn-guide btn-guide-icon" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal" aria-label="사용법 보기" title="사용법">?</button>
-    <button class="btn btn-upgrade" id="upgradeBtn" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">Pro 요금제</button>
+    <button class="btn-guide btn-guide-icon" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal" aria-label="사용법 보기" title="사용법">사용법</button>
+    <button class="btn btn-upgrade" id="upgradeBtn" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">Pro · 4,900원</button>
   </div>
 </header>
 
-<!-- ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ── -->
-<nav class="site-tabs" aria-label="레슨카드 · 출석부 · 월간리포트 · 자료실">
-  <div class="site-tabs-in">
-    <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
-    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
-    <a class="site-tab" href="monthly-report.html"><span class="st-ico" aria-hidden="true">📊</span><span class="st-label">월간리포트</span></a>
-    <a class="site-tab" href="resources.html"><span class="st-ico" aria-hidden="true">📚</span><span class="st-label">자료실</span></a>
-  </div>
-</nav>
-
-<!-- ── 상단 오픈 특가 배너 (클릭하면 요금제 모달) ─────────────── -->
-<button class="sale-banner" id="saleBanner" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">
-  <span class="sb-sale">
-    <svg class="sb-tag" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.3 1.8H3.1a1.3 1.3 0 0 0-1.3 1.3v5.2c0 .35.14.68.38.92l5.5 5.5c.5.5 1.33.5 1.84 0l4.44-4.44c.5-.5.5-1.33 0-1.84l-5.5-5.5a1.3 1.3 0 0 0-.92-.38Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5.4" cy="5.4" r="1.05" fill="currentColor"/></svg>
-    12월 31일까지 오픈 특가
-  </span>
-  <span class="sb-prices">
-    <span class="sb-piece">1개월 이용권 <b>4,900원</b></span>
-    <span class="sb-sep" aria-hidden="true">·</span>
-    <span class="sb-piece">1년 이용권 <b>49,000원</b></span>
-  </span>
-  <svg class="sb-chev" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.6 4.4 4.4L6 12.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-</button>
-
 <main class="shell">
-  <section class="hero">
-    <p class="eyebrow">For music teachers</p>
-    <h1>수업은 끝났는데, 선생님 일은 아직 남아 있죠?</h1>
-    <p>보내기 어려운 학부모 답장부터 오늘의 레슨 피드백, 한 달의 성장 리포트까지. 피아노 선생님의 반복되는 업무를 줄여드립니다.</p>
-    <div class="hero-cta" aria-label="바로 시작하기">
-      <a class="hero-cta-btn" href="counsel.html#reply-helper"><span class="hc-ico" aria-hidden="true">💬</span><span>학부모 카톡 답장 만들기</span></a>
-      <a class="hero-cta-btn is-primary" id="heroCardBtn" href="#lessonForm"><span class="hc-ico" aria-hidden="true">🎹</span><span>오늘의 레슨카드 만들기</span></a>
-      <a class="hero-cta-btn" href="monthly-report.html"><span class="hc-ico" aria-hidden="true">📊</span><span>월간 성장 리포트 보기</span></a>
+  <!-- ── A안 · 리사이틀 프로그램북 첫 화면 ─────────────────────── -->
+  <section class="hero recital-hero" aria-labelledby="heroTitle">
+    <div class="rh-frame">
+      <p class="rh-kicker">Piano Studio Worknote</p>
+      <span class="rh-kicker-rule" aria-hidden="true"></span>
+      <h1 id="heroTitle">수업이 끝난 뒤의 10분,<br>훨씬 단정하게.</h1>
+      <p class="rh-lede">까다로운 학부모 카톡 답장부터 오늘의 레슨 기록, 한 달의 성장 리포트까지.<br>음악 스튜디오의 품격에 맞는 한 장으로 남깁니다.</p>
+      <div class="rh-cta" aria-label="바로 시작하기">
+        <a class="rh-btn rh-btn-primary" id="heroCardBtn" href="#lessonForm">레슨카드 만들기</a>
+        <a class="rh-btn rh-btn-ghost" href="counsel.html">카톡 답장 쓰기</a>
+      </div>
+      <div class="rh-meta">
+        <span>회원가입 없이 무료 시작</span>
+        <span class="rh-meta-dot" aria-hidden="true">·</span>
+        <button class="rh-meta-sale" id="saleBanner" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">12월 31일까지 오픈 특가 · 1개월 4,900원</button>
+        <span class="rh-meta-dot" aria-hidden="true">·</span>
+        <button class="rh-guide-link hero-guide-link" type="button" data-guide-open>사용법 보기</button>
+      </div>
     </div>
-    <div class="hero-links"><button class="hero-guide-link" type="button" data-guide-open>사용법 보기</button></div>
+
+    <div class="rh-showcase" aria-label="레슨카드와 학부모 카톡 답장 예시">
+      <div class="rh-showcase-in">
+        <article class="rh-panel rh-card-art">
+          <p class="rh-panel-label">01 · Today's Lesson Card</p>
+          <h2 class="rh-student">박하은</h2>
+          <p class="rh-piece">쇼팽 왈츠 Op.64 No.2 · 14회차</p>
+          <span class="rh-divider" aria-hidden="true"></span>
+          <p class="rh-body">왼손 반주의 힘을 한결 덜어내면서 오른손 선율이 또렷하게 들리기 시작했습니다. 다음 주에는 16마디 페달 타이밍만 함께 정리해 보려 합니다.</p>
+          <p class="rh-mission"><b>연습 미션</b>매일 15분, 오른손 8마디씩 메트로놈 60</p>
+          <p class="rh-panel-foot">하모니 피아노 스튜디오 · 이서연 선생님</p>
+        </article>
+        <article class="rh-panel rh-reply-art">
+          <p class="rh-panel-label">02 · Kakao Reply</p>
+          <p class="rh-small-label">받은 문의</p>
+          <p class="rh-before">“선생님, 오늘 아이가 열이 나서 못 갈 것 같아요. 보강 가능할까요?”</p>
+          <p class="rh-small-label rh-after-label">추천 답장 · 정중한 톤</p>
+          <p class="rh-after">“어머님, 말씀 감사합니다. 아이가 많이 아파 걱정되시겠어요. 먼저 보강 가능한 시간대를 확인한 뒤 다시 안내드리겠습니다.”</p>
+          <p class="rh-panel-foot">말투 선택 · 부드럽게 · 정중하게 · 단호하게</p>
+        </article>
+      </div>
+    </div>
   </section>
 
   <div class="workspace">
@@ -8821,6 +9016,24 @@
     if (!n) return '학부모님';
     return n + ' ' + honorificWord(key);
   }
+  /* ── 레슨비 정산 보호자 호칭(수신인) 자동 동기화 ──────────────
+     이전 학생의 보호자 이름(예: '박하은 어머님')이 새 학생 정산 카톡에 남지 않도록
+     · 새 학생을 누르면 비우고
+     · 학생 이름이 바뀌면(자동으로 채워진 값이거나 비어 있을 때) 현재 이름 + 호칭으로 다시 맞춘다.
+     선생님이 직접 고쳐 쓴 호칭은 건드리지 않는다(state.guardianAuto = false). */
+  function autoGuardianFor(name) {
+    var n = String(name || '').replace(/\s+/g, ' ').trim();
+    return n ? honorificWho(n, state.honorific) : '';
+  }
+  function syncGuardianToStudent(force) {
+    if (!els.guardian || state.mode !== 'billing') return;
+    var nm = (els.student && els.student.value) || '';
+    var cur = String(els.guardian.value || '').trim();
+    if (!force && cur && !state.guardianAuto) return;
+    var next = autoGuardianFor(nm);
+    if (els.guardian.value !== next) els.guardian.value = next;
+    state.guardianAuto = true;
+  }
   var DEFAULT_MISSION_PHRASES = [
     '매일 15분 연습하기',
     '느린 템포로 한 손씩 따로',
@@ -8999,6 +9212,7 @@
     warmAuto: true,         // true면 태그·미션을 고쳐 만든 문장(입력이 바뀌면 자동으로 다시 맞춤)
     warmStale: false,       // 직접 고친 문장을 두고 입력이 바뀐 상태(복사 버튼 잠금)
     honorific: 'mother',    // 학생 호칭 — mother(어머님) · father(아버님) · parent(학부모님) · self(본인·성인)
+    guardianAuto: true,     // 정산 카드 보호자 호칭이 학생 이름에서 자동으로 채워진 값인지(직접 고치면 false)
     missionTruncated: false, // 연습 미션이 240자를 넘어 잘린 직후인지 — 경고 표시를 붙인다
     missionTruncatedLen: 0,  // 잘리기 전 원문 길이
     theme: DEFAULT_THEME,
@@ -9217,7 +9431,19 @@
     if (els.recitalNoteCount) els.recitalNoteCount.textContent = els.recitalNote.value.length + ' / 140';
     if (els.programCount) {
       var lines = els.recitalProgram.value.split(/\n/).filter(function (l) { return l.trim(); }).length;
-      els.programCount.textContent = lines + ' / 8줄';
+      if (lines > 8) {
+        els.programCount.textContent = lines + ' / 8줄 · 8줄(8명)까지만 카드에 들어가요';
+        els.programCount.classList.add('is-over');
+        els.programCount.setAttribute('role', 'status');
+        els.programCount.setAttribute('aria-live', 'polite');
+        els.programCount.setAttribute('title', '프로그램은 카드에 최대 8줄(8명)까지 들어가요. 9번째 줄부터는 카드에 빠집니다.');
+      } else {
+        els.programCount.textContent = lines + ' / 8줄';
+        els.programCount.classList.remove('is-over');
+        els.programCount.removeAttribute('role');
+        els.programCount.removeAttribute('aria-live');
+        els.programCount.removeAttribute('title');
+      }
     }
     updateBillTotal();
   }
@@ -9982,6 +10208,11 @@
     set('coachNote', d.coachNote);
     // 레슨비 정산
     set('guardian', d.guardian);
+    if (all || Object.prototype.hasOwnProperty.call(d, 'guardian')) {
+      var gv = String(els.guardian ? els.guardian.value : '').trim();
+      var gnm = els.student ? String(els.student.value || '').trim() : '';
+      state.guardianAuto = !gv || gv === autoGuardianFor(gnm) || gv === honorificWho(gnm, state.honorific);
+    }
     set('billPeriod', d.period, 'period');
     set('billDue', d.due, 'due');
     set('billSpec', d.lessonSpec, 'lessonSpec');
@@ -10246,7 +10477,11 @@
       }
       state.activeStudent = rec.name;
       renderStudentChips();
-      if (state.mode === 'billing' && !els.guardian.value.trim()) els.guardian.value = honorificWho(rec.name, state.honorific);
+      /* 학생을 고르면 정산 카드 보호자 호칭도 그 학생 이름으로 맞춘다 — 이전 학생 이름이 남지 않게 */
+      if (state.mode === 'billing') {
+        els.guardian.value = honorificWho(rec.name, state.honorific);
+        state.guardianAuto = true;
+      }
       render();
       saveDraft();
       toast(rec.name + ' 이름을 가져왔어요');
@@ -10302,10 +10537,12 @@
     state.activeStudent = '';
     clearWarmOut();
     if (rec.hasMedia) clearRecFile(true);
+    /* 새 학생으로 넘어가면 이전 학생의 보호자 호칭(수신인)을 반드시 비운다 */
     applyData({
       studio: els.studio.value, teacher: els.teacher.value,
-      date: todayISO(), student: '', session: '', piece: '', tags: [], improveTags: [], stamps: [], mission: '', note: ''
+      date: todayISO(), student: '', session: '', piece: '', tags: [], improveTags: [], stamps: [], mission: '', note: '', guardian: ''
     });
+    state.guardianAuto = true;
     renderStudentChips();
     if (els.student.focus) els.student.focus();
     toast('새 학생 이름과 오늘 레슨을 적어 주세요');
@@ -10539,12 +10776,25 @@
     els.stampBtnTime.textContent = fmtStamp(hasMedia ? recTimeNow() : (parseStampTime(els.stampTime.value) || 0));
   }
 
+  function recDuration() {
+    if (!rec.hasMedia || !els.recMedia) return null;
+    var dur = Number(els.recMedia.duration);
+    return isFinite(dur) && dur > 0 ? dur : null;
+  }
+  /* 녹음 길이를 넘는 타임스탬프는 녹음 길이 안으로 맞춘다(시간 초과 방지) */
+  function clampStampSec(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var dur = recDuration();
+    if (dur != null && s > dur) return { sec: Math.max(0, Math.floor(dur)), clamped: true, dur: dur };
+    return { sec: s, clamped: false, dur: dur };
+  }
   function addStamp(secs, text) {
     if (state.stamps.length >= MAX_STAMPS) {
       toast('타임스탬프는 ' + MAX_STAMPS + '곳까지 찍을 수 있어요');
       return;
     }
-    var sec = Math.max(0, Math.floor(Number(secs) || 0));
+    var cl = clampStampSec(secs);
+    var sec = cl.sec;
     var memo = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, STAMP_MAX_CHARS);
     state.stamps.push({ sec: sec, text: memo });
     state.stamps.sort(function (a, b) { return a.sec - b.sec; });
@@ -10554,7 +10804,8 @@
     renderStampList();
     scheduleRender(true);
     saveDraft();
-    if (!memo) toast(fmtStamp(sec) + '를 찍었어요 · 목록에서 메모를 붙여 보세요');
+    if (cl.clamped) toast('녹음 길이(' + fmtStamp(cl.dur) + ')를 넘어서 ' + fmtStamp(sec) + '로 맞췄어요');
+    else if (!memo) toast(fmtStamp(sec) + '를 찍었어요 · 목록에서 메모를 붙여 보세요');
   }
 
   function captureStamp() {
@@ -10604,6 +10855,15 @@
       tm.textContent = fmtStamp(st.sec);
       jump.appendChild(tm);
       jump.addEventListener('click', function () { jumpTo(st.sec); });
+      var overDur = recDuration();
+      if (overDur != null && st.sec > overDur) {
+        jump.classList.add('is-over');
+        jump.setAttribute('title', '녹음 길이(' + fmtStamp(overDur) + ')보다 긴 시간이에요');
+        var overMark = document.createElement('span');
+        overMark.className = 'rec-over-tag';
+        overMark.textContent = '초과';
+        jump.appendChild(overMark);
+      }
 
       var txt = document.createElement('button');
       txt.type = 'button';
@@ -10699,12 +10959,14 @@
         time.focus();
         return;
       }
-      st.sec = Math.max(0, Math.floor(sec));
+      var cl = clampStampSec(sec);
+      st.sec = cl.sec;
       st.text = String(memo.value || '').replace(/\s+/g, ' ').trim().slice(0, STAMP_MAX_CHARS);
       state.stamps.sort(function (a, b) { return a.sec - b.sec; });
       renderStampList();
       scheduleRender(true);
       saveDraft();
+      if (cl.clamped) toast('녹음 길이(' + fmtStamp(cl.dur) + ')를 넘어서 ' + fmtStamp(cl.sec) + '로 맞췄어요');
     }
 
     save.addEventListener('click', commit);
@@ -10894,6 +11156,7 @@
       els.recDur.textContent = isFinite(dur) ? fmtStamp(dur) : '--:--';
       els.recSeek.max = isFinite(dur) ? dur : 100;
       syncStampUI();
+      if (state.stamps && state.stamps.length) renderStampList();
     });
     media.addEventListener('timeupdate', function () {
       if (!rec.seeking) {
@@ -11585,11 +11848,14 @@
     state.honorific = key;
     safeSet(LS_HONORIFIC, key);
     renderHonorificUI();
-    // 정산 카드의 보호자 호칭이 지난 호칭으로 자동 채워진 값이면 함께 바꾼다
+    // 정산 카드의 보호자 호칭이 자동으로 채워진 값이면(또는 비어 있으면) 새 호칭으로 함께 바꾼다
     if (els.guardian && state.mode === 'billing') {
       var nm = (els.student && els.student.value || '').trim();
       var cur = els.guardian.value.trim();
-      if (nm && cur && cur === honorificWho(nm, prev)) els.guardian.value = honorificWho(nm, key);
+      if (!cur || state.guardianAuto || (nm && cur === honorificWho(nm, prev))) {
+        els.guardian.value = autoGuardianFor(nm);
+        state.guardianAuto = true;
+      }
     }
     if (opts.syncWarm !== false) syncWarmOnInput();
   }
@@ -12692,6 +12958,9 @@
       if (!els[k]) return;
       els[k].addEventListener('input', function () {
         markCardCreated();
+        /* 학생 이름을 고치면 정산 보호자 호칭도 현재 이름으로 따라간다 — 직접 고친 호칭은 유지 */
+        if (k === 'student') syncGuardianToStudent(false);
+        if (k === 'guardian') state.guardianAuto = !els.guardian.value.trim() || els.guardian.value.trim() === autoGuardianFor(els.student && els.student.value);
         if (k === 'mission') clampMissionInput();
         if (k === 'note') { syncNotePresetState(); syncNoteCustomState(); }
         if (k === 'mission') syncMissionPresetState();
@@ -14012,8 +14281,8 @@
       chipWrap: null, tagTabs: null, notePresets: null,
       tagCount: null, missionCount: null, noteCount: null, autosaveText: null,
       form: document.getElementById('lessonForm'),
-      heroTitle: document.querySelector('.hero h1'),
-      heroLede: document.querySelector('.hero h1 + p'),
+      heroTitle: null,   // A안 첫 화면: 모드를 바꿔도 헤드라인을 덮어쓰지 않는다
+      heroLede: null,
       canvas: document.getElementById('cardCanvas'), downloadBtn: document.getElementById('downloadBtn'),
       mobileDownloadBtn: document.getElementById('mobileDownloadBtn'), copyBtn: document.getElementById('copyBtn'),
       copyIconBtn: document.getElementById('copyIconBtn'), mobileCopyBtn: document.getElementById('mobileCopyBtn'),

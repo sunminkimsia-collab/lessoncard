@@ -1043,19 +1043,27 @@
     return out;
   }
 
-  function countField(records, prop) {
+  function countField(records, prop, opts) {
+    opts = opts || {};
     var map = {}, list = [];
-    records.forEach(function (r) {
+    records.forEach(function (r, idx) {
       var vals = Array.isArray(r[prop]) ? r[prop] : (r[prop] ? [r[prop]] : []);
       vals.forEach(function (raw) {
         if (typeof raw !== 'string') return;
         var k = raw.replace(/\s+/g, ' ').trim();
         if (!k) return;
-        if (!map[k]) { map[k] = { text: k, count: 0 }; list.push(map[k]); }
+        if (!map[k]) { map[k] = { text: k, count: 0, lastIdx: -1 }; list.push(map[k]); }
         map[k].count++;
+        map[k].lastIdx = Math.max(map[k].lastIdx, idx);
       });
     });
-    list.sort(function (a, b) { return b.count - a.count; });
+    /* latestFirst — 가장 최근 회차에 적어 둔 항목을 앞에 둔다(동률이면 횟수 순).
+       연습 미션은 주마다 바뀌므로 첫 주 숙제가 아니라 최신 회차 숙제가 먼저 나와야 한다. */
+    if (opts.latestFirst) {
+      list.sort(function (a, b) { return (b.lastIdx - a.lastIdx) || (b.count - a.count); });
+    } else {
+      list.sort(function (a, b) { return b.count - a.count; });
+    }
     return list;
   }
   function mapOf(list) {
@@ -1146,7 +1154,7 @@
     // ② 잘한 점 태그 · ③ 보완 태그 · 연습 미션 빈도
     var goodAll = countField(sorted, 'goodTags');
     var growAll = countField(sorted, 'growTags');
-    var missionAll = countField(sorted, 'mission');
+    var missionAll = countField(sorted, 'mission', { latestFirst: true });
     var goodTop = goodAll.slice(0, 3);
     var growTop = growAll.slice(0, 3);
     var missionTop = missionAll.slice(0, 3);
