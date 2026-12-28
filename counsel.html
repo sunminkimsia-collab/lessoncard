@@ -1893,15 +1893,91 @@
   function rhWriteUsed(n) {
     try { localStorage.setItem(rhStoreKey(), JSON.stringify({ m: rhMonthKey(), n: n })); } catch (e) {}
   }
-  /* index.html 과 같은 저장소를 쓴다 — Pro(기간제·평생)면 답장 도우미도 제한 없음 */
+  /* index.html 과 같은 저장소를 쓴다 — Pro(기간제·평생)면 답장 도우미도 제한 없음.
+     · 이용권 코드(lessoncard.license.v1)가 있고 만료일이 지금보다 뒤일 때만 Pro (평생 코드는 만료일 2109-09-18)
+     · 예외 — 예전 베타 유예: 코드 없이 만료일이 정확히 BETA_GRACE_UNTIL인 경우만
+     · plan.v1 = 'pro' 하나만으로는 Pro가 아니다 */
   function rhIsPro() {
     try {
-      if (localStorage.getItem('lessoncard.plan.v1') !== 'pro') return false;
+      var code = localStorage.getItem('lessoncard.license.v1') || '';
       var raw = localStorage.getItem('lessoncard.proExpiresAt.v1');
-      if (!raw) return true;
-      var t = Date.parse(raw);
-      return isNaN(t) ? true : t > Date.now();
+      var t = raw ? Date.parse(raw) : NaN;
+      if (code && !isNaN(t) && t > Date.now()) return true;
+      if (!code && !isNaN(t)) {
+        var grace = Date.parse('2027-02-28T23:59:59+09:00');
+        if (!isNaN(grace) && Math.abs(t - grace) < 1000 && t > Date.now()) return true;
+      }
+      return false;
     } catch (e) { return false; }
+  }
+
+  /* 로드 시 서버 재검증 — 마지막 확인이 10분 이상 지났을 때만 /license 호출 */
+  function rhRecheckLicense() {
+    var code = rhLicenseCode();
+    if (!code) return;
+    try {
+      var last = Number(localStorage.getItem('lessoncard.licenseCheckedAt.v1') || 0);
+      if (last && Date.now() - last < 10 * 60 * 1000) return;
+    } catch (e) {}
+    if (typeof fetch !== 'function') return;
+    fetch(RH_API_BASE.replace(/\/+$/, '') + '/license', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok) {
+          try {
+            localStorage.setItem('lessoncard.plan.v1', 'pro');
+            var ms = Date.parse(data.expiresAt);
+            if (!isNaN(ms)) localStorage.setItem('lessoncard.proExpiresAt.v1', new Date(ms).toISOString());
+            localStorage.setItem('lessoncard.licenseCheckedAt.v1', String(Date.now()));
+          } catch (e) {}
+          rhRenderLeft();
+          return;
+        }
+        if (res.status === 400 || res.status === 410) {
+          try {
+            localStorage.removeItem('lessoncard.license.v1');
+            localStorage.removeItem('lessoncard.proExpiresAt.v1');
+            localStorage.removeItem('lessoncard.licenseCheckedAt.v1');
+            localStorage.setItem('lessoncard.plan.v1', 'free');
+          } catch (e) {}
+          rhRenderLeft();
+        }
+      });
+    }).catch(function () { /* 네트워크 오류는 캐시 유지 */ });
+  }
+
+  /* ?vip=CODE 초대 링크로 들어오면 서버에서 확인해 Pro를 열고 주소에서 vip 파라미터를 지운다 */
+  function rhApplyVipFromQuery() {
+    var m = /[?&]vip=([^&]+)/.exec(window.location.search);
+    if (!m) return;
+    var raw = '';
+    try { raw = decodeURIComponent(m[1]).toUpperCase().replace(/[^0-9A-Z]/g, ''); } catch (e) { raw = ''; }
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('vip');
+      var q = url.searchParams.toString();
+      window.history.replaceState(null, '', url.pathname + (q ? '?' + q : '') + url.hash);
+    } catch (e) {}
+    if (!raw || typeof fetch !== 'function') return;
+    fetch(RH_API_BASE.replace(/\/+$/, '') + '/vip', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: raw })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok && data.licenseCode) {
+          try {
+            var ms = Date.parse(data.expiresAt);
+            localStorage.setItem('lessoncard.plan.v1', 'pro');
+            if (!isNaN(ms)) localStorage.setItem('lessoncard.proExpiresAt.v1', new Date(ms).toISOString());
+            localStorage.setItem('lessoncard.license.v1', String(data.licenseCode).toUpperCase());
+            localStorage.setItem('lessoncard.licenseCheckedAt.v1', String(Date.now()));
+          } catch (e) {}
+          rhRenderLeft();
+        }
+      });
+    }).catch(function () {});
   }
   function rhRenderLeft() {
     if (!rhLeft) return;
@@ -2537,11 +2613,13 @@
     el.addEventListener('click', function () { track(el.getAttribute('data-track')); });
   });
 
+  rhApplyVipFromQuery();
   applyName();
   rhRenderLeft();
   rhSyncFromMemo();
   rhRestoreDraft();
   rhApplyStale();
+  rhRecheckLicense();
 })();
 </script>
 

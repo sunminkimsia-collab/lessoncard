@@ -8853,7 +8853,7 @@
      이 날짜까지 Pro를 열어 준다. 빈 문자열('')로 두면 베타 사용자도 바로 Free로 내려간다. */
   var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
   var PLAN_BETA = 'beta', PLAN_PRO = 'pro', PLAN_FREE = 'free';
-  var VIP_CODES = ['LESSONVIP', 'FRIEND2026'];   // 지인 베타 테스터용 평생 Pro 코드
+  /* VIP 초대 코드는 서버 환경변수(VIP_CODES)에만 있다 — 이 파일·저장소에 코드 값을 적지 않는다. */
 
   /* ── 토스페이먼츠 결제 — 심사 통과 전에는 전부 꺼 둔다 ─────────────
      켜는 방법은 serverless/README.md 참고. 아래 세 줄만 채우면 결제가 열린다.
@@ -8864,8 +8864,11 @@
   var TOSS_CLIENT_KEY = 'live_ck_c19AIxanlBZaTBrvsyQKfQxx9BuMpgtUlj';
   var TOSS_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
   var TOSS_SDK_URL = 'https://js.tosspayments.com/v2/standard';
-  var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';   // Pro 만료일(ISO). 값이 없으면 VIP 평생 Pro
-  var LS_LICENSE = 'lessoncard.license.v1';        // 마지막으로 적용한 이용권 코드
+  var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';   // Pro 만료일(ISO). 이용권 코드와 함께 있을 때만 Pro
+  var LS_LICENSE = 'lessoncard.license.v1';        // 마지막으로 적용한 이용권 코드 (서버가 서명해 발급)
+  var LS_LICENSE_CHECKED = 'lessoncard.licenseCheckedAt.v1';   // 마지막으로 서버 /license 확인을 마친 시각(ms)
+  var LICENSE_RECHECK_MS = 10 * 60 * 1000;         // 10분마다 서버에서 다시 확인
+  var LIFETIME_AFTER_MS = Date.UTC(2099, 0, 1);    // 평생(V) 이용권 만료일(2109-09-18) 판별 기준
   var LOGO_MAX = 420;      // 로고는 긴 변 기준 420px까지만 보관 (1080px 카드에 충분)
 
   /* ── 카드 종류 3종 ─────────────────────────────────────── */
@@ -11142,33 +11145,45 @@
     return 0;   // 지난달 기록·예전 형식(숫자 하나)은 이번 달 0장부터
   }
 
+  /* Pro 판정 공통 규칙 (모든 페이지 동일)
+     · 이용권 코드(lessoncard.license.v1)가 있고 만료일이 지금보다 뒤일 때만 Pro.
+       평생(VIP) 코드는 만료일이 2109-09-18로 저장되어 자연히 통과한다.
+     · 예외 — 예전 베타 유예: 코드 없이 만료일이 정확히 BETA_GRACE_UNTIL인 경우만 그때까지 Pro.
+     · lessoncard.plan.v1 = 'pro' 하나만으로는 Pro가 아니다(개발자도구 우회 차단). */
+  function isLegacyBetaGrace() {
+    if (safeGet(LS_LICENSE)) return false;
+    var exp = proExpiryMs();
+    var grace = Date.parse(BETA_GRACE_UNTIL);
+    return !!(exp && !isNaN(grace) && Math.abs(exp - grace) < 1000 && exp > Date.now());
+  }
+  function isProNow() {
+    var code = safeGet(LS_LICENSE);
+    var exp = proExpiryMs();
+    if (code && exp && exp > Date.now()) return true;
+    return isLegacyBetaGrace();
+  }
+  function isLifetimeExpiry(ms) { return !!ms && ms >= LIFETIME_AFTER_MS; }
+
   function readPlan() {
-    var saved = safeGet(LS_PLAN);
-    if (saved === PLAN_PRO) {
-      var exp = proExpiryMs();
-      if (exp && exp <= Date.now()) {          // 기간이 끝난 이용권은 조용히 무료(베타)로 돌아간다
-        safeSet(LS_PLAN, BETA_OPEN ? PLAN_BETA : PLAN_FREE);
-        safeRemove(LS_PRO_EXP);
-        return BETA_OPEN ? PLAN_BETA : PLAN_FREE;
-      }
-      return saved;
+    if (isProNow()) {
+      if (safeGet(LS_PLAN) !== PLAN_PRO) safeSet(LS_PLAN, PLAN_PRO);
+      return PLAN_PRO;
     }
-    if (saved === PLAN_FREE) return saved;
-    if (saved === PLAN_BETA) {
-      if (BETA_OPEN) return PLAN_BETA;
+    var saved = safeGet(LS_PLAN);
+    if (saved === PLAN_BETA && !safeGet(LS_LICENSE)) {
       var grace = Date.parse(BETA_GRACE_UNTIL);
-      if (BETA_GRACE_UNTIL && !isNaN(grace) && grace > Date.now()) {   // 베타 사용자는 유예 기간까지 Pro
+      if (BETA_GRACE_UNTIL && !isNaN(grace) && grace > Date.now()) {   // 예전 베타 사용자는 유예 기간까지 Pro
         safeSet(LS_PLAN, PLAN_PRO);
         safeSet(LS_PRO_EXP, new Date(grace).toISOString());
         return PLAN_PRO;
       }
-      safeSet(LS_PLAN, PLAN_FREE);
-      return PLAN_FREE;
     }
+    if (saved !== PLAN_FREE) safeSet(LS_PLAN, PLAN_FREE);
+    if (!safeGet(LS_LICENSE) && !isLegacyBetaGrace()) safeRemove(LS_PRO_EXP);
     return BETA_OPEN ? PLAN_BETA : PLAN_FREE;
   }
 
-  /* 이용권 만료 시각(ms). 값이 없으면 null = VIP 평생 Pro */
+  /* 이용권 만료 시각(ms). 코드가 없는 예전 데이터면 null */
   function proExpiryMs() {
     var raw = safeGet(LS_PRO_EXP);
     if (!raw) return null;
@@ -11188,8 +11203,8 @@
   function planLabel() {
     if (state.plan === PLAN_PRO) {
       var exp = proExpiryMs();
-      if (exp) return 'Pro · ' + Math.max(0, Math.ceil((exp - Date.now()) / 86400000)) + '일 남음';
-      return 'Pro · 평생 무료';
+      if (exp && !isLifetimeExpiry(exp)) return 'Pro · ' + Math.max(0, Math.ceil((exp - Date.now()) / 86400000)) + '일 남음';
+      return 'Pro · 평생';
     }
     if (state.plan === PLAN_BETA) return '오픈 특가 · Pro';
     var left = Math.max(0, FREE_LIMIT - state.usage);
@@ -11201,9 +11216,8 @@
     if (!el) return;
     if (state.plan === PLAN_PRO) {
       var exp = proExpiryMs();
-      el.textContent = exp
-        ? ('Pro 이용권이 ' + proDateText(new Date(exp).toISOString()) + '까지 적용되어 있어요. 기간이 끝나면 자동 결제 없이 무료 플랜으로 돌아갑니다.')
-        : 'VIP 코드가 적용되어 있어요. Pro 기능을 평생 무료로 쓸 수 있습니다.';
+      if (exp && !isLifetimeExpiry(exp)) el.textContent = 'Pro 이용권이 ' + proDateText(new Date(exp).toISOString()) + '까지 적용되어 있어요. 기간이 끝나면 자동 결제 없이 무료 플랜으로 돌아갑니다.';
+      else el.textContent = '이용권 코드가 적용되어 있어요. Pro 기능을 평생 무료로 쓸 수 있습니다.';
     } else if (state.plan === PLAN_BETA) {
       el.textContent = '2026년 12월 31일까지 오픈 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
     } else {
@@ -12148,8 +12162,9 @@
     if (legalLastFocused && legalLastFocused.focus) legalLastFocused.focus();
   }
 
-  /* VIP 초대 코드 → 이 브라우저에서 Pro 해금 (localStorage 저장) */
-  function normCode(s) { return String(s || '').toUpperCase().replace(/[\s\-_]/g, ''); }
+  /* VIP 초대 코드 → 서버(/vip)가 확인하고 서명한 이용권 코드를 받아 이 브라우저에 저장한다.
+     (평생 코드는 만료일 2109-09-18, 기한 코드(:30 등)는 그 일수만큼의 만료일이 온다) */
+  function normCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
   function setVipMsg(text, kind) {
     var el = document.getElementById('vipMsg');
     if (!el) return;
@@ -12159,16 +12174,24 @@
   }
   function applyVipCode(raw, quiet) {
     var code = normCode(raw);
-    if (!code) { setVipMsg('초대 코드를 입력해 주세요', 'err'); return false; }
-    var hit = VIP_CODES.some(function (c) { return normCode(c) === code; });
-    if (!hit) { setVipMsg('사용할 수 없는 코드예요. 코드를 다시 확인해 주세요', 'err'); return false; }
-    state.plan = PLAN_PRO;
-    safeSet(LS_PLAN, PLAN_PRO);
-    safeRemove(LS_PRO_EXP);   // VIP 코드는 기간 제한 없는 평생 Pro (남아 있던 이용 기간 만료일을 지운다)
-    updatePlan();
-    setVipMsg('VIP 코드가 적용됐어요 · Pro 기능을 평생 무료로 쓸 수 있어요', 'ok');
-    if (!quiet) toast('VIP 코드가 적용됐어요 · Pro 기능이 열렸습니다');
-    return true;
+    if (!code) { setVipMsg('초대 코드를 입력해 주세요', 'err'); return Promise.resolve(false); }
+    if (!TOSS_LIVE_ENABLED || !TOSS_API_BASE) {
+      setVipMsg('지금은 초대 코드를 확인할 수 없어요. 잠시 후 다시 시도해 주세요', 'err');
+      return Promise.resolve(false);
+    }
+    setVipMsg('초대 코드를 확인하고 있어요…', '');
+    return tossApi('/vip', { code: code }).then(function (data) {
+      applyProUntil(data.expiresAt, data.licenseCode);
+      var life = data.lifetime || isLifetimeExpiry(Date.parse(data.expiresAt));
+      setVipMsg(life ? '초대 코드가 적용됐어요 · Pro 평생 이용권이 열렸어요'
+        : ('초대 코드가 적용됐어요 · ' + (proDateText(data.expiresAt) || '기간 내') + '까지 Pro'), 'ok');
+      if (!quiet) toast(life ? '초대 코드가 적용됐어요 · Pro · 평생이 열렸어요' : '초대 코드가 적용됐어요 · Pro가 열렸습니다');
+      if (els && els.vipInput) els.vipInput.value = '';
+      return true;
+    }).catch(function (err) {
+      setVipMsg((err && err.message) || '사용할 수 없는 코드예요. 코드를 다시 확인해 주세요', 'err');
+      return false;
+    });
   }
 
   /* ── 토스페이먼츠 결제 · 이용권 코드 ─────────────────────────
@@ -12280,6 +12303,7 @@
         if (!res.ok || !data || !data.ok) {
           var err = new Error((data && data.message) || '결제 서버에서 응답을 받지 못했어요');
           err.code = data && data.code;
+          err.status = res.status;
           throw err;
         }
         return data;
@@ -12318,7 +12342,7 @@
     el.classList.toggle('is-err', kind === 'err');
   }
 
-  /* Pro 해금 — 만료일이 있으면 그 기간만, 없으면 VIP 평생 */
+  /* Pro 해금 — 서버가 발급/확인한 이용권 코드와 만료일을 함께 저장한다 */
   function applyProUntil(expiresAt, licenseCode) {
     state.plan = PLAN_PRO;
     safeSet(LS_PLAN, PLAN_PRO);
@@ -12326,6 +12350,7 @@
     if (!isNaN(ms)) safeSet(LS_PRO_EXP, new Date(ms).toISOString());
     else safeRemove(LS_PRO_EXP);
     if (licenseCode) safeSet(LS_LICENSE, String(licenseCode).toUpperCase());
+    safeSet(LS_LICENSE_CHECKED, String(Date.now()));
     updatePlan();
   }
 
@@ -12339,13 +12364,46 @@
     setLicenseMsg('코드를 확인하고 있어요…', '');
     return tossApi('/license', { code: code }).then(function (data) {
       applyProUntil(data.expiresAt, code);
-      setLicenseMsg('이용권이 적용됐어요 · ' + (proDateText(data.expiresAt) || '기간 내') + '까지 Pro', 'ok');
+      var life = data.lifetime || isLifetimeExpiry(Date.parse(data.expiresAt));
+      setLicenseMsg(life ? '이용권이 적용됐어요 · Pro 평생 이용권'
+        : ('이용권이 적용됐어요 · ' + (proDateText(data.expiresAt) || '기간 내') + '까지 Pro'), 'ok');
       if (!quiet) toast('이용권이 적용됐어요 · Pro 기능이 열렸습니다');
       return true;
     }).catch(function (err) {
       setLicenseMsg((err && err.message) || '코드를 확인하지 못했어요. 잠시 후 다시 시도해 주세요', 'err');
       return false;
     });
+  }
+
+  /* 로드 시 서버 재검증 — 마지막 확인(lessoncard.licenseCheckedAt.v1)이 10분 이상 지났을 때만 /license 호출
+     · ok: 만료일을 서버 값으로 새로 저장 (평생 코드면 lifecycle 평생)
+     · 400/410(형식·서명 불일치·만료): 코드·만료일을 지우고 Free로 내린다
+     · 네트워크 오류: 캐시된 만료일을 그대로 둔다(오프라인에서 결제자 잠금 방지) */
+  function recheckLicense(force) {
+    var code = safeGet(LS_LICENSE);
+    if (!code) return Promise.resolve();
+    var last = Number(safeGet(LS_LICENSE_CHECKED) || 0);
+    if (!force && last && Date.now() - last < LICENSE_RECHECK_MS) return Promise.resolve();
+    if (!TOSS_LIVE_ENABLED || !TOSS_API_BASE || typeof fetch !== 'function') return Promise.resolve();
+    return fetch(TOSS_API_BASE.replace(/\/+$/, '') + '/license', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok) {
+          applyProUntil(data.expiresAt, code);
+          if (!isProActive()) { state.plan = readPlan(); updatePlan(); }
+          return;
+        }
+        if (res.status === 400 || res.status === 410) {
+          safeRemove(LS_LICENSE); safeRemove(LS_PRO_EXP); safeRemove(LS_LICENSE_CHECKED);
+          safeSet(LS_PLAN, PLAN_FREE);
+          state.plan = PLAN_FREE;
+          updatePlan();
+          toast('이용권 코드가 더 이상 유효하지 않아 무료 플랜으로 돌아갔어요');
+        }
+      });
+    }).catch(function () { /* 네트워크 오류는 무시 */ });
   }
 
   function startTossPayment(cycle, amount, src) {
@@ -12549,9 +12607,10 @@
         applyProUntil(data.expiresAt, data.licenseCode);
         trackEvent('checkout_success', { plan: planFromOrder || 'unknown', amount: amount, source: src });
         clearCheckoutSource();
+        var payLife = data.lifetime || isLifetimeExpiry(Date.parse(data.expiresAt));
         tossResult('결제가 완료됐어요 · Pro가 열렸습니다',
           (data.orderName ? data.orderName + ' · ' : '') +
-          (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요.' : '이용 기간 내내 쓸 수 있어요.'), 'ok');
+          (payLife ? '평생 이용권이에요.' : (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요.' : '이용 기간 내내 쓸 수 있어요.')), 'ok');
         showLicenseCode(data.licenseCode);
       }).catch(function (err) {
         trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount, source: src });
@@ -13257,14 +13316,21 @@
   }
   function syncSamePayload(a, b) { return syncCanon(a) === syncCanon(b); }
 
+  /* 계정에 저장된 이용권 — 서버가 서명한 이용권 코드가 있을 때만 Pro로 센다.
+     (코드 없는 예전 'plan=pro'는 무시, 베타 유예 만료일만 예외로 기간제 취급) */
   function syncProInfo(data) {
-    if (!data || data[LS_PLAN] !== PLAN_PRO) return { level: 0, exp: 0 };
-    var raw = data[LS_PRO_EXP];
-    if (!raw) return { level: 2, exp: Infinity };        // 평생 Pro (VIP 초대 코드)
-    var t = Date.parse(raw);
-    if (isNaN(t)) return { level: 2, exp: Infinity };
-    if (t <= Date.now()) return { level: 0, exp: 0 };    // 기간이 끝난 이용권
-    return { level: 1, exp: t };
+    if (!data) return { level: 0, exp: 0 };
+    var code = data[LS_LICENSE];
+    var t = data[LS_PRO_EXP] ? Date.parse(data[LS_PRO_EXP]) : NaN;
+    if (code && !isNaN(t) && t > Date.now()) {
+      if (isLifetimeExpiry(t)) return { level: 2, exp: Infinity };
+      return { level: 1, exp: t };
+    }
+    if (!code && !isNaN(t)) {
+      var grace = Date.parse(BETA_GRACE_UNTIL);
+      if (!isNaN(grace) && Math.abs(t - grace) < 1000 && t > Date.now()) return { level: 1, exp: t };
+    }
+    return { level: 0, exp: 0 };
   }
 
   /* ── 병합 ──────────────────────────────────────────────── */
@@ -13929,6 +13995,7 @@
     setMode(MODES.indexOf(savedMode) >= 0 ? savedMode : 'lesson', { silent: true, noExample: true });
     state.plan = readPlan();
     updatePlan();
+    recheckLicense();
     loadStudents();
     if (window.lessonCard) window.lessonCard.students = state.students;
     renderStudentChips();
@@ -14026,13 +14093,17 @@
 
     state.plan = readPlan();
     state.usage = readUsage();
-    // 초대 링크(?vip=CODE)로 들어오면 바로 Pro 해금
+    // 초대 링크(?vip=CODE)로 들어오면 서버에서 확인해 Pro를 열고, 성공·실패와 무관하게 주소에서 vip 파라미터를 지운다
     try {
       var vm = /[?&]vip=([^&]+)/.exec(window.location.search);
-      if (vm) applyVipCode(decodeURIComponent(vm[1]), true);
+      if (vm) {
+        applyVipCode(decodeURIComponent(vm[1]), true);
+        dropQueryParam('vip');
+      }
     } catch (e) { /* 잘못된 링크는 무시 */ }
     updatePlan();
     initTossUi();
+    recheckLicense();
 
     /* 주소의 src(?open=pro&src=... · ?checkout=monthly&src=...)는 기능별 결제 전환 기록·안내에 쓴다.
        토스 결제창에서 돌아온 직후에는 주소에 src가 없으므로 결제 시작 때 저장해 둔 출처를 잇는다. */

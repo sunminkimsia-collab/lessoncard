@@ -17,7 +17,9 @@ serverless/
 | --- | --- |
 | `GET /health` | 배포 확인용 `{ ok: true, keyMode, aiMode }` |
 | `POST /confirm` | 토스 결제 승인(`/v1/payments/confirm`) → 이용권 코드 발급 |
-| `POST /license` | 다른 기기에서 이용권 코드 검증 → Pro 만료일 반환 |
+| `POST /license` | 다른 기기에서 이용권 코드 검증 → Pro 만료일 반환 (`lifetime:true` = 평생 VIP 코드) · IP당 10분 60회 |
+| `POST /vip` | VIP 초대 코드 검증(환경변수 `VIP_CODES`) → HMAC 이용권 코드 발급(평생 `LC1V…` / 기한 `LC1M…`) · 본문 1KB · IP당 10분 10회 |
+| `POST /download-link` | `{ key, licenseCode }` → 이용권 코드 검증 후 Pro 전용 파일 120초 서명 URL 발급(Supabase 비공개 버킷 `pro-files`) · IP당 10분 120회 |
 | `POST /reply` | 학부모 카톡 AI 맞춤 답장(OpenAI `gpt-4o-mini`) → `{ ok, reply, mode: 'ai' }` · 메모는 저장하지 않음 |
 | `POST /batch-report` | 학기말 일괄 평가 문구(OpenAI `gpt-4o-mini`) → `{ ok, items:[{id,text}], mode: 'ai' }` · 원생 1~10명씩, 이름은 `[학생N]` 토큰만 받음 · 메모는 저장하지 않음 |
 
@@ -43,7 +45,8 @@ serverless/
   - `honorific`(선택): `mother`(어머님, 기본) · `father`(아버님) · `parent`(학부모님) · `self`(성인 본인·`[학생N]님`). `index.html`의 학생 호칭 설정(`lessoncard.honorific.v1`)을 `batch-report.html`이 그대로 보낸다.
   - 한 요청에 최대 10명(`id` 1~99, `notes` 300자까지). `batch-report.html`이 30명을 8명씩 나눠 보낸다.
   - **원생 이름은 프론트엔드가 기기 안에서 `[학생1]`·`[학생2]` 토큰으로 가린 뒤에만 보내고, 이름 필드 자체를 보내지 않는다.**
-  - 본문 24KB 제한, IP당 10분에 12회(유효한 이용권 코드가 있으면 40회) 요청 제한.
+  - 본문 24KB 제한, IP당 10분에 12회(유효한 이용권 코드가 있으면 40회) — OpenAI 호출 시도(첫 시도 + 가드 재시도 각각)마다 1회로 센다.
+  - **무료(유효한 이용권 코드 없음)는 한 번에 3명까지** — `students.length > 3`이면 `403 { ok:false, code:'PRO_REQUIRED' }`. 프론트 UI와 별개로 서버가 강제한다.
 - 응답: `{ ok:true, items:[{ id, text }], mode:'ai', honorific }` — 요청된 원생별 학기말 평가 문구.
 - 항상 **선생님이 학부모님께 보내는 문장**이다. 학생 본인이 되어 "안녕하세요, [학생1]입니다"처럼 자기소개하거나 "안녕하세요, [학생1]!"·"[학생1]아"처럼 학생에게 직접 말하는 문장은 서버 후처리(`repairBatchHonorific`)로 `[학생N] 어머님(아버님/학부모님/님), 안녕하세요.` 형태로 교정하고, 규칙 위반이 남으면 최대 4회까지 다시 쓴다.
 - 메모의 숫자·마디 수·손가락 번호(예: `4마디→16마디`, `3·4번`, `3주째`)는 모든 톤에서 그대로 포함하고, "모름"이라고 적힌 항목을 전제로 조언하지 않으며, 문제점을 반대 의미(예: 묻힘→돋보임)로 뒤집거나 메모에 없는 원인(긴장·연습 부족·컨디션 등)을 추측하지 않는다 — 서버 가드(`batchViolations`)가 이를 확인하고 위반 시 다시 요청한다.
@@ -64,8 +67,20 @@ LC1M-2FPCV-7B-NCF8DQMR   ← 예시 (발급할 때마다 달라짐)
  │  │      │  └ 서명 8자리 (HMAC, 서버 비밀키)
  │  │      └ 주문 해시 4자리
  │  └ 만료일 3자리 (2020-01-01부터 일수, Base32)
- └ 이용권 M(1개월) / Y(1년)
+ └ 이용권 M(1개월·기한) / Y(1년) / V(VIP 평생 · 만료일 자리 32767 = 2109-09-18)
 ```
+
+## 환경변수 (2026-12-28 추가)
+
+| 이름 | 설명 |
+| --- | --- |
+| `VIP_CODES` | 초대 코드 목록(쉼표 구분). `CODE` = 평생(`LC1V…`), `CODE:30` = 지금부터 30일(`LC1M…`). 대문자·숫자만 남겨 비교(하이픈·공백 무시). **코드 값은 이 환경변수에만 둔다 — 저장소·프론트엔드에 적지 않는다** |
+| `SUPABASE_URL` | (선택) 기본값 `https://zwdzrmyaflljjwspfkdy.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Pro 전용 파일 비공개 버킷 `pro-files`의 서명 URL 발급용. 서버에서만 사용(Secret) |
+| `LICENSE_SECRET` | **비워 둘 것** — 비워 두면 `TOSS_SECRET_KEY`에서 키를 파생한다. 새로 넣으면 그 전에 발급한 이용권 코드(결제 코드 포함)가 전부 무효 |
+
+- catch-all 오류 응답에서 내부 `detail`을 제거하고 서버 로그(`console.error`)에만 남긴다.
+- `clientIp()`는 Vercel이 덮어쓰는 `x-vercel-forwarded-for`를 우선하고, `x-vercel-id`가 있으면 `x-real-ip`, Cloudflare Workers(`cf-ray`)일 때만 `cf-connecting-ip`, 그 밖에는 `x-forwarded-for`의 오른쪽 값을 쓴다.
 
 - 결제 직후 화면에 크게 보여 주고 `이용권 코드 복사` 버튼을 제공합니다.
 - 나중에 「이용권 코드로 Pro 복원」에 넣으면 어느 기기에서든 Pro가 열립니다.

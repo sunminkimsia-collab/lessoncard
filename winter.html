@@ -938,45 +938,55 @@
 </footer>
 
 <script>
-/* ── 레슨카드 PRO 상태 확인 ─────────────────────────────────────────
-   index.html과 같은 localStorage 키를 읽는다. winter.html은 정적 페이지라
-   서버 없이 브라우저에 저장된 이용권 상태만으로 잠금을 푼다.
+/* ── 레슨카드 PRO 상태 확인 ───────────────────────────────────────
+   index.html과 같은 localStorage 키를 읽는다.
    · lessoncard.plan.v1          'pro' | 'beta' | 'free'
-   · lessoncard.proExpiresAt.v1  이용권 만료일(ISO). 값이 없으면 기간 제한 없는 Pro
+   · lessoncard.proExpiresAt.v1  이용권 만료일(ISO). 이용권 코드와 함께 있을 때만 Pro
+   · lessoncard.license.v1       서버가 서명해 발급한 이용권 코드
+   · lessoncard.licenseCheckedAt.v1  마지막으로 서버 /license 확인을 마친 시각(ms)
    BETA_OPEN·BETA_GRACE_UNTIL은 index.html 값과 반드시 같게 유지한다. */
 (function () {
   var LS_PLAN = 'lessoncard.plan.v1';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
+  var LS_LICENSE = 'lessoncard.license.v1';
+  var LS_LICENSE_CHECKED = 'lessoncard.licenseCheckedAt.v1';
   var BETA_OPEN = false;
   var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
+  var API_BASE = 'https://lessoncard-vercel.vercel.app/api';
+  var LICENSE_RECHECK_MS = 10 * 60 * 1000;
+  var LIFETIME_AFTER_MS = Date.UTC(2099, 0, 1);
 
-  /* PRO 파일 경로 — 파일명에 임의 문자열이 붙어 있어 주소를 찍어 받기는 어렵다.
-     파일을 새로 올릴 때는 이 표만 바꾸면 된다. */
-  var PRO_FILES = {
-    guide: 'files/winter-guide-' + '8a5ffd13.pdf',
-    sheet: 'files/winter-work-' + 'ead30d64.pdf',
-    audio: 'files/winter-audio-' + '6bf08031.zip'
-  };
+  /* PRO 자료는 Supabase 비공개 버킷(pro-files)에 있고, 서버 /download-link 가 이용권 코드를 확인한 뒤 120초 서명 URL을 내려준다.
+     (예전처럼 공개 주소를 href에 직접 넣지 않는다 — 파일 경로도 이 파일에 적지 않는다) */
+  var PRO_FILE_KEYS = { guide: 1, sheet: 1, audio: 1 };
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  function isProNow() {
-    var plan = get(LS_PLAN);
-    if (plan === 'pro') {
-      var raw = get(LS_PRO_EXP);
-      if (raw) {
-        var t = Date.parse(raw);
-        if (!isNaN(t) && t <= Date.now()) return false;   /* 기간이 끝난 이용권 */
-      }
-      return true;
-    }
-    if (plan === 'beta') {
-      if (BETA_OPEN) return true;
-      var grace = Date.parse(BETA_GRACE_UNTIL);
-      return !isNaN(grace) && grace > Date.now();
-    }
-    return BETA_OPEN;
+  function proExpiryMs() {
+    var raw = get(LS_PRO_EXP);
+    if (!raw) return null;
+    var t = Date.parse(raw);
+    return isNaN(t) ? null : t;
   }
+  /* Pro 판정 공통 규칙 (index.html과 동일)
+     · 이용권 코드가 있고 만료일이 지금보다 뒤일 때만 Pro (평생 코드는 만료일 2109-09-18)
+     · 예외 — 예전 베타 유예: 코드 없이 만료일이 정확히 BETA_GRACE_UNTIL인 경우만
+     · plan.v1 = 'pro' 하나만으로는 Pro가 아니다 */
+  function isLegacyBetaGrace() {
+    if (get(LS_LICENSE)) return false;
+    var exp = proExpiryMs();
+    var grace = Date.parse(BETA_GRACE_UNTIL);
+    return !!(exp && !isNaN(grace) && Math.abs(exp - grace) < 1000 && exp > Date.now());
+  }
+  function isProNow() {
+    var code = get(LS_LICENSE);
+    var exp = proExpiryMs();
+    if (code && exp && exp > Date.now()) return true;
+    return isLegacyBetaGrace();
+  }
+  function isLifetimeExpiry(ms) { return !!ms && ms >= LIFETIME_AFTER_MS; }
 
   function track(name) {
     try {
@@ -985,31 +995,132 @@
     } catch (e) {}
   }
 
-  var pro = isProNow();
-  document.body.classList.toggle('is-pro', pro);
-
-  /* 무료/PRO 전용 요소를 한 번에 바꾼다 */
-  Array.prototype.forEach.call(document.querySelectorAll('[data-free-only]'), function (el) {
-    if (pro) el.hidden = true;
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pro-only]'), function (el) {
-    if (!pro) el.hidden = true;
-  });
-
-  /* PRO면 다운로드 버튼에 실제 파일 주소를 연결 */
-  if (pro) {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-href]'), function (a) {
-      var key = a.getAttribute('data-pro-href');
-      if (PRO_FILES[key]) a.setAttribute('href', PRO_FILES[key]);
-    });
-    var state = document.getElementById('proState');
-    if (state) state.innerHTML = '<b>PRO 이용 중</b> · 세 가지 자료를 모두 내려받을 수 있어요';
+  function setMsg(text) {
+    var el = document.getElementById('proState');
+    if (el && text) el.textContent = text;
   }
 
-  /* 다운로드·결제 버튼 클릭 기록 */
+  /* 무료/PRO 전용 요소를 한 번에 바꿔 준다 */
+  function applyProUi() {
+    var pro = isProNow();
+    document.body.classList.toggle('is-pro', pro);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-free-only]'), function (el) {
+      if (pro) el.hidden = true;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-only]'), function (el) {
+      if (!pro) el.hidden = true;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-href]'), function (a) {
+      a.setAttribute('href', '#');
+    });
+    var state = document.getElementById('proState');
+    if (state) {
+      if (pro) {
+        var exp = proExpiryMs();
+        state.innerHTML = '<b>PRO 이용 중</b> · ' + (exp && !isLifetimeExpiry(exp) ? (new Date(exp).getFullYear() + '. ' + ('0' + (new Date(exp).getMonth() + 1)).slice(-2) + '. ' + ('0' + new Date(exp).getDate()).slice(-2) + '.까지') : '평생 이용권') + ' · 세 가지 자료를 모두 내려받을 수 있어요';
+      } else {
+        state.textContent = '아직 PRO가 아니에요 · 무료 체험팩 5쪽으로 먼저 확인해 보세요';
+      }
+    }
+  }
+
+  /* Pro 자료 내려받기 — 이용권 코드를 서버에 보내 120초 서명 URL을 받아 연다 */
+  function openProFile(key) {
+    if (!isProNow() || !get(LS_LICENSE)) { window.location.href = 'index.html?open=pro&src=winter'; return; }
+    if (!PRO_FILE_KEYS[key]) return;
+    if (typeof fetch !== 'function') { setMsg('이 브라우저에서는 내려받을 수 없어요'); return; }
+    setMsg('내려받기 링크를 준비하고 있어요…');
+    fetch(API_BASE + '/download-link', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key, licenseCode: get(LS_LICENSE) || '' })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok && data.url) {
+          track('download_' + key);
+          window.location.href = data.url;
+          return;
+        }
+        setMsg((data && data.message) || '내려받기 링크를 만들지 못했어요');
+      });
+    }).catch(function () { setMsg('인터넷 연결을 확인해 주세요'); });
+  }
+
+  /* 로드 시 서버 재검증 — 마지막 확인이 10분 이상 지났을 때만 /license 호출 */
+  function recheckLicense(force) {
+    var code = get(LS_LICENSE);
+    if (!code) return;
+    var last = Number(get(LS_LICENSE_CHECKED) || 0);
+    if (!force && last && Date.now() - last < LICENSE_RECHECK_MS) return;
+    if (typeof fetch !== 'function') return;
+    fetch(API_BASE + '/license', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok) {
+          set(LS_PLAN, 'pro');
+          var ms = Date.parse(data.expiresAt);
+          if (!isNaN(ms)) set(LS_PRO_EXP, new Date(ms).toISOString());
+          set(LS_LICENSE_CHECKED, String(Date.now()));
+          applyProUi();
+          return;
+        }
+        if (res.status === 400 || res.status === 410) {
+          del(LS_LICENSE); del(LS_PRO_EXP); del(LS_LICENSE_CHECKED);
+          set(LS_PLAN, 'free');
+          applyProUi();
+        }
+      });
+    }).catch(function () { /* 네트워크 오류는 캐시 유지 */ });
+  }
+
+  /* ?vip=CODE 초대 링크로 들어오면 서버에서 확인해 Pro를 열고 주소에서 vip 파라미터를 지운다 */
+  function applyVipFromQuery() {
+    var m = /[?&]vip=([^&]+)/.exec(window.location.search);
+    if (!m) return;
+    var raw = '';
+    try { raw = decodeURIComponent(m[1]).toUpperCase().replace(/[^0-9A-Z]/g, ''); } catch (e) { raw = ''; }
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('vip');
+      var q = url.searchParams.toString();
+      window.history.replaceState(null, '', url.pathname + (q ? '?' + q : '') + url.hash);
+    } catch (e) {}
+    if (!raw || typeof fetch !== 'function') return;
+    fetch(API_BASE + '/vip', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: raw })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok && data.licenseCode) {
+          var ms = Date.parse(data.expiresAt);
+          set(LS_PLAN, 'pro');
+          if (!isNaN(ms)) set(LS_PRO_EXP, new Date(ms).toISOString());
+          set(LS_LICENSE, String(data.licenseCode).toUpperCase());
+          set(LS_LICENSE_CHECKED, String(Date.now()));
+          applyProUi();
+        } else {
+          setMsg((data && data.message) || '사용할 수 없는 코드예요');
+        }
+      });
+    }).catch(function () {});
+  }
+
+  applyVipFromQuery();
+  applyProUi();
+
+  /* 다운로드·결제 버튼 클릭 기록 + PRO 자료 버튼 클릭 처리 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pro-href]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      openProFile(a.getAttribute('data-pro-href'));
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-track]'), function (el) {
     el.addEventListener('click', function () { track(el.getAttribute('data-track')); });
   });
+
+  recheckLicense();
 })();
 </script>
 

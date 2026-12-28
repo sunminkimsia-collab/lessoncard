@@ -719,10 +719,15 @@
   }
   var LS_PLAN = 'lessoncard.plan.v1';
   var LS_PRO_EXP = 'lessoncard.proExpiresAt.v1';
+  var LS_LICENSE = 'lessoncard.license.v1';
+  var LS_LICENSE_CHECKED = 'lessoncard.licenseCheckedAt.v1';   // 마지막으로 서버 /license 확인을 마친 시각(ms)
   var LS_LOGO = 'lessoncard.logo.v1';
   var LS_QUOTA = 'lessoncard.monthlyReportQuota.v1';
   var BETA_OPEN = false;
   var BETA_GRACE_UNTIL = '2027-02-28T23:59:59+09:00';
+  var MR_API_BASE = 'https://lessoncard-vercel.vercel.app/api';
+  var LICENSE_RECHECK_MS = 10 * 60 * 1000;
+  var LIFETIME_AFTER_MS = Date.UTC(2099, 0, 1);               // 평생(V) 이용권 만료일(2109-09-18) 판별 기준
   var FREE_REPORT_LIMIT = 1;        // 무료 플랜: 한 달에 실제 내 학생 리포트 1건
 
   var CARD_W = 1080, CARD_H = 1350;
@@ -901,21 +906,90 @@
     } catch (e) { return []; }
   }
 
+  /* Pro 판정 공통 규칙 (index.html과 동일)
+     · 이용권 코드(lessoncard.license.v1)가 있고 만료일이 지금보다 뒤일 때만 Pro (평생 코드는 만료일 2109-09-18)
+     · 예외 — 예전 베타 유예: 코드 없이 만료일이 정확히 BETA_GRACE_UNTIL인 경우만
+     · plan.v1 = 'pro' 하나만으로는 Pro가 아니다 */
+  function isLegacyBetaGrace() {
+    if (lsGet(LS_LICENSE)) return false;
+    var raw = lsGet(LS_PRO_EXP);
+    var exp = raw ? Date.parse(raw) : NaN;
+    var grace = Date.parse(BETA_GRACE_UNTIL);
+    return !!(!isNaN(exp) && !isNaN(grace) && Math.abs(exp - grace) < 1000 && exp > Date.now());
+  }
   function isProActive() {
-    var saved = lsGet(LS_PLAN);
-    if (saved === 'pro') {
-      var raw = lsGet(LS_PRO_EXP);
-      if (!raw) return true;                     // VIP 평생 Pro
-      var t = Date.parse(raw);
-      if (isNaN(t)) return true;
-      return t > Date.now();
-    }
-    if (saved === 'beta') {
-      if (BETA_OPEN) return true;
-      var grace = Date.parse(BETA_GRACE_UNTIL);
-      return !isNaN(grace) && grace > Date.now();
-    }
-    return false;
+    var code = lsGet(LS_LICENSE);
+    var raw = lsGet(LS_PRO_EXP);
+    var exp = raw ? Date.parse(raw) : NaN;
+    if (code && !isNaN(exp) && exp > Date.now()) return true;
+    return isLegacyBetaGrace();
+  }
+  function isLifetimeExpiry(ms) { return !!ms && ms >= LIFETIME_AFTER_MS; }
+
+  function mrAfterLicenseChange() {
+    try { updatePlanUI(); } catch (e) {}
+    try { if (state.report) renderReport({ initial: true }); } catch (e) {}
+  }
+
+  /* 로드 시 서버 재검증 — 마지막 확인이 10분 이상 지났을 때만 /license 호출 */
+  function mrRecheckLicense() {
+    var code = lsGet(LS_LICENSE);
+    if (!code) return;
+    var last = Number(lsGet(LS_LICENSE_CHECKED) || 0);
+    if (last && Date.now() - last < LICENSE_RECHECK_MS) return;
+    if (typeof fetch !== 'function') return;
+    fetch(MR_API_BASE + '/license', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok) {
+          var ms = Date.parse(data.expiresAt);
+          lsSet(LS_PLAN, 'pro');
+          if (!isNaN(ms)) lsSet(LS_PRO_EXP, new Date(ms).toISOString());
+          lsSet(LS_LICENSE_CHECKED, String(Date.now()));
+          mrAfterLicenseChange();
+          return;
+        }
+        if (res.status === 400 || res.status === 410) {
+          try {
+            localStorage.removeItem(LS_LICENSE); localStorage.removeItem(LS_PRO_EXP); localStorage.removeItem(LS_LICENSE_CHECKED);
+          } catch (e) {}
+          lsSet(LS_PLAN, 'free');
+          mrAfterLicenseChange();
+        }
+      });
+    }).catch(function () { /* 네트워크 오류는 캐시 유지 */ });
+  }
+
+  /* ?vip=CODE 초대 링크로 들어오면 서버에서 확인해 Pro를 열고 주소에서 vip 파라미터를 지운다 */
+  function mrApplyVipFromQuery() {
+    var m = /[?&]vip=([^&]+)/.exec(window.location.search);
+    if (!m) return;
+    var raw = '';
+    try { raw = decodeURIComponent(m[1]).toUpperCase().replace(/[^0-9A-Z]/g, ''); } catch (e) { raw = ''; }
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('vip');
+      var q = url.searchParams.toString();
+      window.history.replaceState(null, '', url.pathname + (q ? '?' + q : '') + url.hash);
+    } catch (e) {}
+    if (!raw || typeof fetch !== 'function') return;
+    fetch(MR_API_BASE + '/vip', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: raw })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.ok && data.licenseCode) {
+          var ms = Date.parse(data.expiresAt);
+          lsSet(LS_PLAN, 'pro');
+          if (!isNaN(ms)) lsSet(LS_PRO_EXP, new Date(ms).toISOString());
+          lsSet(LS_LICENSE, String(data.licenseCode).toUpperCase());
+          lsSet(LS_LICENSE_CHECKED, String(Date.now()));
+          mrAfterLicenseChange();
+        }
+      });
+    }).catch(function () {});
   }
 
   function readQuota() {
@@ -2119,6 +2193,8 @@
     renderReport({ initial: true });
     ensureFonts();
     loadLogoImage();
+    mrApplyVipFromQuery();
+    mrRecheckLicense();
     trackEvent('monthly_report_view', { source: state.source, has_history: state.history.length ? 1 : 0 });
 
     // 다른 탭에서 레슨 기록을 저장하면 이 페이지에도 바로 반영

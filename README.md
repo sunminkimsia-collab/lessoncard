@@ -95,7 +95,7 @@ documents/레슨피드백-웹앱/
 ├─ index.html                  # 앱 전체 (HTML + CSS + JS 단일 파일, 외부 의존: Google Fonts만)
 ├─ winter.html                 # v19 — 선생님 자료실 Vol.1 · 겨울특강 (무료 5쪽 + PRO 풀패키지)
 ├─ winter-og.png               # v19 — 겨울특강 페이지 링크 미리보기 썸네일 (1200×630)
-├─ files/                      # v19 — 무료 체험팩 PDF + PRO 3종(PDF·PDF·ZIP) + 미리보기 3장
+├─ files/                      # 무료 파일만 — 무료 체험팩 PDF·무료 악보 4종 + 미리보기 JPG (Pro 11종은 Supabase 비공개 버킷 pro-files · 2026-12-28~)
 ├─ sitemap.xml                 # 색인용 사이트맵 (/ 와 /winter.html)
 ├─ serverless/                 # v15 — 결제 승인·이용권 코드 서버 (confirm.js + Vercel 어댑터 + README)
 ├─ reviews.json                # v16 — 검수해 올린 후기 목록 (선생님 후기 섹션이 읽어 감)
@@ -435,7 +435,7 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 | --- | --- |
 | 요금제 모달 | 헤더 `Pro 요금제` 버튼·플랜 배지 → 모달. **Free 0원**(월 3장 저장·공유, Minimal 테마, 기본 레슨 노트) / **Pro 오픈 특가**(1개월 ~~6,900원~~ **4,900원**, 1년 ~~69,000원~~ **49,000원** · 월 4,083원꼴 · 약 17% 추가 할인) — 정가는 취소선, `2026년 12월 31일까지 오픈 특가 · 이후 정가(월 6,900원)` 문구를 모달 안에 고정. Pro 혜택 6개(무제한 카드 생성·녹음 타임스탬프·Cute/Classic 전체 테마·정산/팜플렛·학원 로고·학생 기록/자주 쓰는 문구)를 2열로 표시 |
 | 결제 버튼 | `1개월 이용권 / 1년 이용권` 두 버튼 → 누르면 **'결제 연결을 준비하고 있어요'** 안내 박스에 선택한 이용권·금액 표시. 버튼에는 `data-toss-plan`·`data-toss-amount`(4900 / 49000)를 달아 두어 토스페이먼츠 SDK 연결 시 핸들러만 `requestPayment()`로 교체하면 됨 |
-| VIP 초대 코드 | 모달 하단 접이식 `VIP 초대 코드가 있으신가요?` → 입력·적용. 코드 `LESSONVIP` · `FRIEND2026`(대소문자·공백·하이픈 무시) → 로컬에서 Pro 해금(`lessoncard.plan.v1='pro'`, 평생). `?vip=FRIEND2026` 링크로도 적용 |
+| VIP 초대 코드 | 모달 하단 접이식 `VIP 초대 코드가 있으신가요?` → 입력·적용. 코드 값은 저장소·프론트엔드에 없다 — 서버 환경변수 `VIP_CODES`(평생 코드 또는 `CODE:30` 기한 코드)에만 있고, `POST /api/vip`가 확인 후 HMAC 이용권 코드(`LC1V…` 평생 / `LC1M…` 기한)를 발급한다. `?vip=CODE` 링크로도 적용되며 적용 뒤 주소에서 `vip` 파라미터를 지운다 |
 | 베타 보호 | 기본 플랜은 `beta` — **Pro 기능 전체 개방 + 무료 3장 제한 없음**, 배지 `베타 · Pro 무료`, 모달 상단에 베타 안내. 유료 출시 시 `BETA_OPEN = false` 한 줄로 Free(월 3장) 시작. Free 상태에서는 월 3장 제한·Cute/Classic·정산/팜플렛·녹음 피드백·로고가 요금제 모달로 안내 |
 | 푸터 | `프리레버리 · 대표 김선민 · 사업자등록번호 607-63-18835 · 통신판매업 신고 제2026-서울서초-3793호 · 서울특별시 서초구 매헌로 16, 13층 1312호 B06-B (양재동, 하이브랜드) · 고객센터 010-9586-4802(전화 링크) · lessoncard@gmail.com` + 약관 3종 링크 + 저작권·저장 위치 안내 |
 | 약관 3종 | `이용약관`(10조: 목적·서비스 내용·데이터 저장·요금제/결제·이용자 의무·지식재산권·변경/중단·책임·약관 변경·준거법) · `개인정보처리방침`(서버 미수집·localStorage 항목·보관/파기·3자 제공 없음·Google Fonts 국외 요청 고지·아동 개인정보 미수집) · `환불규정`(7일 이내 미사용 전액, 사용 후 잔여 기간 일할 계산 — 1년 49,000원 3개월 사용 시 36,750원, 오류·중복 결제, 3영업일 환급). 모두 읽기 모달(내부 스크롤·Esc·배경·X 닫기) |
@@ -458,14 +458,14 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 | 스위치 | `TOSS_LIVE_ENABLED = false`(기본) · `TOSS_CLIENT_KEY = ''` · `TOSS_API_BASE = ''`. 세 줄만 채우면 결제가 열림 |
 | 결제 요청 | 토스 SDK(`js.tosspayments.com/v2/standard`)를 **버튼을 누를 때만** 지연 로드(첫 화면 로딩·속도 영향 0). `payment.requestPayment({ method:'CARD', amount, orderId:'lc-monthly-…', orderName, successUrl:'/?toss_status=success', failUrl:'/?toss_status=fail', card:{flowMode:'DEFAULT'} })` — 카드·카카오페이·토스페이 통합창 |
 | 돌아온 주소 처리 | `?toss_status=success&paymentKey&orderId&amount` → 모달 상단에 '결제를 확인하고 있어요' → 서버 승인 → **Pro 해금 + 이용권 코드** 표시(복사 버튼) · `?toss_status=fail&code&message` → 취소 사유 표시 · 처리 후 주소에서 결제 파라미터 제거(`history.replaceState`) |
-| Pro 기간 | `lessoncard.proExpiresAt.v1`에 만료일 저장(서버가 승인 시각 + 30일/365일로 계산). 배지 `Pro · 30일 남음`, 모달 상단에 `Pro 이용권이 2027. 1. 24.까지 적용되어 있어요`. **만료일이 없는 Pro = VIP 평생 Pro**(기존 코드 유지). 기간이 끝나면 조용히 무료/베타로 복귀 |
+| Pro 기간 | `lessoncard.proExpiresAt.v1`에 만료일 저장(서버가 승인 시각 + 30일/365일로 계산). 배지 `Pro · 30일 남음`, 모달 상단에 `Pro 이용권이 2027. 1. 24.까지 적용되어 있어요`. **2026-12-28부터 Pro 판정은 `lessoncard.license.v1`(서버 서명 이용권 코드) + 만료일이 지금보다 뒤일 때만** — 평생(V) 코드는 만료일 2109-09-18로 저장된다. 만료일 없는 `plan='pro'`나 `license` 없는 `plan='pro'`는 Pro가 아니다(코드 없는 예전 베타 사용자만 `BETA_GRACE_UNTIL` 유예). 기간이 끝나면 조용히 무료로 복귀 |
 | 이용권 코드 복원 | 모달 하단 `이용권 코드로 Pro 복원`(결제 연결 후에만 표시). `LC1M-2FPCV-7B-NCF8DQMR` 형식, 대소문자·공백·하이픈 무시. 서버 `/license`에서 서명·만료 검증 후 Pro 해금 |
 | 결제 서버 | `serverless/confirm.js` — Cloudflare Worker 단일 파일. `PRICES`(4,900/49,000) 기준으로 **금액·주문번호·결제상태 재검증**, 중복 승인 시 결제 조회로 **같은 코드 재발급**, 이용권 코드는 `LICENSE_SECRET`(없으면 `TOSS_SECRET_KEY`에서 유도) HMAC 서명. CORS는 `https://lessoncard.kr`만 허용. Vercel 어댑터 동봉 |
 | 유료 전환 대비 | `BETA_OPEN=false`로 바꾸면 신규 방문자는 Free(월 3장). 기존 베타 사용자는 `BETA_GRACE_UNTIL`(기본 2027-02-28)까지 Pro로 자동 유지 — 체험 중인 원장님이 갑자기 잠기지 않게 |
 | **2026-12-08 라이브 오픈** | `TOSS_LIVE_ENABLED = true` · `TOSS_CLIENT_KEY = live_ck_…`(상점 `q_lessonfv7y`) · 서버 `TOSS_SECRET_KEY`를 라이브 시크릿 키로 교체(Vercel Production·Preview) · `BETA_OPEN = false`. 실결제창 오픈 확인(1개월 4,900원/연 49,000원). 서버 `/health`의 `keyMode`(`live`/`test`)로 어느 키로 도는지 확인 |
 | 학원 로고 잠금 | 무료 플랜에서 `로고 올리기`를 누르면 요금제 모달로 안내(배지 `Pro 전용`). Pro·VIP·베타 유예 사용자는 그대로 사용 |
 | 다정한 학부모님 문장 | 고른 태그·학생명·곡명·숙제·메모를 따뜻한 카톡 문장으로 조합(외부 API 없음, 기기 안에서만). 무료 하루 3회(`lessoncard.warmUsage.v1`)·Pro 무제한, 결과는 복사/한마디 칸에 넣기/다시 만들기 |
-| VIP 코드 | `LESSONVIP`·`FRIEND2026` 둘 다 유지 — 입력하면 `Pro · 평생 무료`(남아 있던 이용기간 만료일도 지운다) |
+| VIP 코드 | (2026-12-28 교체) 예전 공개 코드 2개(옛 VIP 코드)는 폐기 — 새 코드는 Vercel 환경변수 `VIP_CODES`에만 있다. 입력하면 `POST /api/vip`가 서명 이용권 코드를 발급 → `Pro · 평생`(또는 기한 코드는 그 일수만큼) |
 | 검증 | `tests/test-v15-toss.py` — ① 로컬 원본(OFF): 모달 텍스트가 라이브 v14 스냅샷과 **완전 일치**, 결제 버튼 → 기존 준비 안내, VIP 코드 → Pro, 새 블록 숨김, 4모드×9테마 36회 넘침 0, 모바일 가로 넘침 0, 콘솔 에러 0 ② ON 사본: 요청 파라미터(금액 49,000·주문번호 `lc-yearly-`·successUrl), 성공 리다이렉트 → Pro·`Pro · 30일 남음`·코드 표시·주소 정리·새로고침 유지, 코드 복원(소문자·하이픈), 실패 리다이렉트 안내, 기간 만료 → 베타 복귀, VIP 평생 Pro, `BETA_OPEN=false` 시 신규 Free·베타 사용자 유예, 모바일 성공 화면 ③ `tests/test-v15-serverless.py` — 실제 `confirm.js`를 브라우저에서 실행해 health·CORS·승인 성공/금액 조작 거부/주문 위조 거부/카드 거절·중복 승인 재발급·코드 검증·서명 변조 거부·만료일 변조 거부·preflight·404 전 항목 통과 |
 | 미리보기 | `tests/shots/v15-live-desktop-modal.png`·`v15-live-mobile-modal.png`·`v15-on-success.png`·`v15-on-license-block.png`·`v15-on-mobile-success.png` · 결과 JSON `v15-report-live.json`·`v15-report-local.json`·`v15-serverless-report.json` (변경 전 기준선 `v15-baseline-live.json`) |
 | 배포 | 커밋 `4ac1823`(본체)·`e1d3641`(결과 박스 정리) push · `https://lessoncard.kr/` HTTP **200**, 배포본 MD5 `ab2d867eb9ac31f24afbdfffee202a9e` 저장소와 일치 · `CNAME`·`robots.txt`·`sitemap.xml` 유지 · **모달 텍스트가 변경 전 라이브와 완전 일치**, 콘솔 에러 **0**, 결제 결과·이용권 코드 블록 숨김 확인 |
@@ -608,20 +608,18 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 | `index.html` 상단 | 헤더 바로 아래 1줄 통합 탭 바 `.site-tabs`의 `❄️ 겨울특강` → `winter.html` (2026-12-19 개편, 아래 13번) |
 | `winter.html` | 히어로 · 무료 체험팩 5쪽 카드 · 미리보기 3장(무료 체험팩 쪽) · 아이디어 10가지 · PRO 풀패키지 3종(잠금/해제) · 매달 새 자료 · 다음 자료 예고 · 레슨카드 CTA |
 | `files/winter-taster-5p.pdf` | **무료** 5쪽 체험팩 — 지도안 01·03, 활동지 01·03, 붕어빵 주문 카드 8장 (2,232,270B) |
-| `files/winter-guide-8a5ffd13.pdf` | **PRO** 교사용 지도안 & 오리기 카드 14쪽 (1,478,652B) |
-| `files/winter-work-ead30d64.pdf` | **PRO** 학생 활동지 10종 10쪽 (917,936B) |
-| `files/winter-audio-6bf08031.zip` | **PRO** 수업용 예시 음원 8곡 MP3 (1,760,766B, UTF-8 파일명) |
+| Supabase Storage `pro-files` 버킷 (비공개) | **PRO 3종** — 교사용 지도안 & 오리기 카드 14쪽 (1,478,652B) · 학생 활동지 10종 10쪽 (917,936B) · 수업용 예시 음원 8곡 MP3 (1,760,766B) — 2026-12-28부터 저장소에 두지 않고, 서버 `/api/download-link`(이용권 코드 검증)가 발급하는 120초 서명 URL로만 내려받는다 |
 | `files/winter-preview-*.jpg` | 무료 체험팩 1·2·5쪽 (110dpi, 910×1287) |
 | `winter-og.png` | 링크 미리보기 — `무료 체험팩 5쪽` / `PRO · 14쪽 · 10종 · 음원 8곡` 문구로 재렌더 |
 
 **무료 / PRO 판정** — `winter.html`은 정적 페이지라 `index.html`과 같은 localStorage 키를 읽습니다.
 
-- `lessoncard.plan.v1` = `pro` | `beta` | `free`, `lessoncard.proExpiresAt.v1` = 만료일(ISO, 없으면 기간 제한 없는 Pro)
-- `BETA_OPEN`·`BETA_GRACE_UNTIL`(2027-02-28)은 `index.html` 값과 **반드시 같게** 유지해야 합니다. 바뀌면 두 파일을 함께 고칩니다.
-- 비PRO면 PRO 파일 버튼은 `hidden`이고 잠금 버튼(`index.html?open=pro`)만 보입니다. PRO면 `PRO_FILES` 표의 주소가 버튼 `href`로 붙습니다.
+- `lessoncard.plan.v1` = `pro` | `beta` | `free`, `lessoncard.proExpiresAt.v1` = 만료일(ISO), `lessoncard.license.v1` = 서버가 서명한 이용권 코드, `lessoncard.licenseCheckedAt.v1` = 마지막 서버 확인 시각(ms). **Pro는 이용권 코드가 있고 만료일이 지금보다 뒤일 때만**(평생 코드는 만료일 2109-09-18). `plan='pro'` 하나만으로는 Pro가 아니다(코드 없는 예전 베타 사용자만 `BETA_GRACE_UNTIL` 유예)
+- `BETA_OPEN`·`BETA_GRACE_UNTIL`(2027-02-28)은 `index.html` 값과 **반드시 같게** 유지해야 합니다. 바뀌면 페이지들을 함께 고칩니다.
+- 비PRO면 PRO 파일 버튼은 `hidden`이고 잠금 버튼(`index.html?open=pro`)만 보입니다. PRO면 `[data-pro-href]` 버튼을 누를 때 `/api/download-link`로 120초 서명 URL을 받아 내려받습니다(예전처럼 `href`에 공개 주소가 박혀 있지 않다).
 - `index.html`은 `?open=pro`로 들어오면 요금제·결제 모달을 바로 엽니다(자료실의 `PRO 열기` 버튼 경로).
 
-- PRO 파일은 파일명에 임의 문자열을 붙여 주소를 찍어 받기 어렵게 했습니다. 다만 GitHub Pages는 정적 호스팅이라 **소스를 읽으면 주소는 보입니다.** 완전한 차단이 필요해지면 Vercel 결제 서버에 이용권 코드 검증 + 파일 스트리밍 엔드포인트를 붙이는 것이 다음 수순입니다(현재는 미구현).
+- PRO 자료는 2026-12-28부터 GitHub Pages가 아니라 **Supabase Storage 비공개 버킷 `pro-files`**에서만 내려줍니다. 서버(`serverless/confirm.js` → Vercel `/api/download-link`)가 이용권 코드를 검증한 뒤 **120초짜리 서명 URL**을 발급하고, 파일은 저장소(GitHub)에 두지 않습니다. (이전 커밋 이력에는 남아 있음 — 이력 재작성은 하지 않음)
 - 아이디어 10가지 소개 문구는 지도안 PDF의 `오늘의 목표`·`아이에게 건넬 첫마디`를 그대로 옮겼고, 06~09에는 `🎵 PRO 음원` 칩을 달았습니다.
 - 파일명은 URL·모바일 저장 호환을 위해 영문으로 두고, 화면의 다운로드 이름만 `download` 속성으로 한글 원본명을 지정했습니다.
 - 배포 페이지들은 프리레버리·사업자 정보·고객센터를 `index.html` 푸터와 같은 내용으로 두었습니다.
@@ -697,7 +695,7 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 
 ### 검증 (`work/lessoncard-symbols-check/run_checks_new.py`, 로컬 + `--live`)
 - 무료 상태(1280·390): `.fcard` 20장 = 1~20번 전체, `.scard` 0, 블러 0, `.fquote` `user-select:auto`, PDF 버튼 2개 클릭 → 결제 모달, PDF 링크 숨김, 가로 넘침 0(320~1440 스윕), 콘솔 오류 0.
-- PRO 상태: PDF 2종 링크 연결(`files/piano-symbols-cards-ed38c06e.pdf`·`piano-symbols-poster-71b24c81.pdf`), 실제 다운로드 `%PDF-` 636,660B·303,312B, `?open=pro` 모달, 모의 `/confirm`·`/license`·Supabase pull 해제, 토스 SDK 금액 4,900/49,000원.
+- PRO 상태: PDF 2종 버튼 `[data-pro-href]` → `POST /api/download-link`(이용권 코드 확인) → 120초 서명 URL에서 내려받기(636,660B·303,312B, `%PDF-`). 2026-12-28 이전에는 `files/piano-symbols-*.pdf` 공개 링크를 썼으며 지금은 그 경로가 없다. `?open=pro` 모달, 모의 `/confirm`·`/license`·Supabase pull 해제, 토스 SDK 금액 4,900/49,000원.
 
 ---
 
@@ -741,3 +739,20 @@ Playwright(Chromium)로 실제 브라우저에서 확인했습니다.
 - **연결**: `index.html` 판매 배너 아래 1줄 스트립(`.winter-scores-strip`) + 푸터 링크, `winter.html` 히어로 골드 버튼(`🎼 무료 겨울 악보 4종 받기`) + 푸터 링크, `sitemap.xml` 추가. 상단 5탭 바는 그대로(테스트 기대값 5개 유지).
 - **검증**: `work/winter-scores/check_site.py` 로컬 20/20 (HTTP 200 10건, 모바일 390 카드 4장·이미지 로드·가로 넘침 0·탭 1줄·콘솔 오류 0, 데스크톱 1280 2열 그리드, winter/index 링크·클릭 이동). 기존 테스트: `new_badge_check.py` 73/73, `sort_check.py` 15/15, `run_checks.py` 46/48(실패 2건은 12-20 기준으로 작성된 날짜 의존 테스트), `smoke.py` 정상.
 - **검수 스크린샷**: `work/winter-scores/site-check/` (`local-mobile-top.png`, `local-mobile-card-*.png`, `local-mobile-bottom.png`, `local-desktop-top.png`, `local-desktop-full.png`, `local-mobile-winter-hero.png`, `local-mobile-index-strip.png`), PDF 쪽 미리보기 `work/winter-scores/preview/*.png`.
+
+---
+
+## 17. 2026-12-28 보안 강화 — VIP 코드 서버 검증 · Pro PDF 비공개 버킷 · API 가드
+
+저장소가 공개(PUBLIC)라 평문 VIP 코드·Pro PDF 공개 주소가 누구에게나 보이던 문제를 정리했습니다. 커밋은 3단계(**C1 API → C2 프론트 → C3 Pro 파일 `git rm`**, C2와 C3 사이 15분 간격)로 나눠 무중단으로 배포했습니다.
+
+| 항목 | 내용 |
+| --- | --- |
+| VIP 코드 | 프론트의 `VIP_CODES` 배열 삭제. 코드는 Vercel 환경변수 `VIP_CODES`(쉼표 구분, `CODE` = 평생 / `CODE:30` = 30일)에만. 신규 `POST /api/vip` → HMAC 서명 이용권 코드 발급(`LC1V…` 평생, 만료일 2109-09-18 / `LC1M…` 기한). IP당 10분 10회 제한. 예전 공개 코드 2개(옛 VIP 코드)는 폐기 |
+| Pro 판정 | 9개 페이지 공통: `lessoncard.license.v1`(이용권 코드) + `lessoncard.proExpiresAt.v1` > 지금일 때만 Pro. `plan.v1='pro'` 단독·만료일 없는 Pro는 인정하지 않는다. 예전 베타 사용자(`plan='beta'`, 코드 없음, 만료일 = `BETA_GRACE_UNTIL`)만 유예. 로드 시 `lessoncard.licenseCheckedAt.v1`이 10분 이상 지났으면 `POST /api/license`로 재검증(400/410이면 코드·만료일 삭제 후 Free, 네트워크 오류는 캐시 유지) |
+| 입장 코드 입력 | `index.html` VIP 패널 → `/api/vip`. `symbols`·`attendance`·`winter-scores`의 `이용권 코드` 입력은 `/api/license`가 400이면 `/api/vip`로 한 번 더 시도(초대 코드도 입력 가능). `?vip=CODE` 링크는 서버 확인 후 주소에서 `vip` 파라미터 제거 |
+| Pro PDF | Pro 11개(기호 카드·벽보, 출석부 2종, 겨울 악보 05~08, 겨울 지도안·활동지·음원 ZIP, 합 8,465,836B)를 **Supabase Storage 비공개 버킷 `pro-files`**로 옮기고 저장소에서 삭제. 신규 `POST /api/download-link`가 이용권 코드 검증 후 **120초 서명 URL**(`&download=한글파일명`)을 발급. 버튼은 `[data-pro-href]` 클릭 핸들러(`winter-scores`의 `악보 크게 보기`는 빈 창을 먼저 열어 팝업 차단 회피) |
+| 무료 자료 | `files/winter-taster-5p.pdf`, `winter-score-01~04-*.pdf`, 미리보기 JPG 12장은 그대로 GitHub Pages 정적 파일 |
+| API 가드 | `confirm.js` catch-all `detail` 제거(서버 로그만), `clientIp()` Vercel 헤더(`x-vercel-forwarded-for` → `x-vercel-id`면 `x-real-ip` → `cf-ray`면 `cf-connecting-ip` → `x-forwarded-for` 오른쪽), `POST /batch-report` 무료 3명 초과 시 `403 PRO_REQUIRED`(서버 강제), 가드 재시도 포함 OpenAI 호출 시도마다 `allowReply` 카운트, `/license` IP당 10분 60회 |
+| Vercel 환경변수 | 추가: `VIP_CODES`(Secret), `SUPABASE_SERVICE_ROLE_KEY`(Secret), `SUPABASE_URL`(Config). `LICENSE_SECRET`은 설정하지 않음(키는 기존처럼 `TOSS_SECRET_KEY`에서 파생 — 새로 넣으면 기존 이용권 코드가 전부 무효) |
+| 남은 확인 | OpenAI 월 한도(대시보드), Supabase `pro-files` 버킷 RLS 정책 없음(비공개) 확인. git 이력에 남은 옛 Pro 파일·코드는 강제 재작성하지 않음(사용자 결정) |
