@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ── 디자인 토큰 ─────────────────────────────────────────── */
   :root{
@@ -88,7 +88,7 @@
   }
   [hidden]{display:none !important}
   ::selection{background:rgba(169,131,90,.22)}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:0}
   a{color:inherit}
   img{max-width:100%;height:auto}
 
@@ -123,7 +123,7 @@
   }
   .site-tab{
     position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
-    height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+    height:36px;padding:0 14px;border-radius:2px;border:1px solid transparent;background:transparent;
     font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
     color:var(--ink-2);text-decoration:none;white-space:nowrap;
     transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
@@ -137,7 +137,7 @@
   .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
   .site-tab .st-new{
-    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:999px;
+    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:2px;
     font-family:inherit;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1;
     background:var(--gold-deep);color:#FBF4E7;transform:translateY(-2px);
   }
@@ -164,7 +164,7 @@
   #download,#ideas,#pro,#benefits,.next{scroll-margin-top:74px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;
+    height:46px;padding:0 20px;border-radius:0;border:1px solid transparent;
     font-family:inherit;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
     text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,color .18s ease;
   }
@@ -174,8 +174,8 @@
   .btn-gold:hover{background:linear-gradient(180deg,#CFA46D,#B18B60);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 16px 30px -12px rgba(131,99,62,.85)}
   .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
   .btn-outline:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
-  .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:13px}
-  .btn-sm{height:38px;padding:0 14px;font-size:13px;border-radius:10px}
+  .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:0}
+  .btn-sm{height:38px;padding:0 14px;font-size:13px;border-radius:0}
   .btn .arw{transition:transform .18s ease}
   .btn:hover .arw{transform:translateX(3px)}
 
@@ -206,7 +206,7 @@
   .hero-inner{position:relative;max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
   .gift-kicker{
     display:inline-flex;align-items:center;gap:9px;
-    padding:7px 14px 7px 11px;border-radius:999px;
+    padding:7px 14px 7px 11px;border-radius:2px;
     background:#FFFDF9;border:1px solid var(--gold-line);
     font-size:12.8px;font-weight:700;color:#6E4F2C;letter-spacing:-.01em;
     box-shadow:var(--shadow-sm);
@@ -223,7 +223,7 @@
   .facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
   .facts li{
     display:inline-flex;align-items:center;gap:6px;
-    padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72);
+    padding:6px 12px;border-radius:2px;background:rgba(255,255,255,.72);
     border:1px solid var(--line);font-size:12.4px;font-weight:600;color:var(--ink-2);
   }
   .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pine-2);opacity:.55}
@@ -254,7 +254,7 @@
   .dl-card.is-free::before{height:4px}
   .dl-top{display:flex;align-items:flex-start;gap:12px}
   .dl-ico{
-    flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
+    flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:0;
     background:var(--pine-soft);border:1px solid var(--pine-line);font-size:21px;line-height:1;
   }
   .dl-title{font-family:var(--font-display);font-weight:700;font-size:17.5px;line-height:1.4;letter-spacing:-.02em;margin:2px 0 0}
@@ -269,14 +269,14 @@
   .dl-card .dl-btn{margin-top:auto;width:100%}
   @media (min-width:720px){.dl-card .dl-btn{width:auto;align-self:flex-start;min-width:260px}}
   .dl-btn .cnt{
-    display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;
+    display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:2px;
     background:rgba(251,244,231,.16);border:1px solid rgba(251,244,231,.28);
     font-size:11.2px;font-weight:700;letter-spacing:.02em;
   }
   .dl-note{margin:14px 0 0;font-size:11.9px;color:var(--muted);line-height:1.6}
   .free-tag{
     display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
-    height:24px;padding:0 10px;border-radius:999px;
+    height:24px;padding:0 10px;border-radius:2px;
     background:var(--pine);color:#F2EFE2;font-size:11.4px;font-weight:700;letter-spacing:.02em;
   }
 
@@ -292,7 +292,7 @@
   /* ── 미리보기 ───────────────────────────────────────────── */
   .preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 0}
   .preview a{
-    display:block;position:relative;border-radius:10px;overflow:hidden;
+    display:block;position:relative;border-radius:0;overflow:hidden;
     border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);
     aspect-ratio:1/1.414;
   }
@@ -312,14 +312,14 @@
   }
   .idea:hover{border-color:var(--pine-line);background:#fff;box-shadow:var(--shadow-sm)}
   .idea-no{
-    display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
+    display:grid;place-items:center;width:30px;height:30px;border-radius:0;
     background:var(--pine-soft);border:1px solid var(--pine-line);
     font-family:var(--font-latin);font-size:14.5px;font-weight:600;color:var(--pine);letter-spacing:.02em;
   }
   .idea h3{margin:3px 0 0;font-family:var(--font-display);font-size:15.6px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
   .idea-meta{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
   .idea-meta span{
-    display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:6px;
+    display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:0;
     background:#F6F2EA;border:1px solid var(--line);
     font-size:11.2px;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
   }
@@ -348,7 +348,7 @@
   }
   .pro-pass > *{position:relative}
   .pro-badge{
-    display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border-radius:2px;
     background:rgba(246,241,228,.12);border:1px solid rgba(226,214,180,.4);
     font-family:var(--font-latin);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
     color:#E5D6AF;
@@ -363,7 +363,7 @@
   .pro-price .now{font-family:var(--font-display);font-size:clamp(24px,3.6vw,30px);font-weight:700;color:#FBF4E0;letter-spacing:-.02em}
   .pro-price s{font-size:13px;color:rgba(243,239,228,.5)}
   .pro-price .flag{
-    display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;
+    display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:0;
     background:rgba(226,214,180,.14);border:1px solid rgba(226,214,180,.35);
     font-size:11.2px;font-weight:600;color:#E9DCBB;
   }
@@ -386,7 +386,7 @@
   }
   .pcard-top{display:flex;align-items:flex-start;gap:11px;padding-right:52px}
   .pico{
-    flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;
+    flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:0;
     background:#FFF8EC;border:1px solid var(--gold-line);font-size:19px;line-height:1;
   }
   .pcard h3{font-family:var(--font-display);font-weight:700;font-size:15.8px;line-height:1.42;letter-spacing:-.02em;margin:2px 0 0}
@@ -409,13 +409,13 @@
   .pcard .pbtn{margin-top:auto;width:100%}
   .lock-flag{
     position:absolute;right:14px;top:14px;
-    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:2px;
     background:#F4EFE5;border:1px solid var(--line-2);
     font-size:10.8px;font-weight:700;color:#7C7166;letter-spacing:.01em;
   }
   .open-flag{
     position:absolute;right:14px;top:14px;
-    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:2px;
     background:var(--pine-soft);border:1px solid var(--pine-line);
     font-size:10.8px;font-weight:700;color:var(--pine);letter-spacing:.01em;
   }
@@ -436,11 +436,11 @@
   .benefit h3{margin:0;font-family:var(--font-display);font-size:14.6px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
   .benefit p{margin:0;font-size:12.4px;line-height:1.6;color:var(--muted)}
   .benefit .bnow{
-    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;
+    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:0;
     background:var(--pine);color:#F2EFE2;font-size:10.8px;font-weight:700;letter-spacing:.02em;
   }
   .benefit .bsoon{
-    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;
+    align-self:flex-start;margin-top:2px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:0;
     background:#F4EFE5;border:1px solid var(--line-2);color:#7C7166;font-size:10.8px;font-weight:700;
   }
 
@@ -470,7 +470,7 @@
   .next-card p b{color:#F6F1E4;font-weight:700}
   .next-links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
   .next-links a{
-    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:2px;
     background:rgba(246,241,228,.10);border:1px solid rgba(246,241,228,.26);
     color:#F6F1E4;font-size:12.8px;font-weight:600;text-decoration:none;
     transition:background .18s ease,border-color .18s ease;
@@ -513,33 +513,32 @@
     *{transition:none !important;animation:none !important}
   }
 </style>
+<link rel="stylesheet" href="recital-theme.css?v=20261228">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="brand" href="index.html" aria-label="레슨카드 홈으로">
-    <svg class="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="28" height="28" rx="8.5" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
-      <path d="M11.4 20.6V10.1l7.9-1.6v9.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="9.8" cy="20.8" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-      <circle cx="17.7" cy="19.2" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-    </svg>
+  <a class="brand" href="index.html" aria-label="레슨카드 홈">
     <span class="brand-text">
       <span class="brand-name">레슨카드</span>
       <span class="brand-sub">LessonCard</span>
     </span>
   </a>
-</header>
-
-<!-- ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ── -->
-<nav class="site-tabs" aria-label="레슨카드 · 출석부 · 월간리포트 · 자료실">
-  <div class="site-tabs-in">
-    <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
-    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
-    <a class="site-tab" href="monthly-report.html"><span class="st-ico" aria-hidden="true">📊</span><span class="st-label">월간리포트</span></a>
-    <a class="site-tab is-on" href="resources.html" aria-current="page"><span class="st-ico" aria-hidden="true">📚</span><span class="st-label">자료실</span></a>
+  <nav class="site-tabs" aria-label="레슨카드 · 학부모 답장 · 출석부 · 월간 리포트 · 자료실">
+    <div class="site-tabs-in">
+      <a class="site-tab" href="index.html"><span class="st-label">레슨카드</span></a>
+      <a class="site-tab" href="counsel.html#reply-helper"><span class="st-label">학부모 답장</span></a>
+      <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span></a>
+      <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 리포트</span></a>
+      <a class="site-tab is-on" href="resources.html" aria-current="page"><span class="st-label">자료실</span></a>
+    </div>
+  </nav>
+  <div class="topbar-right">
+    <a class="sync-chip" href="index.html" aria-label="레슨카드에서 로그인해서 다른 기기와 이어 쓰기"><span class="sync-chip-text">로그인 · 동기화</span></a>
+    <a class="btn-guide btn-guide-icon" href="index.html" aria-label="사용법 보기" title="사용법">사용법</a>
+    <a class="btn btn-upgrade" href="index.html?open=pro&amp;src=winter">Pro · 4,900원</a>
   </div>
-</nav>
+</header>
 
 <main>
 

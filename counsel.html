@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ── 디자인 토큰 ─────────────────────────────────────────── */
   :root{
@@ -88,7 +88,7 @@
   }
   [hidden]{display:none !important}
   ::selection{background:rgba(169,131,90,.22)}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:0}
   a{color:inherit}
   img{max-width:100%;height:auto}
 
@@ -123,7 +123,7 @@
   }
   .site-tab{
     position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
-    height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+    height:36px;padding:0 14px;border-radius:2px;border:1px solid transparent;background:transparent;
     font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1;
     color:var(--ink-2);text-decoration:none;white-space:nowrap;
     transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
@@ -137,7 +137,7 @@
   .site-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .site-tab .st-ico{flex:none;font-size:13.5px;line-height:1}
   .site-tab .st-new{
-    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:999px;
+    flex:none;display:inline-block;margin-left:1px;padding:2.5px 5px;border-radius:2px;
     font-family:inherit;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1;
     background:var(--gold-deep);color:#FBF4E7;transform:translateY(-2px);
   }
@@ -164,7 +164,7 @@
   #moments,#cta{scroll-margin-top:74px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;
+    height:46px;padding:0 20px;border-radius:0;border:1px solid transparent;
     font-family:inherit;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
     text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,color .18s ease;
   }
@@ -174,8 +174,8 @@
   .btn-gold:hover{background:linear-gradient(180deg,#CFA46D,#B18B60);box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 16px 30px -12px rgba(131,99,62,.85)}
   .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
   .btn-outline:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFDF9}
-  .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:13px}
-  .btn-sm{height:38px;padding:0 14px;font-size:13px;border-radius:10px}
+  .btn-lg{height:52px;padding:0 26px;font-size:15.5px;border-radius:0}
+  .btn-sm{height:38px;padding:0 14px;font-size:13px;border-radius:0}
   .btn .arw{transition:transform .18s ease}
   .btn:hover .arw{transform:translateX(3px)}
 
@@ -206,7 +206,7 @@
   .hero-inner{position:relative;max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
   .gift-kicker{
     display:inline-flex;align-items:center;gap:9px;
-    padding:7px 14px 7px 11px;border-radius:999px;
+    padding:7px 14px 7px 11px;border-radius:2px;
     background:#FFFDF9;border:1px solid var(--gold-line);
     font-size:12.8px;font-weight:700;color:#6E4F2C;letter-spacing:-.01em;
     box-shadow:var(--shadow-sm);
@@ -224,7 +224,7 @@
   .facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
   .facts li{
     display:inline-flex;align-items:center;gap:6px;
-    padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72);
+    padding:6px 12px;border-radius:2px;background:rgba(255,255,255,.72);
     border:1px solid var(--line);font-size:12.4px;font-weight:600;color:var(--ink-2);
   }
   .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pine-2);opacity:.55}
@@ -248,7 +248,7 @@
   .name-field label{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
   .name-input-wrap{position:relative;flex:1 1 auto;min-width:0;max-width:230px}
   .name-input{
-    width:100%;height:40px;padding:0 34px 0 13px;border-radius:11px;
+    width:100%;height:40px;padding:0 34px 0 13px;border-radius:0;
     border:1px solid var(--line-2);background:#fff;color:var(--ink);
     font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;
     transition:border-color .18s ease,box-shadow .18s ease;
@@ -271,7 +271,7 @@
   .hon-chip{
     display:inline-flex;align-items:center;height:36px;padding:0 14px;
     font-family:inherit;font-size:12.8px;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
-    background:#fff;border:1px solid var(--line-2);border-radius:999px;cursor:pointer;
+    background:#fff;border:1px solid var(--line-2);border-radius:2px;cursor:pointer;
     transition:border-color .15s ease,background .15s ease,color .15s ease;
   }
   .hon-chip:hover{border-color:var(--gold);color:var(--gold-deep);background:#FFFCF7}
@@ -281,7 +281,7 @@
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:14px 0 0;border-top:1px dashed var(--line-2)}
   .filter-btn{
     display:inline-flex;align-items:center;gap:6px;
-    height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);
+    height:36px;padding:0 14px;border-radius:2px;border:1px solid var(--line-2);
     background:#fff;color:var(--ink-2);
     font:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
     transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
@@ -313,13 +313,13 @@
   .moment.is-wide{grid-column:1/-1}
   .m-head{display:flex;align-items:flex-start;gap:12px}
   .m-no{
-    flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+    flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:0;
     background:var(--pine-soft);border:1px solid var(--pine-line);
     font-family:var(--font-latin);font-size:16px;font-weight:600;color:var(--pine);letter-spacing:.02em;
   }
   .m-title-wrap{min-width:0;flex:1}
   .m-cat{
-    display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:6px;
+    display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:0;
     background:#F6F2EA;border:1px solid var(--line);
     font-size:11px;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
   }
@@ -348,7 +348,7 @@
   .m-actions .rh-make-btn{flex:1 1 100%}
   .rh-make-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;
-    height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--pine-line);
+    height:42px;padding:0 14px;border-radius:0;border:1px solid var(--pine-line);
     background:var(--pine-soft);color:var(--pine);
     font:inherit;font-size:13.2px;font-weight:700;letter-spacing:-.01em;cursor:pointer;
     transition:border-color .18s ease,background .18s ease,transform .12s ease,box-shadow .18s ease;
@@ -359,7 +359,7 @@
   .m-tip{margin:0;font-size:11.8px;color:var(--muted);line-height:1.5}
   .copy-btn{
     flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    height:40px;padding:0 15px;border-radius:11px;border:1px solid var(--line-2);
+    height:40px;padding:0 15px;border-radius:0;border:1px solid var(--line-2);
     background:#fff;color:var(--ink-2);
     font:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;cursor:pointer;
     transition:border-color .18s ease,color .18s ease,background .18s ease,transform .12s ease,box-shadow .18s ease;
@@ -370,7 +370,7 @@
   .copy-btn.is-copied{background:var(--pine);border-color:var(--pine);color:#F4F1E6;box-shadow:0 8px 18px -12px rgba(31,75,63,.8)}
   .card-btn{
     flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--gold-line);
+    height:40px;padding:0 14px;border-radius:0;border:1px solid var(--gold-line);
     background:#FFFDF8;color:var(--gold-deep);
     font:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;cursor:pointer;text-decoration:none;
     transition:border-color .18s ease,color .18s ease,background .18s ease,transform .12s ease,box-shadow .18s ease;
@@ -385,7 +385,7 @@
     position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:80;
     transform:translate(-50%,14px);opacity:0;pointer-events:none;
     display:inline-flex;align-items:center;gap:8px;
-    padding:11px 18px;border-radius:999px;
+    padding:11px 18px;border-radius:2px;
     background:var(--ink);color:#FBF4E7;font-size:13.4px;font-weight:700;letter-spacing:-.01em;
     box-shadow:0 14px 34px -14px rgba(29,26,22,.75);
     transition:opacity .22s ease,transform .22s ease;
@@ -420,7 +420,7 @@
   .rh-memo-label{font-size:15px;letter-spacing:-.02em;margin-bottom:9px}
   .rh-memo{
     display:block;width:100%;min-height:104px;padding:13px 14px;
-    border:1px solid var(--line-2);border-radius:14px;background:#fff;color:var(--ink);
+    border:1px solid var(--line-2);border-radius:0;background:#fff;color:var(--ink);
     font:inherit;font-family:var(--font-ui);font-size:16px;line-height:1.6;letter-spacing:-.01em;
     resize:vertical;transition:border-color .18s ease,box-shadow .18s ease;
   }
@@ -431,14 +431,14 @@
   .rh-quick-chips{display:flex;flex-wrap:wrap;gap:7px}
   .rh-quick-btn{
     display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 14px;
-    border-radius:999px;border:1px solid var(--gold-line);background:#FFFDF8;color:var(--gold-deep);
+    border-radius:2px;border:1px solid var(--gold-line);background:#FFFDF8;color:var(--gold-deep);
     font:inherit;font-size:12.8px;font-weight:700;letter-spacing:-.01em;line-height:1.3;cursor:pointer;
     transition:border-color .16s ease,background .16s ease,transform .12s ease;
   }
   .rh-quick-btn:hover{border-color:var(--gold);background:#FFF7E9}
   .rh-quick-btn:active{transform:scale(.97)}
   .rh-quick-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  .rh-more{margin:16px 0 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.6)}
+  .rh-more{margin:16px 0 0;border:1px solid var(--line);border-radius:0;background:rgba(255,255,255,.6)}
   .rh-more summary{
     display:flex;align-items:center;gap:6px;padding:11px 14px;list-style:none;
     font-size:12.8px;font-weight:700;color:var(--ink-2);cursor:pointer;
@@ -453,7 +453,7 @@
   .rh-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.2px;font-weight:700;color:var(--ink);margin:0 0 8px}
   .rh-label .rh-opt{font-weight:500;color:var(--muted);font-size:11.8px}
   .rh-num{
-    flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;
+    flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:0;
     background:var(--pine);color:#FBF4E7;font-family:var(--font-latin);font-size:12px;font-weight:600;
   }
   .rh-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -465,7 +465,7 @@
   }
   .rh-chip{
     display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
-    min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:#fff;
+    min-height:48px;padding:8px 12px;border-radius:0;border:1px solid var(--line-2);background:#fff;
     font:inherit;color:var(--ink);text-align:left;cursor:pointer;
     transition:border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease;
   }
@@ -484,7 +484,7 @@
   .rh-field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:0 0 5px}
   .rh-field label span{font-weight:500;color:var(--muted)}
   .rh-field input,.rh-field textarea{
-    width:100%;border:1px solid var(--line-2);background:#fff;border-radius:11px;
+    width:100%;border:1px solid var(--line-2);background:#fff;border-radius:0;
     padding:10px 12px;font:inherit;font-size:13.6px;font-weight:500;color:var(--ink);letter-spacing:-.01em;
     transition:border-color .18s ease,box-shadow .18s ease;
   }
@@ -497,12 +497,12 @@
   .rh-left{margin:0;font-size:12.2px;font-weight:600;color:var(--muted)}
   .rh-left b{color:var(--pine);font-weight:700}
   .rh-left.is-out{color:#A8452F}
-  .rh-out{margin:16px 0 0;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .rh-out{margin:16px 0 0;padding:14px;border-radius:0;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
   .rh-out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 9px}
   .rh-out-head b{font-size:12.8px;font-weight:700;color:var(--ink)}
   .rh-out-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .rh-ai-badge{
-    display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:2px;
     background:var(--pine-soft);border:1px solid var(--pine-line);color:var(--pine);
     font-size:10.8px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
   }
@@ -511,7 +511,7 @@
   .rh-out-meta{font-size:11.2px;color:var(--gold-deep);font-weight:700}
   .rh-bubble{
     position:relative;background:#FEF6E7;border:1px solid #EFDFC2;
-    border-radius:4px 16px 16px 16px;padding:13px 14px;
+    border-radius:4px 0 0 0;padding:13px 14px;
   }
   .rh-text{
     display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;
@@ -527,7 +527,7 @@
   .rh-out.is-stale .rh-bubble{opacity:.42;filter:grayscale(.4)}
   .rh-out.is-stale .rh-text{color:var(--muted)}
   .rh-stale-note{
-    display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:9px 12px;border-radius:10px;
+    display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:9px 12px;border-radius:0;
     background:#FFF1EC;border:1px solid #F0C4B5;color:#9A3B26;
     font-size:12.2px;font-weight:700;line-height:1.5;letter-spacing:-.01em;
   }
@@ -548,7 +548,7 @@
   .pv-backdrop{position:absolute;inset:0;background:rgba(29,26,22,.46);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
   .pv-card{
     position:relative;width:100%;max-width:420px;max-height:calc(100vh - 32px);overflow:auto;
-    background:#FBF8F1;border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px;
+    background:#FBF8F1;border:1px solid var(--line);border-radius:0;padding:22px 18px 18px;
     box-shadow:0 30px 70px -28px rgba(29,26,22,.6);
     transform:translateY(10px) scale(.985);transition:transform .22s cubic-bezier(.2,.8,.3,1);
   }
@@ -597,7 +597,7 @@
   .pv-actions .btn:last-child .arw{flex:none}
   .rh-limit-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
   .rh-price{
-    display:flex;flex-direction:column;gap:2px;margin:14px 0;padding:12px 14px;border-radius:14px;
+    display:flex;flex-direction:column;gap:2px;margin:14px 0;padding:12px 14px;border-radius:0;
     background:linear-gradient(180deg,#FFFDF8 0%,#FAF2E4 100%);border:1px solid var(--gold-line);
   }
   .rh-price-name{font-size:11.6px;font-weight:700;color:var(--gold-deep)}
@@ -653,33 +653,32 @@
     *{transition:none !important;animation:none !important}
   }
 </style>
+<link rel="stylesheet" href="recital-theme.css?v=20261228">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="brand" href="index.html" aria-label="레슨카드 홈으로">
-    <svg class="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="28" height="28" rx="8.5" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
-      <path d="M11.4 20.6V10.1l7.9-1.6v9.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="9.8" cy="20.8" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-      <circle cx="17.7" cy="19.2" r="2.05" stroke="currentColor" stroke-width="1.45"/>
-    </svg>
+  <a class="brand" href="index.html" aria-label="레슨카드 홈">
     <span class="brand-text">
       <span class="brand-name">레슨카드</span>
       <span class="brand-sub">LessonCard</span>
     </span>
   </a>
-</header>
-
-<!-- ── 상단 통합 탭 바 (레슨카드 · 출석부 · 월간리포트 · 자료실) ── -->
-<nav class="site-tabs" aria-label="레슨카드 · 출석부 · 월간리포트 · 자료실">
-  <div class="site-tabs-in">
-    <a class="site-tab" href="index.html"><span class="st-ico" aria-hidden="true">🎹</span><span class="st-label">레슨카드</span></a>
-    <a class="site-tab" href="attendance.html"><span class="st-ico" aria-hidden="true">📋</span><span class="st-label">출석부</span></a>
-    <a class="site-tab" href="monthly-report.html"><span class="st-ico" aria-hidden="true">📊</span><span class="st-label">월간리포트</span></a>
-    <a class="site-tab is-on" href="resources.html" aria-current="page"><span class="st-ico" aria-hidden="true">📚</span><span class="st-label">자료실</span></a>
+  <nav class="site-tabs" aria-label="레슨카드 · 학부모 답장 · 출석부 · 월간 리포트 · 자료실">
+    <div class="site-tabs-in">
+      <a class="site-tab" href="index.html"><span class="st-label">레슨카드</span></a>
+      <a class="site-tab is-on" href="counsel.html#reply-helper" aria-current="page"><span class="st-label">학부모 답장</span></a>
+      <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span></a>
+      <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 리포트</span></a>
+      <a class="site-tab" href="resources.html"><span class="st-label">자료실</span></a>
+    </div>
+  </nav>
+  <div class="topbar-right">
+    <a class="sync-chip" href="index.html" aria-label="레슨카드에서 로그인해서 다른 기기와 이어 쓰기"><span class="sync-chip-text">로그인 · 동기화</span></a>
+    <a class="btn-guide btn-guide-icon" href="index.html" aria-label="사용법 보기" title="사용법">사용법</a>
+    <a class="btn btn-upgrade" href="index.html?open=pro&amp;src=counsel">Pro · 4,900원</a>
   </div>
-</nav>
+</header>
 
 <main>
 
