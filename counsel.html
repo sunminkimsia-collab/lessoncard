@@ -652,6 +652,31 @@
     html{scroll-behavior:auto}
     *{transition:none !important;animation:none !important}
   }
+
+  /* ── 상단 학기말 평가 배너 (A안 리사이틀 톤 · 슬림 한 줄) ───────── */
+  .lb-strip{padding:0 0 clamp(8px,1.4vw,14px)}
+  .lb-strip-in{
+    display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;
+    padding:14px 20px;background:#FFFDF8;border:1px solid var(--gold-line);border-left:3px solid var(--gold);
+    box-shadow:var(--shadow-sm);
+  }
+  .lb-strip-copy{min-width:0;flex:1 1 300px}
+  .lb-strip-kicker{display:block;font-family:var(--font-latin);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);line-height:1}
+  .lb-strip-title{margin:6px 0 0;font-family:var(--font-display);font-size:clamp(15.5px,2.2vw,18.5px);font-weight:700;color:var(--ph-navy,#14213D);letter-spacing:-.015em;line-height:1.38;word-break:keep-all}
+  .lb-strip-title em{font-style:normal;color:var(--gold-deep)}
+  .lb-strip-desc{margin:4px 0 0;font-size:12.4px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .lb-strip-go{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;
+    background:var(--ph-navy,#14213D);color:#FAF8F3 !important;text-decoration:none;border:1px solid var(--ph-navy,#14213D);border-radius:0;
+    font-family:var(--font-ui,inherit);font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .lb-strip-go:hover{background:var(--ph-navy-deep,#0E1830);border-color:var(--ph-navy-deep,#0E1830)}
+  .lb-strip-go span{color:#D9BE8F}
+  @media (max-width:560px){
+    .lb-strip-in{padding:13px 15px;align-items:stretch;flex-direction:column}
+    .lb-strip-go{width:100%}
+  }
 </style>
 <link rel="stylesheet" href="recital-theme.css?v=20261228">
 </head>
@@ -708,6 +733,20 @@
       </g>
       <circle cx="164" cy="44" r="7" fill="#A9835A" opacity=".32"/>
     </svg>
+  </section>
+
+  <!-- ── 상단 슬림 배너 · 원생 30명 학기말 평가 (A안 톤) ─────── -->
+  <section class="lb-strip" aria-label="원생 30명 학기말 평가 안내">
+    <div class="wrap">
+      <div class="lb-strip-in">
+        <div class="lb-strip-copy">
+          <span class="lb-strip-kicker">Final term report</span>
+          <p class="lb-strip-title">원생 30명 학기말 평가 · <em>3명까지 무료 체험</em></p>
+          <p class="lb-strip-desc">원생별 메모만 붙여넣으면 학부모님께 보낼 학기말 평가 문구를 한 번에 만들어 드려요.</p>
+        </div>
+        <a class="lb-strip-go" href="batch-report.html?src=counsel_banner" data-track="counsel-batch-banner">학기말 평가 해보기 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
   </section>
 
   <!-- ── 학부모 카톡 답장 도우미 ─────────────────────────────── -->
@@ -1273,7 +1312,7 @@
     </button>
     <p class="pv-kicker">LessonCard Pro</p>
     <h3 class="pv-title" id="rhLimitTitle">이번 달 무료 답장 3회를<br>모두 썼어요</h3>
-    <p class="pv-lede">답장 도우미는 이 기기에서 한 달에 3번까지 무료예요. Pro에서는 레슨카드 카드 생성과 함께 답장 도우미도 횟수 제한 없이 쓸 수 있어요.</p>
+    <p class="pv-lede">답장 도우미는 이 기기에서 한 달에 3번까지 무료예요. Pro에서는 레슨카드 카드 생성·원생 30명 학기말 평가 일괄 생성과 함께 답장 도우미도 횟수 제한 없이 쓸 수 있어요.</p>
     <div class="rh-price">
       <span class="rh-price-name">1개월 이용권 · 첫 시작 추천</span>
       <span class="rh-price-num"><s>6,900원</s> 4,900원</span>
@@ -1845,6 +1884,9 @@
      자동으로 고르지 않고 '일정 확인'·'완성도 중심'처럼 확인 후 안내하는 쪽으로 둔다. */
   var rhSit = 'compare', rhDir = 'pace', rhTone = 'soft';
   var rhSitManual = false, rhDirManual = false;
+  /* 직접 고른 상황·방향이 '어느 메모에 대한 선택'인지 기억한다.
+     받은 카톡이 바뀌면(새 문의를 붙여넣거나 새로 입력) 이전 문의에서 고른 값은 풀고 새 문의에 맞게 다시 추정한다. */
+  var rhSitManualMemo = null, rhDirManualMemo = null;
   var rhLast = { sit: 'compare', dir: 'pace', tone: 'soft', source: 'form', ai: false };
   var rhSitWrap = document.getElementById('rhSituations');
   var rhDirWrap = document.getElementById('rhDirections');
@@ -2062,6 +2104,8 @@
        ④ 콩쿠르·발표회 참가 취소: "콩쿠르에 참가하지 않기로 했어요" */
     if (/\d{1,2}\s*시[^\n]{0,14}\d{1,2}\s*시|(?:시간|시각|요일|날짜|일정)[^\n]{0,10}(?:변경|바꿀|바꿔|바꾸|바꾸지|조정|옮길|옮겨|앞당|늦춰|늦출|미룰|미뤄|당겨)|(?:변경|바꿀|바꿔|바꾸|바꾸지|조정|옮길|옮겨)[^\n]{0,12}(?:가능할까|가능한가|가능해|될까요|되나요|해\s*주|주실\s*수|주세요|말아)|\d{1,2}\s*시[^\n]{0,6}(?:로|에)[^\n]{0,8}(?:변경|바꿔|바꿀|조정|옮겨|옮길|당겨|미뤄|늦춰)/.test(t)) return { sit: 'notice', dir: 'check' };
     if (/(?:입금|송금|이체|납부|결제)\s*(?:했|했습니다|해\s*두|해\s*놨|해놨|완료|했어요|했는데)|(?:어제|오늘|방금|아까|지난번|이미|다)\s*(?:입금|송금|이체|결제|납부)|(?:수강료|레슨비|학원비|교습비)[^\n]{0,8}(?:보냈|냈는데|냈어요|냈어|넣었)|미납[^\n]{0,6}(?:문자|연락|안내|알림|카톡)[^\n]{0,6}(?:왔|받|왔어|왔는데)/.test(t)) return { sit: 'notice', dir: 'check' };
+    /* 발표회 영상·사진 비공개/삭제 요청 — "발표회 영상이 공개로 올라갔는데 비공개로 바꿔 주세요" */
+    if (/(?:발표회|연주회|영상|동영상|사진|유튜브|인스타|블로그|게시물|업로드)[^\n]{0,20}(?:비공개|삭제|지워|내려|가려|올리지|공개하지|지우)|비공개[^\n]{0,8}(?:로|해|바꿔|바꾸|부탁|요청)/.test(t)) return { sit: 'notice', dir: 'check' };
     if (has(['데리러', '픽업', '하원', '모셔', '대신 와', '대신 오', '대신 가', '대신 데리', '대신 맡'])) return { sit: 'notice', dir: 'check' };
     if (/(?:콩쿠르|콩쿨|발표회|경연|대회|무대|연주회)[^\n]{0,16}(?:참가하지\s*않|참가\s*안|참가\s*취소|불참|나가지\s*않|빼기로|빼고\s*싶|취소할)/.test(t)) return { sit: 'notice', dir: 'check' };
     if (has(['수강료', '학원비', '레슨비', '교습비', '할인', '형제', '자매', '등록비', '인상', '입금', '미납', '납부', '냈는데', '보냈는데'])) {
@@ -2105,9 +2149,13 @@
       rhDirWrap.appendChild(b);
     });
   }
-  /* 메모가 바뀌면, 사용자가 직접 고르지 않은 상황·대응 방향만 다시 맞춰 둔다 */
+  /* 메모가 바뀌면, 사용자가 직접 고르지 않은 상황·대응 방향만 다시 맞춰 둔다.
+     2026-12-29 — 새 카톡 문의를 입력·붙여넣으면(=메모 내용이 바뀌면) 이전 문의에서 직접 골라 둔 상황·방향도
+     자동으로 초기화하고 새 문의에 맞게 다시 분류한다. 같은 메모에서 방금 직접 고른 칩은 그대로 존중한다. */
   function rhSyncFromMemo() {
     var memoVal = rhMemo ? rhMemo.value : '';
+    if (rhSitManual && memoVal !== rhSitManualMemo) { rhSitManual = false; rhSitManualMemo = null; }
+    if (rhDirManual && memoVal !== rhDirManualMemo) { rhDirManual = false; rhDirManualMemo = null; }
     var inf = rhInfer(memoVal);
     if (!rhSitManual) rhSit = inf.sit;
     if (!rhDirManual) rhDir = rhDefaultDir(rhSit, memoVal);
@@ -2263,7 +2311,9 @@
     if (!b) return;
     rhSit = b.getAttribute('data-sit');
     rhSitManual = true;
+    rhSitManualMemo = rhMemo ? rhMemo.value : '';
     rhDirManual = false;
+    rhDirManualMemo = null;
     rhDir = rhDefaultDir(rhSit, rhMemo ? rhMemo.value : '');
     rhSelectChip(rhSitWrap, 'data-sit', rhSit);
     rhRenderDirs();
@@ -2276,6 +2326,7 @@
       if (!b) return;
       rhDir = b.getAttribute('data-dir');
       rhDirManual = true;
+      rhDirManualMemo = rhMemo ? rhMemo.value : '';
       rhSelectChip(rhDirWrap, 'data-dir', rhDir);
       rhCheckStale();
       rhSaveDraftSoon();
@@ -2289,6 +2340,8 @@
     rhCheckStale();
     rhSaveDraftSoon();
   });
+  /* 받은 카톡 붙여넣기 — 입력 이벤트와 함께 이전 문의의 상황·방향 선택을 바로 초기화한다 */
+  if (rhMemo) rhMemo.addEventListener('paste', function () { setTimeout(function () { rhSyncFromMemo(); rhCheckStale(); rhSaveDraftSoon(); }, 0); });
   if (rhMemo) rhMemo.addEventListener('input', function () { rhSyncFromMemo(); rhCheckStale(); rhSaveDraftSoon(); });
 
   /* 이름은 위쪽 '학생 이름'(15선과 공용)과 같은 값을 쓴다 */
@@ -2370,6 +2423,7 @@
         name: rhNameInput ? rhNameInput.value : (nameInput ? nameInput.value : ''),
         sit: rhSit, dir: rhDir, tone: rhTone,
         sitManual: !!rhSitManual, dirManual: !!rhDirManual,
+        sitManualMemo: rhSitManualMemo, dirManualMemo: rhDirManualMemo,
         reply: rhText ? rhText.value : '',
         outMeta: rhOutMeta ? rhOutMeta.textContent : '',
         ai: !!(rhAiBadge && !rhAiBadge.hidden),
@@ -2399,6 +2453,9 @@
     rhSit = (RH_SITS[d.sit] ? d.sit : 'compare');
     rhSitManual = !!d.sitManual;
     rhDirManual = !!d.dirManual;
+    /* 저장된 초안에서 복원한 직접 선택은 '그 초안의 메모'에 대한 선택으로 본다 — 메모를 새로 고치면 자동으로 풀린다 */
+    rhSitManualMemo = rhSitManual ? (rhMemo ? rhMemo.value : '') : null;
+    rhDirManualMemo = rhDirManual ? (rhMemo ? rhMemo.value : '') : null;
     rhDir = (RH_DIRS[rhSit] && rhDirLabel(rhSit, d.dir)) ? d.dir : rhDefaultDir(rhSit, rhMemo ? rhMemo.value : '');
     if (rhSitWrap) rhSelectChip(rhSitWrap, 'data-sit', rhSit);
     rhRenderDirs();
@@ -2531,8 +2588,8 @@
       var h3 = card ? card.querySelector('h3') : null;
       if (h3) title = h3.textContent.trim();
       if (rhMemo) rhMemo.value = memo;
-      rhSit = sit; rhSitManual = true;
-      rhDir = dir; rhDirManual = true;
+      rhSit = sit; rhSitManual = true; rhSitManualMemo = memo;
+      rhDir = dir; rhDirManual = true; rhDirManualMemo = memo;
       rhTone = (tone === 'boundary') ? 'pro' : tone;
       if (rhSitWrap) rhSelectChip(rhSitWrap, 'data-sit', rhSit);
       rhRenderDirs();

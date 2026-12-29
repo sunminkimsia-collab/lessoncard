@@ -381,15 +381,15 @@ async function replyHelper(request, env) {
   const { tooLarge, body } = await readJsonLimited(request, REPLY_MAX_BODY);
   if (tooLarge) return json({ ok: false, code: 'TOO_LARGE', message: '요청이 너무 커요' }, 413, request, env);
 
-  const situation = String(body.situation || '');
+  let situation = String(body.situation || '');
   let direction = String(body.direction || '');
   const auto = body.auto === true;        // 사용자가 방향을 직접 고르지 않아 자동 추정으로 넘어온 요청
   const honorific = normalizeReplyHonorific(body.honorific);   // 받는 분 호칭 — mother·father·parent·self (없으면 parent)
   const tone = String(body.tone || '');
-  const sitLabel = REPLY_SITS[situation] || '';
+  let sitLabel = REPLY_SITS[situation] || '';
   /* 자동 추정 요청은 당일 결석·보강 문의를 절대 '거절'로 단정하지 않는다 — '일정 확인'으로 내려서 보낸다 */
   if (auto && situation === 'absence' && direction === 'refuse') direction = 'check';
-  const dirLabel = (REPLY_DIRS[situation] || {})[direction] || '';
+  let dirLabel = (REPLY_DIRS[situation] || {})[direction] || '';
   const toneLabel = REPLY_TONES[tone] || '';
   if (!sitLabel || !dirLabel || !toneLabel) {
     return json({ ok: false, code: 'INVALID_INPUT', message: '상황·대응 방향·말투를 다시 골라 주세요' }, 400, request, env);
@@ -415,6 +415,19 @@ async function replyHelper(request, env) {
      프롬프트와 사후 가드에 함께 쓴다 — 없는 사실을 지어내거나 일정을 임의로 확정하지 않게. */
   const intents = replyIntents(memo);
 
+  /* 서버 측 상황 보정(2026-12-29) — 새 카톡이 분명히 '시간 변경·입금 확인·픽업·참가 취소' 문의인데
+     이전 상담의 상황(예: 수강료·미납)이 그대로 넘어온 경우, 메시지 의도에 맞게 '일정·안내 요청 / 확인 후 안내'로 바로잡는다.
+     프론트(counsel.html)도 새 문의 입력 시 자동 초기화하지만, 오래된 초안·캐시로 요청이 와도 이전 상담의 미납·진도가 섞이지 않게 막는다. */
+  let effectiveAuto = auto;
+  const noticeIntent = !!(intents.timeChange || intents.paymentClaim || intents.pickup || intents.eventWithdraw || intents.mediaPrivate);
+  if (noticeIntent && !(situation === 'notice' || (situation === 'absence' && direction === 'check'))) {
+    situation = 'notice';
+    direction = 'check';
+    effectiveAuto = true;
+  }
+  sitLabel = REPLY_SITS[situation] || sitLabel;
+  dirLabel = (REPLY_DIRS[situation] || {})[direction] || dirLabel;
+
   /* 사후 가드에 걸리면 “다시 쓰기 안내”를 붙여 한 번 더 받는다. 두 번 다 걸리면 AI_UNSAFE로 돌려보내고
      프론트가 안전한 기본 문장으로 폴백한다(지어낸 문장을 보내지 않는다). */
   const REPLY_ATTEMPTS = 2;
@@ -434,7 +447,7 @@ async function replyHelper(request, env) {
           temperature: attempt === 0 ? 0.55 : 0.4,
           max_tokens: 350,
           messages: [
-            { role: 'system', content: buildReplySystemPrompt({ sit: situation, dir: direction, sitLabel, dirLabel, toneLabel, tone, auto, honorific, memo, intents, retryNote }) },
+            { role: 'system', content: buildReplySystemPrompt({ sit: situation, dir: direction, sitLabel, dirLabel, toneLabel, tone, auto: effectiveAuto, honorific, memo, intents, retryNote }) },
             { role: 'user', content: buildReplyUserPrompt({ memo, sitLabel, dirLabel, toneLabel, hasName, honorific }) },
           ],
         }),
@@ -457,7 +470,7 @@ async function replyHelper(request, env) {
     reply = cleanReply(raw);
     if (!reply) { violation = 'EMPTY'; retryNote = '답장 본문이 비어 있었습니다. 한국어 답장 본문 하나만 다시 쓰세요.'; continue; }
     /* 프롬프트를 무시하고 지어낸 사유·확정·학원 규정 단정이 남으면 다시 쓰거나, 끝내 남으면 응답을 버린다 */
-    violation = replyViolation(reply, { sit: situation, dir: direction, memo, auto, honorific, intents });
+    violation = replyViolation(reply, { sit: situation, dir: direction, memo, auto: effectiveAuto, honorific, intents });
     if (!violation) break;
     console.warn('[reply] guard violation', (attempt + 1) + '/' + REPLY_ATTEMPTS, violation);
     retryNote = replyRetryNote(violation);
@@ -501,15 +514,22 @@ function replyHonorificRule(honorific) {
 }
 function replyIntents(memo) {
   const m = String(memo || '');
+  /* 발표회 영상·사진 비공개/삭제 요청 — "발표회 영상이 공개로 올라갔는데 비공개로 바꿔 주세요" */
+  const mediaPrivate = /(?:발표회|연주회|영상|동영상|사진|유튜브|인스타|블로그|게시물|업로드)[^\n]{0,20}(?:비공개|삭제|지워|내려|가려|올리지|공개하지|지우)|비공개[^\n]{0,8}(?:로|해|바꿔|바꾸|부탁|요청)/.test(m);
+  const timeWord = /\d{1,2}\s*시|(?:수업|레슨)\s*(?:시간|날짜|요일)|(?:시간|요일|날짜|일정)\s*(?:을|를|은|는|이|가)?\s*(?:변경|바꿀|바꿔|바꾸|조정|옮)/.test(m);
+  const timeChangeRaw = /\d{1,2}\s*시[^\n]{0,14}\d{1,2}\s*시|(?:시간|시각|요일|날짜|일정)[^\n]{0,10}(?:변경|바꿀|바꿔|바꾸|조정|옮길|옮겨|앞당|늦춰|늦출|미룰|미뤄|당겨)|(?:변경|바꿀|바꿔|바꾸|조정|옮길|옮겨)[^\n]{0,12}(?:가능할까|가능한가|가능해|될까요|되나요|해\s*주|주실\s*수|주세요)|\d{1,2}\s*시[^\n]{0,6}(?:로|에)[^\n]{0,8}(?:변경|바꿔|바꿀|조정|옮겨|옮길|당겨|미뤄|늦춰)/.test(m);
   return {
-    /* 시간·날짜·요일 변경/조정 문의 — "수요일 4시를 5시로 변경 가능할까요?", "확인 전에는 시간을 바꾸지 말아 주세요" */
-    timeChange: /\d{1,2}\s*시[^\n]{0,14}\d{1,2}\s*시|(?:시간|시각|요일|날짜|일정)[^\n]{0,10}(?:변경|바꿀|바꿔|바꾸|조정|옮길|옮겨|앞당|늦춰|늦출|미룰|미뤄|당겨)|(?:변경|바꿀|바꿔|바꾸|조정|옮길|옮겨)[^\n]{0,12}(?:가능할까|가능한가|가능해|될까요|되나요|해\s*주|주실\s*수|주세요)|\d{1,2}\s*시[^\n]{0,6}(?:로|에)[^\n]{0,8}(?:변경|바꿔|바꿀|조정|옮겨|옮길|당겨|미뤄|늦춰)/.test(m),
+    /* 시간·날짜·요일 변경/조정 문의 — "수요일 4시를 5시로 변경 가능할까요?", "확인 전에는 시간을 바꾸지 말아 주세요"
+       단, 영상·사진 비공개 요청의 "비공개로 바꿔 주실 수 있나요"는 수업 시간 변경으로 보지 않는다 */
+    timeChange: timeChangeRaw && !(mediaPrivate && !timeWord),
     /* 학부모가 이미 입금·납부했다고 말한 경우 — "어제 입금했는데 미납 문자가 왔어요" */
     paymentClaim: /(?:입금|송금|이체|납부|결제)\s*(?:했|했습니다|해\s*두|해\s*놨|해놨|완료|했어요|했는데)|(?:어제|오늘|방금|아까|지난번|이미|다)\s*(?:입금|송금|이체|결제|납부)|(?:수강료|레슨비|학원비|교습비)[^\n]{0,8}(?:보냈|냈는데|냈어요|냈어|넣었)|미납[^\n]{0,6}(?:문자|연락|안내|알림|카톡)[^\n]{0,6}(?:왔|받|왔어|왔는데)/.test(m),
     /* 하원 대리 픽업 — "다른 엄마가 대신 아이를 데리러 갈게요" */
     pickup: /데리러|픽업|하원|모셔|대신\s*(?:와|오|가|데리|맡)|다른\s*(?:분|엄마|아빠|사람)[^\n]{0,10}(?:와|오|가|데리)/.test(m),
     /* 콩쿠르·발표회 참가 취소 — "콩쿠르에 참가하지 않기로 했어요" */
     eventWithdraw: /(?:콩쿠르|콩쿨|발표회|경연|대회|무대|연주회)[^\n]{0,16}(?:참가하지\s*않|참가\s*안|참가\s*취소|불참|나가지\s*않|빼기로|빼고\s*싶|취소할)/.test(m),
+    /* 발표회 영상·사진 비공개/삭제 요청 */
+    mediaPrivate: mediaPrivate,
     /* 환불 문의 */
     refund: /환불/.test(m),
   };
@@ -526,8 +546,14 @@ const REPLY_SCHEDULE_CONFIRM_RES = [
 const REPLY_PAYMENT_FACT_RE = /(?:아직\s*)?(?:미납|미입금|납부되지\s*않|입금되지\s*않|입금\s*(?:내역이\s*)?(?:없|확인되지\s*않|되지\s*않)|결제되지\s*않|납부\s*전|연체)/;
 /* 확인 없이 보강·변경·조정을 약속하는 문장 */
 const REPLY_PROMISE_RE = /(?:보강|변경|조정)[^.!?\n]{0,8}(?:해\s*드리겠|해\s*드릴게요|잡아\s*드리겠|가능합니다|가능해요|확정)/;
+/* 일정·안내 요청 답장에 끼어들면 안 되는, 요청과 무관한 수업 이야기(진도·곡 완성도·연습)와 수강료 이야기 */
+const REPLY_OFFTOPIC_LESSON = ['진도', '완성도', '연습', '숙제', '악보', '곡', '레퍼토리', '교재'];
+const REPLY_OFFTOPIC_BILLING = ['미납', '미입금', '연체', '수강료', '레슨비', '교습비', '학원비'];
+const REPLY_OFFTOPIC_BILLING_OK = ['수강료', '레슨비', '교습비', '학원비'];   // 입금 확인 요청에는 수강료·레슨비 언급이 자연스러움
 
 function replyRetryNote(reason) {
+  const off = /^OFFTOPIC:(.+)$/.exec(String(reason || ''));
+  if (off) return '학부모가 묻지 않은 "' + off[1] + '" 이야기를 넣지 마세요. 메시지에 적힌 요청(일정 변경·입금 확인·픽업·참가 취소·환불)에만 답하는 문장으로 다시 쓰세요.';
   const map = {
     SCHEDULE_CONFIRM: '시간·일정 변경을 확정하는 표현("조정하겠습니다", "그때 뵙겠습니다", "5시에 가능합니다" 등)을 쓰지 말고, "일정을 확인한 뒤 다시 안내드리겠습니다"는 뜻으로만 다시 쓰세요.',
     PAYMENT_CLAIM_DENIED: '학부모가 이미 입금·납부했다고 했으니 "미납입니다", "입금되지 않았습니다"라고 단정하지 말고, "입금 내역을 확인한 뒤 안내드리겠습니다"로 다시 쓰세요.',
@@ -548,11 +574,13 @@ function replyViolation(text, { sit, dir, memo, auto, honorific, intents }) {
     if (/(원칙상|원칙적으로|규정상|규정에\s*따라|규정에\s*의하면)[^.!?\n]{0,24}(불가|어렵|안\s*되|않|없)/.test(t)) return 'RULE_CLAIM';
     if (/보강[^.!?\n]{0,16}(불가능|어렵|안\s*됩|되지\s*않|힘들)/.test(t)) return 'ABSENCE_CLAIM';
   }
-  /* 일정 변경·보강·안내 요청: 확인 전에 시간을 확정하거나 보강을 약속하지 않는다 */
-  if (mi.timeChange || sit === 'notice' || (sit === 'absence' && (dir === 'check' || auto))) {
+  /* 일정 변경·보강·안내 요청: 확인 전에 시간을 확정하거나 보강을 약속하지 않는다.
+     단, 영상·사진 비공개 요청(mediaPrivate)만 있는 경우에는 "비공개로 바꿔 드리겠습니다" 같은 확인 답변이 막히지 않게 제외 */
+  const scheduleGuardOn = mi.timeChange || (sit === 'notice' && !mi.mediaPrivate) || (sit === 'absence' && (dir === 'check' || auto));
+  if (scheduleGuardOn) {
     for (const re of REPLY_SCHEDULE_CONFIRM_RES) { if (re.test(t)) return 'SCHEDULE_CONFIRM'; }
   }
-  if ((sit === 'notice' || (sit === 'absence' && dir === 'check')) && REPLY_PROMISE_RE.test(t)) return 'SCHEDULE_CONFIRM';
+  if ((mi.timeChange || (sit === 'notice' && !mi.mediaPrivate) || (sit === 'absence' && dir === 'check')) && REPLY_PROMISE_RE.test(t)) return 'SCHEDULE_CONFIRM';
   /* 학부모가 입금했다고 했으면 미납으로 단정하지 않는다 */
   if (mi.paymentClaim && REPLY_PAYMENT_FACT_RE.test(t)) return 'PAYMENT_CLAIM_DENIED';
   /* 하원 대리 픽업을 결석으로 오독하지 않는다 — 픽업 확인·안전 안내를 직접 다룬다 */
@@ -566,6 +594,17 @@ function replyViolation(text, { sit, dir, memo, auto, honorific, intents }) {
   if (mi.refund) {
     if (/환불[^.!?\n]{0,12}(?:됩니다|가능합니다|가능해요|돌려\s*드리|해\s*드리|해\s*드려요|처리해|확정)/.test(t)) return 'REFUND_PROMISED';
     if (/\d[\d,]*\s*(?:원|만\s*원)/.test(t) && !/\d[\d,]*\s*(?:원|만\s*원)/.test(m)) return 'REFUND_AMOUNT_FABRICATED';
+  }
+  /* 일정·안내 요청(시간 변경·입금 확인·픽업·참가 취소·영상 비공개·결석/보강 확인) 답장에는 요청과 무관한
+     미납·진도·곡 완성도·연습 이야기가 끼어들지 않게 한다 — 메시지에 실제로 적힌 말이면 허용 */
+  if (mi.timeChange || mi.paymentClaim || mi.pickup || mi.eventWithdraw || mi.mediaPrivate || sit === 'notice' || (sit === 'absence' && (dir === 'check' || auto))) {
+    for (const w of REPLY_OFFTOPIC_LESSON) {
+      if (t.includes(w) && !m.includes(w)) return 'OFFTOPIC:' + w;
+    }
+    for (const w of REPLY_OFFTOPIC_BILLING) {
+      if (mi.paymentClaim && REPLY_OFFTOPIC_BILLING_OK.includes(w)) continue;
+      if (t.includes(w) && !m.includes(w)) return 'OFFTOPIC:' + w;
+    }
   }
   for (const w of REPLY_CAUSE_WORDS) {
     if (t.includes(w) && !m.includes(w)) return 'INVENTED:' + w;
@@ -619,6 +658,12 @@ function buildReplySystemPrompt({ sit, dir, sitLabel, dirLabel, toneLabel, tone,
   }
   if (mi.eventWithdraw) {
     lines.push('   - [참가 취소 안내] 콩쿠르·발표회 등에 참가하지 않기로 했다는 연락입니다. 접수 내용을 확인했다고 답하고, 참가비·미납·환불·금액 여부를 절대 지어내거나 단정하지 마세요. 불참을 아쉬워하는 짧은 인사 정도는 괜찮습니다.');
+  }
+  if (mi.mediaPrivate) {
+    lines.push('   - [영상·사진 비공개 요청] 발표회 영상·사진을 비공개로 돌리거나 내려 달라는 요청입니다. 요청을 확인했고 확인한 뒤 비공개 처리하겠다는 뜻으로만 답하고, 영상 편수·공개 시점·진도·연습 이야기를 지어내지 마세요.');
+  }
+  if (sit === 'notice' || sit === 'absence' || mi.timeChange || mi.paymentClaim || mi.pickup || mi.eventWithdraw || mi.mediaPrivate) {
+    lines.push('   - 학부모가 묻지 않은 미납·수강료(입금 확인 요청 제외)·진도·곡 완성도·연습·숙제·교재 이야기를 절대 넣지 마세요. 학부모 메시지에 적힌 요청 하나에만 답하세요.');
   }
   if (mi.refund) {
     lines.push('   - [환불 문의] 환불 가능 여부·금액·시점을 절대 단정하거나 약속하지 마세요("환불됩니다", "환불해 드리겠습니다" ✗). "정해진 기준을 확인한 뒤 안내드리겠습니다"는 태도로만 답하고, 금액을 지어내지 마세요.');
@@ -886,6 +931,7 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
     '1-11. 메모에 적힌 지시의 방향을 절대 뒤집지 마세요. "왼발은 쉬고 오른발로만 페달 연습"이라고 했으면 왼발은 쉬고 오른발로만 연습하는 것이므로, "왼발도 함께 연습해 보세요"처럼 반대 방향 지시를 쓰지 마세요. 피아노 페달은 오른발로 밟는 것이고, 메모에 적힌 손·발·손가락 번호·왼손/오른손의 방향을 임의로 바꾸거나 양손·양발로 고치지 마세요.',
     '1-12. 메모에 적힌 실수·문제점을 연습 과제나 장점으로 바꾸지 마세요. "손가락 번호를 자주 바꿔 침"을 "바꾸는 연습도 함께 하고 있습니다"처럼 연습 내용으로 쓰거나, "바꿔 보세요" 하고 권하지 마세요.',
     '1-13. 메모의 문제·약점을 반대 의미의 긍정·완료로 뒤집지 마세요. "빠르게 치면 왼손이 오른손보다 먼저 나옴"을 "양손 첫 음을 맞추는 데 어려움이 없어요"·"잘 맞춰요"처럼 쓰지 말고, 왼손이 먼저 나오는 문제를 그대로 담은 뒤 고칠 방향만 부드럽게 쓰세요. "쉬고", "먼저 나옴", "자주 바꿔 침" 같은 문제·방향 표현의 의미를 그대로 보존하세요.',
+    '1-14. 메모에 없는 다음 주·앞으로의 연습량 증가 약속이나 계획을 지어내지 마세요. 예를 들어 메모에 "연습량을 하루 5분으로 줄였다"만 있으면 그 사실만 담백하게 쓰고, "다음 주에는 하루 10분으로 늘려 보세요", "매일 연습 시간을 늘려 보면 좋겠어요"처럼 선생님이 계획하지 않은 목표치·증가 약속을 덧붙이지 마세요. 연습 방향은 메모에 적힌 범위 안에서만 쓰고, 없으면 "레슨에서 함께 살펴보겠습니다" 수준으로만 쓰세요.',
     '2. 메모의 문구를 그대로 옮기지 말고, 선생님이 그 아이를 직접 가르치며 쓴 듣기 좋은 문장으로 자연스럽게 풀어 쓰세요. 번역체·중복·어순이 꼬인 어색한 문장 없이 매끄러운 한국어로 다듬으세요.',
     '3. 부족한 점·교정이 필요한 점은 아이를 낙인찍는 말(성격, 재능 없음, ADHD 같은 표현) 없이, 앞으로 함께 연습할 방향으로 부드럽게 표현하세요.',
     '4. 학생을 부를 때는 반드시 "[학생1]", "[학생2]" 같은 토큰만 쓰세요. 실제 이름을 지어내지 말고, 토큰 뒤에는 받침에 맞는 조사를 자연스럽게 붙여도 됩니다(예: "[학생1]은", "[학생1]이", "[학생1]의"). 토큰은 그 학생의 id와 같은 번호를 쓰세요.',
@@ -1037,6 +1083,10 @@ function batchPedalFootReversed(text, notes) {
   }
   return false;
 }
+/* 메모에 없는 다음 주 연습량 증가 약속·계획 날조 금지 — "하루 5분으로 줄였다"만 있는데 "다음 주에는 늘려 보세요"를 덧붙이면 차단 */
+const BATCH_PRACTICE_INCREASE_RE = /(?:늘려|늘리|늘려\s*보|증가|올려)|(?:연습량|연습\s*시간|연습분|연습\s*양)[^.!?\n]{0,14}(?:늘려|늘리|증가|올려|늘어)/;
+const BATCH_PRACTICE_FUTURE_PLAN_RE = /(?:다음\s*(?:주|달|학기|번)|앞으로)[^.!?\n]{0,20}(?:연습|분씩|분으로|분간|시간씩|늘려|늘리|증가|올려)/;
+const BATCH_PRACTICE_MEMO_PLAN_RE = /(?:늘려|늘리|늘려가|증가|올려|다음\s*(?:주|달|학기)|앞으로|매일|계획|예정|목표)/;
 /* 자주 바꿔 침 같은 실수를 '바꾸는 연습'으로 뒤집기 금지 */
 const BATCH_MISTAKE_RE = /(?:자주|자꾸|계속|맨날|매번)\s*(?:바꿔|바꾸|바꿈|틀|놓|밀|흔들|엉키|꼬이|가산)|(?:먼저|빨리)\s*(?:나오|나옴|나와|나온|나올)|밀리|밀림|먼저\s*(?:치|쳐|침|친)|앞서|어긋남|안\s*맞/;
 const BATCH_MISTAKE_AS_PRACTICE_RE = /바꾸는\s*연습|바꿔\s*보는\s*연습|바꾸도록\s*연습|바꿔\s*가며|연습[^.!?\n]{0,10}바꾸|바꾸는\s*것을\s*연습/;
@@ -1115,6 +1165,8 @@ function batchViolations(text, notes, honorific) {
   if (batchPedalFootReversed(t, n)) v.push('REVERSED_PEDAL_FOOT');
   if (BATCH_MISTAKE_RE.test(n) && BATCH_MISTAKE_AS_PRACTICE_RE.test(t)) v.push('MISTAKE_AS_PRACTICE');
   if (BATCH_MISTAKE_RE.test(n) && BATCH_REVERSED_PROBLEM_RE.test(t)) v.push('REVERSED_PROBLEM');
+  // 메모에 없는 다음 주 연습량 증가 약속·계획 날조 금지
+  if (!BATCH_PRACTICE_MEMO_PLAN_RE.test(n) && (BATCH_PRACTICE_INCREASE_RE.test(t) || BATCH_PRACTICE_FUTURE_PLAN_RE.test(t))) v.push('PRACTICE_PROMISE');
   return v;
 }
 /* 위반이 하나라도 있으면 첫 번째 사유를, 없으면 빈 문자열을 돌려준다 */
@@ -1138,6 +1190,7 @@ function buildBatchRetryNote(violations) {
     REVERSED_PEDAL_FOOT: '"왼발은 쉬고 오른발로만 페달 연습"이라고 했으므로 왼발·양발을 함께 연습한다는 표현을 쓰지 말고, 오른발로만 페달한다는 방향을 그대로 쓰세요.',
     MISTAKE_AS_PRACTICE: '"손가락 번호를 자주 바꿔 침" 같은 실수를 "바꾸는 연습도 함께"처럼 연습 내용으로 뒤집지 말고, 문제를 그대로 적은 뒤 고치기 위한 방향으로 부드럽게 쓰세요.',
     REVERSED_PROBLEM: '메모의 문제(예: "빠르게 치면 왼손이 오른손보다 먼저 나옴")를 "어려움이 없어요", "잘 맞춰요"처럼 반대 의미로 뒤집지 말고, 그 문제를 그대로 담아 연습 방향으로 부드럽게 쓰세요.',
+    PRACTICE_PROMISE: '메모에 적혀 있지 않은 다음 주 연습량 증가 약속·계획("다음 주에는 하루 10분으로 늘려 보세요" 등)을 덧붙이지 마세요. 메모에 적힌 연습량과 사실만 담백하게 쓰세요.',
   };
   const byId = new Map();
   for (const v of violations) {

@@ -292,6 +292,8 @@
   .br-more{display:block;flex:1 1 100%;text-align:center;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .br-more:hover{color:var(--ink-2)}
   .br-lock-note{margin:12px auto 0 !important;font-size:11.6px !important;color:var(--muted) !important;line-height:1.6 !important}
+  .br-upsell-kicker{margin:0 !important;font-family:var(--font-latin);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep) !important;font-weight:600}
+  .br-upsell h2{margin-top:8px !important}
 
   .br-res-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
   .br-res-foot .btn{min-width:200px}
@@ -453,6 +455,22 @@
         <p class="br-lock-note">이미 이용권 코드를 받으셨다면 결제 화면의 ‘이용권 코드로 Pro 복원’에서 코드를 넣어 주세요. Pro가 적용되면 이 화면에서 ‘다시 만들기’를 한 번 더 누르면 돼요.</p>
       </div>
 
+      <!-- ── 무료 3명 생성 직후 → 나머지 학생 결제 유도 ─────── -->
+      <div class="locked-card br-upsell" id="brUpsell" hidden>
+        <p class="br-upsell-kicker">LessonCard Pro</p>
+        <h2 id="brUpsellTitle">나머지 학생도 한 번에 만들기</h2>
+        <p id="brUpsellLede">학생이 더 있다면 <b>Pro 이용권</b>으로 원생 30명 학기말 평가를 한 번에 일괄 생성하고 전체 복사할 수 있어요.</p>
+        <div class="locked-price" id="brUpsellPrice">
+          <span class="lp-name">레슨카드 Pro 1개월 이용권 · 오픈 특가</span>
+          <span class="lp-num"><s>6,900원</s> 4,900원</span>
+          <span class="lp-note">2026년 12월 31일까지 오픈 특가 · 자동 결제 없이 기간이 끝나면 무료로 돌아가요</span>
+        </div>
+        <div class="locked-actions">
+          <a class="btn btn-primary btn-lg" id="brUpsellGo" href="index.html?checkout=monthly&src=batch_report_upsell">1개월 4,900원 결제하기</a>
+          <a class="br-more" id="brUpsellPlans" href="index.html?open=pro&src=batch_report_upsell">가격표 · 다른 플랜 보기 →</a>
+        </div>
+      </div>
+
       <div class="br-res-foot">
         <button class="btn btn-primary" id="brCopyAllBottom" type="button">전체 복사</button>
         <p class="br-foot-note">문구는 언제든 다시 만들 수 있어요. 마음에 안 드는 부분은 붙여넣은 뒤 살짝 고쳐 보내셔도 좋아요.</p>
@@ -540,6 +558,9 @@
   var lockPriceEl = document.getElementById('brLockPrice');
   var goProEl = document.getElementById('brGoPro');
   var morePlansEl = document.getElementById('brMorePlans');
+  var upsellEl = document.getElementById('brUpsell');
+  var upsellGoEl = document.getElementById('brUpsellGo');
+  var upsellPlansEl = document.getElementById('brUpsellPlans');
   var resCountEl = document.getElementById('brResCount');
   var resMetaEl = document.getElementById('brResMeta');
   var copyAllTop = document.getElementById('brCopyAllTop');
@@ -822,22 +843,25 @@
     return out;
   }
 
+  /* 음악 용어·일반 명사와 겹치는 이름 조각은 가리지 않는다.
+     예: 명단에 '선율' 학생이 있고 다른 학생 메모에 '선율이 들림'이 쓰이면,
+     '선율'을 [학생] 토큰으로 바꿨다가 그 학생 이름으로 복원되는 사고가 난다. */
+  var BR_MUSIC_TERMS = ['선율', '리듬', '강약', '페달', '화음', '박자', '가락', '멜로디', '악보', '계이름', '음정', '화성', '템포', '셈여림', '스타카토', '레가토', '프레이즈', '아르페지오', '스케일', '옥타브', '반주', '왼손', '오른손', '양손', '손목', '손가락', '건반', '연습', '숙제', '레슨', '수업', '피아노', '음악', '표현', '완성도', '진도', '테크닉', '이음줄', '붙임줄', '임시표', '조표'];
+  function isCommonMusicTerm(v) { return BR_MUSIC_TERMS.indexOf(v) >= 0; }
+
   function buildPayloads(targets, all) {
-    var pairs = [];
-    all.forEach(function (st, i) {
-      nameVariants(st.name).forEach(function (v) { pairs.push({ v: v, token: '[학생' + (i + 1) + ']', idx: i }); });
-    });
-    pairs.sort(function (a, b) { return b.v.length - a.v.length; });
+    /* 2026-12-29 수정 — 이름은 '그 원생 본인의 메모' 안에서만, 본인 이름 조각만 [학생id]로 가린다.
+       · 다른 학생 이름 조각은 치환하지 않는다(문맥 없이 다른 학생 메모의 일반 음악 용어를 가로채는 것을 막기 위해)
+       · 음악 용어와 같은 이름 조각(예: '선율')은 가리지 않는다 */
     return targets.map(function (st) {
       var idx = all.indexOf(st);
       var id = idx + 1;
       var notes = String(st.notes || '').slice(0, 300);
       var masked = notes;
       if (masked) {
-        pairs.forEach(function (p) {
-          if (!p.v) return;
-          var token = (p.idx === idx) ? ('[학생' + id + ']') : '[학생]';
-          masked = masked.replace(new RegExp(escapeRe(p.v), 'g'), token);
+        nameVariants(st.name).forEach(function (v) {
+          if (!v || v.length < 2 || isCommonMusicTerm(v)) return;
+          masked = masked.replace(new RegExp(escapeRe(v), 'g'), '[학생' + id + ']');
         });
       }
       return { id: id, name: st.name, notes: notes, masked: masked };
@@ -1304,8 +1328,12 @@
         if (morePlansEl) morePlansEl.hidden = false;
       }
       lockEl.hidden = false;
+      if (upsellEl) upsellEl.hidden = true;
     } else {
       lockEl.hidden = true;
+      /* 무료로 3명까지 만들어진 직후에는 결과 바로 아래에 Pro 결제 유도 카드를 보여 준다(이미 Pro면 숨김) */
+      if (upsellEl) upsellEl.hidden = !(results.length && !pro);
+      if (results.length && !pro) trackEvent('batch_report_upsell_view', { count: results.length });
     }
 
     resultsEl.hidden = false;
@@ -1544,6 +1572,16 @@
   if (morePlansEl) {
     morePlansEl.addEventListener('click', function () {
       trackEvent('pro_link_click', { source: 'batch_report', context: 'locked_students_more' });
+    });
+  }
+  if (upsellGoEl) {
+    upsellGoEl.addEventListener('click', function () {
+      trackEvent('pro_link_click', { source: 'batch_report', context: 'upsell_after_free' });
+    });
+  }
+  if (upsellPlansEl) {
+    upsellPlansEl.addEventListener('click', function () {
+      trackEvent('pro_link_click', { source: 'batch_report', context: 'upsell_after_free_plans' });
     });
   }
 
