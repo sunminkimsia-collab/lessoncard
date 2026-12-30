@@ -161,7 +161,7 @@
   .btn-upgrade{height:34px;padding:0 14px;font-size:12.5px;border-radius:2px;background:var(--ink);color:#FBF4E7;border:1px solid var(--ink)}
   .btn-upgrade:hover{background:#2C2721;box-shadow:0 0 0 3px rgba(169,131,90,.18)}
 
-  /* ── 상단 오픈 특가 배너 ─────────────────────────────────── */
+  /* ── 상단 특가 배너 ─────────────────────────────────────── */
   .sale-banner{
     position:relative;z-index:2;
     display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;
@@ -1683,6 +1683,245 @@
   }
 </style>
 <link rel="stylesheet" href="recital-theme.css?v=20261228">
+<style>
+  /* ══════════════════════════════════════════════════════════
+     2026-12-30 · 최종 UX 개편
+     첫 화면 3단(히어로 → PRO 월간 리포트 → 작업 화면) · 전체 메뉴 · 기능별 사용법
+     ══════════════════════════════════════════════════════════ */
+
+  /* 1) 상단 헤더 — 전체 메뉴 드롭다운 (과밀한 탭 줄 정리) */
+  .workspace{scroll-margin-top:76px}
+  .topbar{height:64px;padding:0 clamp(16px,3.4vw,36px);flex-wrap:nowrap;gap:10px;row-gap:0}
+  .topbar .brand{flex:none}
+  .topbar .topbar-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex:none}
+  .menu-wrap{position:relative;flex:none}
+  .btn-menu{
+    display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;
+    border:1px solid rgba(20,33,61,.2);border-radius:0;background:#fff;
+    font-family:var(--ph-sans);font-size:13px;font-weight:500;letter-spacing:-.01em;color:var(--ph-navy);cursor:pointer;
+  }
+  .btn-menu:hover{border-color:var(--ph-gold);color:var(--ph-gold-deep)}
+  .btn-menu:focus-visible{outline:2px solid var(--ph-gold);outline-offset:2px}
+  .btn-menu[aria-expanded="true"]{background:var(--ph-navy);border-color:var(--ph-navy);color:#FAF8F3}
+  .btn-menu .menu-caret{flex:none;transition:transform .16s ease}
+  .btn-menu[aria-expanded="true"] .menu-caret{transform:rotate(180deg)}
+  .topbar .site-tabs{
+    display:none;position:absolute;top:calc(100% + 10px);left:0;z-index:60;
+    min-width:280px;padding:8px;background:#FFFDF9;
+    border:1px solid var(--ph-gold-line);border-bottom:0;
+    box-shadow:0 26px 48px -24px rgba(20,33,61,.45);
+  }
+  .topbar .site-tabs::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ph-gold-line)}
+  .topbar .site-tabs.is-open{display:block}
+  .topbar .site-tabs-in{
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:0;margin:0;padding:0;width:auto;min-width:0;max-width:none;
+  }
+  .topbar .site-tab{
+    display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;height:auto;
+    padding:11px 12px;border:0;border-bottom:1px solid rgba(20,33,61,.07);border-radius:0;
+    background:none !important;box-shadow:none !important;text-align:left;
+    font-family:var(--ph-sans);font-size:13.4px;font-weight:400;letter-spacing:-.01em;color:#2A3244;line-height:1.35;
+  }
+  .topbar .site-tab:hover{background:#F4EFE6 !important;color:var(--ph-navy)}
+  .topbar .site-tab.is-on{font-weight:700;color:var(--ph-navy)}
+  .topbar .site-tab.is-on::after{display:none}
+  .topbar .site-tab .st-note{margin-left:auto;font-size:10.6px;font-weight:400;color:var(--ph-gold-deep);white-space:nowrap}
+  .topbar .site-tab.site-tab-guide{border-bottom:0;color:var(--ph-gold-deep);font-weight:600}
+  .topbar .site-tab.site-tab-guide:hover{color:var(--ph-navy)}
+
+  /* 2) 히어로 — 무료 시작 버튼 2개 · 보조 문구 · 눈에 띄는 사용법 버튼 */
+  .recital-hero .rh-free{
+    margin:16px 0 0;font-family:var(--ph-sans);font-size:12.8px;font-weight:300;
+    letter-spacing:-.01em;color:#7B7F89;
+  }
+  .recital-hero .rh-guide-row{margin:14px 0 0}
+  .recital-hero .rh-guide-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:44px;padding:0 22px;border:1px solid var(--ph-gold);border-radius:0;
+    background:rgba(176,141,87,.12);color:var(--ph-navy);
+    font-family:var(--ph-sans);font-size:13.6px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .recital-hero .rh-guide-btn:hover{background:var(--ph-navy);border-color:var(--ph-navy);color:#FAF8F3}
+  .recital-hero .rh-guide-btn:focus-visible{outline:2px solid var(--ph-gold);outline-offset:3px}
+
+  /* 3) PRO 핵심 가치 — 월간 성장 리포트 */
+  .pro-value{
+    position:relative;margin:0 8px clamp(26px,3vw,40px);
+    padding:clamp(28px,3.6vw,48px) clamp(16px,3.6vw,44px) clamp(26px,3.2vw,42px);
+    background:linear-gradient(180deg,#FFFDF9 0%,#F5EFE3 100%);
+    border:1px solid var(--ph-gold-line);
+    box-shadow:0 0 0 4px var(--ph-ivory),0 0 0 5px rgba(176,141,87,.24);
+    text-align:center;
+  }
+  .pro-value .pv-in{max-width:940px;margin:0 auto}
+  .pro-value .pv-kicker{
+    margin:0;font-family:var(--ph-sans);font-size:11px;font-weight:500;letter-spacing:.32em;text-indent:.32em;
+    text-transform:uppercase;color:var(--ph-gold);
+  }
+  .pro-value .pv-rule{display:block;width:34px;height:1px;margin:12px auto 0;background:var(--ph-gold);opacity:.85}
+  .pro-value h2{
+    margin:18px 0 12px;font-family:var(--ph-serif);font-weight:700;
+    font-size:clamp(22px,3vw,34px);line-height:1.34;letter-spacing:-.02em;color:var(--ph-navy);word-break:keep-all;
+  }
+  .pro-value h2 .pv-tag{
+    display:inline-block;vertical-align:middle;margin-left:6px;padding:4px 10px;
+    border:1px solid var(--ph-gold);background:var(--ph-navy);color:#EAD3A8;
+    font-family:var(--ph-sans);font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1;text-indent:.14em;
+  }
+  .pro-value .pv-lead{
+    margin:0 auto;font-family:var(--ph-serif);font-size:clamp(15.5px,1.9vw,20px);font-weight:700;
+    line-height:1.55;color:var(--ph-text);word-break:keep-all;
+  }
+  .pro-value .pv-sub{
+    margin:8px auto 0;max-width:640px;font-family:var(--ph-sans);font-size:clamp(12.8px,1.3vw,14.5px);
+    font-weight:300;line-height:1.75;color:var(--ph-muted);word-break:keep-all;
+  }
+  .pro-value .pv-body{
+    display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;
+    margin-top:clamp(20px,2.6vw,32px);text-align:left;
+  }
+  .pro-value .pv-shot{margin:0;display:flex;flex-direction:column;gap:8px}
+  .pro-value .pv-shot-frame{
+    border:1px solid var(--ph-gold-line);background:#fff;padding:7px;
+    box-shadow:0 22px 44px -30px rgba(20,33,61,.5);
+  }
+  .pro-value .pv-shot-frame img{display:block;width:100%;height:auto}
+  .pro-value .pv-caption{margin:0;font-family:var(--ph-sans);font-size:11.4px;line-height:1.55;color:var(--ph-muted);text-align:center}
+  .pro-value .pv-caption b{color:var(--ph-navy);font-weight:600}
+  .pro-value .pv-side{display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-width:0}
+  .pro-value .pv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .pro-value .pv-list li{position:relative;padding-left:18px;font-family:var(--ph-sans);font-size:13.2px;line-height:1.62;color:var(--ph-text);word-break:keep-all}
+  .pro-value .pv-list li::before{
+    content:"";position:absolute;left:2px;top:5px;width:5px;height:9px;
+    border:solid var(--ph-gold-deep);border-width:0 1.8px 1.8px 0;transform:rotate(40deg);
+  }
+  .pro-value .pv-btn{
+    display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;
+    background:var(--ph-navy);border:1px solid var(--ph-navy);color:#FAF8F3;text-decoration:none;
+    font-family:var(--ph-sans);font-size:14px;font-weight:600;letter-spacing:-.01em;
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .pro-value .pv-btn:hover{background:var(--ph-navy-deep);border-color:var(--ph-navy-deep);color:#FAF8F3}
+  .pro-value .pv-btn:focus-visible{outline:2px solid var(--ph-gold);outline-offset:3px}
+  .pro-value .pv-link{
+    font-family:var(--ph-sans);font-size:13.2px;font-weight:500;color:var(--ph-navy);
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(176,141,87,.7);
+  }
+  .pro-value .pv-link:hover{color:var(--ph-gold-deep)}
+  .pro-value .pv-link:focus-visible{outline:2px solid var(--ph-gold);outline-offset:3px}
+  .pro-value .pv-price{
+    width:100%;margin:2px 0 0;padding-top:11px;border-top:1px solid rgba(20,33,61,.1);
+    font-family:var(--ph-sans);font-size:12px;line-height:1.6;color:var(--ph-muted);
+  }
+  .pro-value .pv-price b{font-weight:600;color:var(--ph-gold-deep)}
+  .pro-value .pv-price button{
+    padding:0;border:0;background:none;font:inherit;color:var(--ph-navy);font-weight:600;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .pro-value .pv-price button:hover{color:var(--ph-gold-deep)}
+
+  /* 4) 선택사항 접어 두기 — 학원 로고 · 디자인 테마 */
+  .logo-field.is-collapsed{padding-bottom:11px;background:var(--surface-2)}
+  .logo-field.is-collapsed .logo-body{display:none}
+  .logo-field .logo-body{display:flex;flex-direction:column;gap:9px}
+  .logo-field .label-row .label-tools{display:inline-flex;align-items:center;gap:7px}
+  .theme-fold{display:flex;flex-direction:column;gap:9px}
+  .theme-fold-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .theme-fold-head .label{font-size:12.3px;font-weight:600;color:var(--ink-2)}
+  .theme-fold-head .opt{font-weight:400;color:var(--muted);font-size:11.4px;margin-left:2px}
+  .theme-fold.is-collapsed .theme-picker{display:none}
+
+  /* 5) 미리보기 버튼 — 문구 복사 라벨 · 공유하기 라벨 */
+  .actions .row{grid-template-columns:1fr 1fr}
+  .actions .btn{white-space:nowrap}
+  .actions .share-btn{width:100%;height:42px;font-size:12.8px;gap:7px}
+  .actions .actions-hint{margin:0;font-size:11.2px;line-height:1.55;color:var(--muted);text-align:center}
+
+  /* 6) 모바일 하단 바 — 카드를 시작하기 전에는 뜨지 않는다 */
+  @media (max-width:1000px){
+    body{padding-bottom:0}
+    body.has-card{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+    .mobile-bar{display:none}
+    body.has-card .mobile-bar{display:flex}
+    .mobile-bar #mobileCopyBtn{width:auto;flex:none;padding:0 12px;gap:5px;font-size:12.4px;font-weight:600}
+  }
+
+  /* 7) 기능별 쉬운 사용법 팝업 (아코디언 4개) */
+  .modal-card.guide-card{max-width:560px;padding:26px 24px 22px}
+  .guide-acc{display:flex;flex-direction:column;gap:8px;margin:0}
+  .gacc-item{border:1px solid var(--line);background:#FFFDF9}
+  .gacc-item.is-open{border-color:var(--ph-gold-line);background:linear-gradient(180deg,#FFFDF9 0%,#FBF6EC 100%)}
+  .gacc-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    padding:13px 14px;background:none;border:0;cursor:pointer;text-align:left;
+    font-family:var(--ph-serif);font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.35;color:var(--ink);
+  }
+  .gacc-btn:hover{color:var(--ph-navy)}
+  .gacc-btn:focus-visible{outline:2px solid var(--ph-gold);outline-offset:-2px}
+  .gacc-item.is-open .gacc-btn{color:var(--ph-navy)}
+  .gacc-caret{flex:none;color:var(--ph-gold-deep);transition:transform .16s ease}
+  .gacc-item.is-open .gacc-caret{transform:rotate(180deg)}
+  .gacc-panel{padding:0 14px 14px}
+  .gacc-panel[hidden]{display:none}
+  .gacc-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .gacc-steps li{display:flex;gap:9px;align-items:flex-start;font-size:12.6px;line-height:1.62;color:var(--ink-2);word-break:keep-all}
+  .gacc-steps .num{
+    flex:none;width:21px;height:21px;display:grid;place-items:center;margin-top:1px;
+    background:var(--gold-soft);border:1px solid var(--ph-gold-line);color:var(--gold-deep);
+    font-family:var(--font-latin);font-size:12.5px;font-weight:600;line-height:1;
+  }
+  .gacc-steps b{color:var(--ink);font-weight:700}
+  .gacc-steps em{font-style:normal;color:var(--gold-deep);font-weight:600}
+  .gacc-actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .gacc-actions .btn{height:42px;padding:0 18px;font-size:13px;border-radius:0}
+  .gacc-actions .btn-primary{background:var(--ph-navy);border-color:var(--ph-navy);color:#FAF8F3;box-shadow:none}
+  .gacc-actions .btn-primary:hover{background:var(--ph-navy-deep);border-color:var(--ph-navy-deep)}
+  .gacc-actions .btn-outline{background:transparent;border-color:var(--ph-navy);color:var(--ph-navy)}
+  .gacc-actions .btn-outline:hover{background:var(--ph-navy);color:#FAF8F3}
+  .gacc-note{margin:9px 0 0;font-size:11.4px;line-height:1.55;color:var(--muted)}
+  .guide-actions{margin-top:14px}
+
+  @media (max-width:980px){
+    .topbar{height:60px;padding:10px clamp(14px,3vw,24px);flex-wrap:nowrap;gap:10px}
+    .topbar .site-tabs{order:0;flex:none;overflow:visible;padding:8px;border-top:1px solid var(--ph-gold-line)}
+    .topbar .site-tabs-in{width:auto;min-width:0;gap:0}
+    .topbar .site-tab{font-size:13.2px;padding:11px 12px}
+    #lessonForm{scroll-margin-top:76px}
+  }
+  @media (max-width:760px){
+    .pro-value{margin:0 6px 22px;padding:26px 14px 24px;box-shadow:0 0 0 3px var(--ph-ivory),0 0 0 4px rgba(176,141,87,.24)}
+    .pro-value .pv-body{grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
+    .pro-value .pv-shot{max-width:272px;margin:0 auto;width:100%}
+    .pro-value .pv-side{align-items:center;text-align:center}
+    .pro-value .pv-list{text-align:left}
+    .pro-value .pv-btn{width:100%;max-width:300px}
+  }
+  @media (max-width:600px){
+    .topbar{padding:10px 12px;gap:8px}
+    .topbar .brand-name{font-size:18px}
+    .topbar .brand-sub{font-size:9px;letter-spacing:.18em}
+    .topbar .topbar-right{gap:10px}
+    .topbar .sync-chip{font-size:11.5px;padding:4px 0}
+    .topbar .sync-chip #syncChipText{max-width:64px}
+    .topbar .btn-upgrade{height:34px;padding:0 11px;font-size:11.5px}
+    .btn-menu{height:34px;padding:0 10px;font-size:12px;gap:6px}
+    .menu-wrap{position:static}
+    .topbar .site-tabs{top:calc(100% + 4px);left:12px;right:12px;min-width:0;max-width:none}
+    .topbar .site-tab{font-size:13px;padding:12px}
+    .recital-hero .rh-free{font-size:12px;margin-top:14px}
+    .recital-hero .rh-guide-btn{width:100%;max-width:300px;min-height:46px;font-size:13.2px}
+    .pro-value h2{font-size:clamp(21px,6.2vw,26px)}
+    .pro-value .pv-lead{font-size:15px}
+    .pro-value .pv-sub{font-size:12.6px}
+    .modal-card.guide-card{padding:20px 14px 16px}
+    .gacc-btn{font-size:14px;padding:12px;gap:8px}
+    .gacc-panel{padding:0 12px 12px}
+    .gacc-steps li{font-size:12.1px;line-height:1.58}
+    .gacc-actions .btn{width:100%;height:44px}
+  }
+</style>
 </head>
 <body>
 
@@ -1693,23 +1932,31 @@
       <span class="brand-sub">LessonCard</span>
     </span>
   </a>
-  <nav class="site-tabs" aria-label="레슨카드 · 학부모 답장 · 출석부 · 월간리포트 · 자료실">
-    <div class="site-tabs-in">
-      <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-label">레슨카드</span></a>
-      <a class="site-tab" href="counsel.html#reply-helper"><span class="st-label">학부모 답장</span></a>
-      <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span></a>
-      <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 리포트</span></a>
-      <a class="site-tab" href="resources.html"><span class="st-label">자료실</span></a>
-    </div>
-  </nav>
+  <div class="menu-wrap">
+    <button class="btn-menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteMenu">
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="none" aria-hidden="true"><path d="M1 1.5h12M1 5.5h12M1 9.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>전체 메뉴</span>
+      <svg class="menu-caret" width="9" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav class="site-tabs" id="siteMenu" aria-label="전체 메뉴">
+      <div class="site-tabs-in">
+        <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-label">레슨카드</span><span class="st-note">오늘의 레슨 기록</span></a>
+        <a class="site-tab" href="counsel.html#reply-helper"><span class="st-label">학부모 카톡 답장</span><span class="st-note">답장 도우미</span></a>
+        <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 성장 리포트</span><span class="st-note">PRO</span></a>
+        <a class="site-tab" href="batch-report.html"><span class="st-label">원생 30명 학기말 평가</span><span class="st-note">3명 무료</span></a>
+        <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span><span class="st-note">무료</span></a>
+        <a class="site-tab" href="resources.html"><span class="st-label">선생님 자료실</span></a>
+        <button class="site-tab site-tab-guide" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal">❓ 처음이세요? 쉬운 사용법 보기</button>
+      </div>
+    </nav>
+  </div>
   <div class="topbar-right">
     <button class="sync-chip" id="syncChip" type="button" aria-haspopup="dialog" aria-controls="authModal" aria-label="로그인해서 다른 기기와 이어 쓰기">
       <svg class="ico-off" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 13.5v-4M8.2 11.2 10 9.4l1.8 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <svg class="ico-on" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.2 15.2h8.3a3.1 3.1 0 0 0 .5-6.16A4.6 4.6 0 0 0 6.1 7.9a3.7 3.7 0 0 0 .1 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 11.5 9.3 13.4 12.9 9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="syncChipText">로그인 · 동기화</span>
     </button>
-    <button class="btn-guide btn-guide-icon" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal" aria-label="사용법 보기" title="사용법">사용법</button>
-    <button class="btn btn-upgrade" id="upgradeBtn" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">Pro · 4,900원</button>
+    <button class="btn btn-upgrade" id="upgradeBtn" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">Pro 요금제</button>
   </div>
 </header>
 
@@ -1719,18 +1966,15 @@
     <div class="rh-frame">
       <p class="rh-kicker">Piano Studio Worknote</p>
       <span class="rh-kicker-rule" aria-hidden="true"></span>
-      <h1 id="heroTitle">수업이 끝난 뒤의 10분,<br>훨씬 단정하게.</h1>
-      <p class="rh-lede">까다로운 학부모 카톡 답장부터 오늘의 레슨 기록, 한 달의 성장 리포트까지.<br>음악 스튜디오의 품격에 맞는 한 장으로 남깁니다.</p>
-      <div class="rh-cta" aria-label="바로 시작하기">
-        <a class="rh-btn rh-btn-primary" id="heroCardBtn" href="#lessonForm">레슨카드 만들기</a>
-        <a class="rh-btn rh-btn-ghost" href="counsel.html">카톡 답장 쓰기</a>
+      <h1 id="heroTitle">매일의 레슨 기록이 쌓이면<br>한 달의 성장 리포트가 완성돼요.</h1>
+      <p class="rh-lede">학부모님께 우리 아이가 얼마나 성장했는지 보여주세요.</p>
+      <div class="rh-cta" aria-label="무료로 바로 시작하기">
+        <a class="rh-btn rh-btn-primary" id="heroCardBtn" href="#lessonForm">오늘의 레슨카드 만들기</a>
+        <a class="rh-btn rh-btn-ghost" id="heroReplyBtn" href="counsel.html#reply-helper">학부모 카톡 답장 만들기</a>
       </div>
-      <div class="rh-meta">
-        <span>회원가입 없이 무료 시작</span>
-        <span class="rh-meta-dot" aria-hidden="true">·</span>
-        <button class="rh-meta-sale" id="saleBanner" type="button" aria-haspopup="dialog" aria-controls="upgradeModal">12월 31일까지 오픈 특가 · 1개월 4,900원</button>
-        <span class="rh-meta-dot" aria-hidden="true">·</span>
-        <button class="rh-guide-link hero-guide-link" type="button" data-guide-open>사용법 보기</button>
+      <p class="rh-free">회원가입 없이 무료로 시작하세요.</p>
+      <div class="rh-guide-row">
+        <button class="rh-guide-btn" type="button" data-guide-open>❓ 처음이세요? 쉬운 사용법 보기</button>
       </div>
     </div>
 
@@ -1753,6 +1997,35 @@
           <p class="rh-after">“어머님, 말씀 감사합니다. 아이가 많이 아파 걱정되시겠어요. 먼저 보강 가능한 시간대를 확인한 뒤 다시 안내드리겠습니다.”</p>
           <p class="rh-panel-foot">말투 선택 · 부드럽게 · 정중하게 · 단호하게</p>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRO 핵심 가치 · 월간 성장 리포트 ─────────────────────── -->
+  <section class="pro-value" id="proValue" aria-labelledby="proValueTitle">
+    <div class="pv-in">
+      <p class="pv-kicker">LessonCard Pro</p>
+      <span class="pv-rule" aria-hidden="true"></span>
+      <h2 id="proValueTitle"><span aria-hidden="true">📋</span> 한 달 동안 얼마나 달라졌을까요? <span class="pv-tag">PRO</span></h2>
+      <p class="pv-lead">원생이 30명인데, 월말마다 학부모님께 일일이 어떻게 피드백을 드리세요?</p>
+      <p class="pv-sub">매일 수업 후 짧게 남겨둔 기록으로 학생별 월간 성장 리포트를 만들어 보세요.</p>
+      <div class="pv-body">
+        <figure class="pv-shot">
+          <div class="pv-shot-frame">
+            <img src="files/monthly-report-sample-2026-12.png" width="1080" height="1350" loading="lazy" alt="월간 성장 리포트 예시 — 김민서의 12월 성장 리포트: 이번 달 배운 곡, 이번 달 잘한 부분, 아직 어려워하는 부분, 다음 달 지도 계획, 가정에서 도와주실 부분">
+          </div>
+          <figcaption class="pv-caption"><b>월간 성장 리포트</b> 실제 예시예요. 결제 전에도 미리 보실 수 있어요.</figcaption>
+        </figure>
+        <div class="pv-side">
+          <ul class="pv-list">
+            <li>한 달 동안 배운 곡과 잘한 점, 어려워하는 부분을 한눈에 정리</li>
+            <li>다음 달 지도 계획과 가정에서 도와주실 부분까지 자동으로</li>
+            <li>완성된 리포트는 <b>사진으로 저장</b>해 카카오톡으로 보내세요</li>
+          </ul>
+          <a class="pv-btn" href="monthly-report.html">월간 리포트 예시 보기</a>
+          <a class="pv-link" href="batch-report.html">원생 30명 학기말 평가 한 번에 만들기 <span aria-hidden="true">→</span></a>
+          <p class="pv-price">Pro 1개월 4,900원 · <b>2027년 1월 31일까지 겨울방학·새학기 준비 특가</b> · <button type="button" data-pro-open>요금제 보기</button></p>
+        </div>
       </div>
     </div>
   </section>
@@ -1828,19 +2101,24 @@
           </div>
         </div>
 
-        <div class="logo-field">
+        <div class="logo-field is-collapsed" id="logoBlock">
           <div class="label-row">
             <span class="label" id="logoLabel">학원 로고 <span class="opt">(선택)</span></span>
-            <span class="pro-mini" id="logoProBadge" title="학원 로고는 Pro 전용 기능이에요">Pro 전용</span>
+            <span class="label-tools">
+              <span class="pro-mini" id="logoProBadge" title="학원 로고는 Pro 전용 기능이에요">Pro 전용</span>
+              <button class="fold-toggle" id="logoFoldBtn" type="button" aria-expanded="false" aria-controls="logoBody"><span class="fold-caret" aria-hidden="true">▾</span><span id="logoFoldLabel">펼치기</span></button>
+            </span>
           </div>
-          <div class="logo-row">
-            <div class="logo-thumb" id="logoThumb" aria-hidden="true"><span>로고</span></div>
-            <div class="logo-info">
-              <p id="logoInfoText">PNG · JPG 파일을 올리면 테마에 맞춰 카드 상단에 함께 들어가요</p>
-              <div class="logo-actions">
-                <button class="btn btn-sm btn-outline" id="logoPick" type="button">로고 올리기</button>
-                <a class="btn btn-sm btn-ghost logo-make-link" id="logoMakerLink" href="logo-maker.html" title="학원명만 입력해 투명 배경 PNG 로고를 바로 만들어요">로고 만들기</a>
-                <button class="btn btn-sm btn-ghost" id="logoRemove" type="button" hidden>삭제</button>
+          <div class="logo-body" id="logoBody">
+            <div class="logo-row">
+              <div class="logo-thumb" id="logoThumb" aria-hidden="true"><span>로고</span></div>
+              <div class="logo-info">
+                <p id="logoInfoText">PNG · JPG 파일을 올리면 테마에 맞춰 카드 상단에 함께 들어가요</p>
+                <div class="logo-actions">
+                  <button class="btn btn-sm btn-outline" id="logoPick" type="button">로고 올리기</button>
+                  <a class="btn btn-sm btn-ghost logo-make-link" id="logoMakerLink" href="logo-maker.html" title="학원명만 입력해 투명 배경 PNG 로고를 바로 만들어요">로고 만들기</a>
+                  <button class="btn btn-sm btn-ghost" id="logoRemove" type="button" hidden>삭제</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2175,14 +2453,20 @@
         <span>고른 태그·미션으로 쓴 3문단을 그대로 다듬을 수 있어요</span>
       </p>
 
-      <div class="theme-picker">
-        <div class="theme-sets" id="themeSets" role="tablist" aria-label="카드 테마 분위기">
-          <button class="theme-set is-on" type="button" role="tab" data-set="clean" aria-selected="true" aria-controls="themeRow">Minimal</button>
-          <button class="theme-set" type="button" role="tab" data-set="cute" aria-selected="false" aria-controls="themeRow">Cute</button>
-          <button class="theme-set" type="button" role="tab" data-set="chic" aria-selected="false" aria-controls="themeRow">Classic</button>
+      <div class="theme-fold is-collapsed" id="themeBlock">
+        <div class="theme-fold-head">
+          <span class="label">🎨 디자인 테마 <span class="opt">(선택)</span></span>
+          <button class="fold-toggle" id="themeFoldBtn" type="button" aria-expanded="false" aria-controls="themeBody"><span class="fold-caret" aria-hidden="true">▾</span><span id="themeFoldLabel">펼치기</span></button>
         </div>
-        <div class="theme-row" id="themeRow" role="group" aria-label="카드 테마 선택"></div>
-        <div class="theme-row recital-row" id="recitalStyles" role="group" aria-label="연주회 팜플렛 스타일 선택" hidden></div>
+        <div class="theme-picker" id="themeBody">
+          <div class="theme-sets" id="themeSets" role="tablist" aria-label="카드 테마 분위기">
+            <button class="theme-set is-on" type="button" role="tab" data-set="clean" aria-selected="true" aria-controls="themeRow">Minimal</button>
+            <button class="theme-set" type="button" role="tab" data-set="cute" aria-selected="false" aria-controls="themeRow">Cute</button>
+            <button class="theme-set" type="button" role="tab" data-set="chic" aria-selected="false" aria-controls="themeRow">Classic</button>
+          </div>
+          <div class="theme-row" id="themeRow" role="group" aria-label="카드 테마 선택"></div>
+          <div class="theme-row recital-row" id="recitalStyles" role="group" aria-label="연주회 팜플렛 스타일 선택" hidden></div>
+        </div>
       </div>
 
       <div class="canvas-wrap">
@@ -2193,19 +2477,18 @@
         <div class="row">
           <button class="btn btn-primary" id="downloadBtn" type="button">
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9.4M6.4 9l3.6 3.6L13.6 9M4 15.6h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            PNG 저장
+            사진으로 저장
           </button>
-          <button class="btn btn-outline icon-only share-btn" id="shareBtn" type="button" aria-label="카드 공유하기" title="카드 공유하기">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3.6M6.6 6.8 10 3.4l3.4 3.4M4.2 11.4v3.4a2 2 0 0 0 2 2h7.6a2 2 0 0 0 2-2v-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button class="btn btn-outline icon-only" id="copyIconBtn" type="button" aria-label="카톡용 텍스트 복사" title="카톡용 텍스트 복사">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="6.4" width="8.4" height="9.6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12.6 4.2H6.2a2 2 0 0 0-2 2v7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <button class="btn btn-outline" id="copyBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.4 5.6A2.2 2.2 0 0 1 5.6 3.4h8.8a2.2 2.2 0 0 1 2.2 2.2v8.8a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2V5.6Z" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 8.6h6.4M6.8 11.6h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            문구 복사
           </button>
         </div>
-        <button class="btn btn-outline" id="copyBtn" type="button">
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.4 5.6A2.2 2.2 0 0 1 5.6 3.4h8.8a2.2 2.2 0 0 1 2.2 2.2v8.8a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2V5.6Z" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 8.6h6.4M6.8 11.6h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          카톡용 텍스트 복사
+        <button class="btn btn-outline share-btn" id="shareBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3.6M6.6 6.8 10 3.4l3.4 3.4M4.2 11.4v3.4a2 2 0 0 0 2 2h7.6a2 2 0 0 0 2-2v-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          카카오톡·다른 앱으로 공유하기
         </button>
+        <p class="actions-hint">‘사진으로 저장’은 카톡에 사진으로, ‘문구 복사’는 카톡에 붙여넣어 보내요.</p>
       </div>
 
       <p class="preview-note">
@@ -2390,13 +2673,14 @@
 <div class="mobile-bar" aria-hidden="false">
   <button class="btn btn-primary" id="mobileDownloadBtn" type="button">
     <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9.4M6.4 9l3.6 3.6L13.6 9M4 15.6h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    PNG 저장
+    사진으로 저장
   </button>
   <button class="btn btn-outline share-btn" id="mobileShareBtn" type="button" aria-label="카드 공유하기">
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3.6M6.6 6.8 10 3.4l3.4 3.4M4.2 11.4v3.4a2 2 0 0 0 2 2h7.6a2 2 0 0 0 2-2v-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
-  <button class="btn btn-outline" id="mobileCopyBtn" type="button" aria-label="카톡용 텍스트 복사">
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="6.4" width="8.4" height="9.6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12.6 4.2H6.2a2 2 0 0 0-2 2v7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <button class="btn btn-outline" id="mobileCopyBtn" type="button" aria-label="문구 복사">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7.2" y="6.4" width="8.4" height="9.6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12.6 4.2H6.2a2 2 0 0 0-2 2v7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    문구 복사
   </button>
 </div>
 
@@ -2443,8 +2727,8 @@
     </div>
 
     <div class="plan-box is-pro" id="planProBox">
-      <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">오픈 특가</span></div>
-      <p class="sale-line"><b>2026년 12월 31일까지 오픈 특가</b> · 내년 정가는 1개월 6,900원, 1년 69,000원이에요.</p>
+      <div class="plan-head"><span class="plan-name">Pro</span><span class="plan-flag">겨울방학·새학기 특가</span></div>
+      <p class="sale-line"><b>2027년 1월 31일까지 겨울방학·새학기 준비 특가</b> · 정가는 1개월 6,900원, 1년 69,000원이에요.</p>
       <ul class="plan-feats pro-feats">
         <li>학부모 상담 답장 <b>무제한</b></li>
         <li>월간 성장 리포트 <b>무제한</b></li>
@@ -2521,7 +2805,7 @@
   </div>
 </div>
 
-<!-- ── 사용법 모달 ────────────────────────────────────────── -->
+<!-- ── 기능별 쉬운 사용법 모달 ──────────────────────────────── -->
 <div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" aria-hidden="true">
   <div class="modal-backdrop" data-guide-close></div>
   <div class="modal-card guide-card" role="document">
@@ -2529,52 +2813,79 @@
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.4 5.4 9.2 9.2M14.6 5.4l-9.2 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
     <span class="pro-tag">How it works</span>
-    <h3 id="guideTitle">세 단계면 레슨 카드 한 장</h3>
-    <p class="lede">한 번만 읽어 두시면, 그다음 주부터는 10초로 끝나요.</p>
+    <h3 id="guideTitle">어떤 기능이 궁금하세요?</h3>
+    <p class="lede">궁금한 기능을 누르면 차근차근 알려드려요.</p>
 
-    <ol class="guide-steps">
-      <li class="guide-step">
-        <span class="num" aria-hidden="true">1</span>
-        <div class="step-body">
-          <h4>10초 입력</h4>
-          <p>스튜디오·선생님·학생 이름과 오늘 다룬 곡, 칭찬 태그만 고르세요. 날짜와 회차는 자동으로 채워져요.</p>
-          <button class="btn btn-outline guide-try" id="guideExampleBtn" type="button">예시로 채워보기</button>
+    <div class="guide-acc" id="guideAcc">
+      <div class="gacc-item is-open">
+        <button class="gacc-btn" id="gaccBtnCard" type="button" aria-expanded="true" aria-controls="gaccPanelCard">
+          <span>🎹 레슨카드 만드는 방법</span><svg class="gacc-caret" width="10" height="7" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gacc-panel" id="gaccPanelCard" role="region" aria-labelledby="gaccBtnCard">
+          <ol class="gacc-steps">
+            <li><span class="num" aria-hidden="true">1</span><span><b>학생 이름</b>과 오늘 배운 곡을 적어요.<br>예) 하은 / 체르니 100번 중 5번</span></li>
+            <li><span class="num" aria-hidden="true">2</span><span><b>잘한 점</b>과 <b>연습할 미션</b>을 간단히 적거나 골라요.<br>예) 왼손 반주를 작게 쳤어요 / 첫 네 마디를 천천히 두 번 연습해요</span></li>
+            <li><span class="num" aria-hidden="true">3</span><span>미리보기 카드가 <b>바로 완성돼요.</b> 마음에 드는 대로 문장을 고쳐도 돼요.</span></li>
+            <li><span class="num" aria-hidden="true">4</span><span><b>‘문구 복사’</b>를 눌러 카카오톡에 붙여넣어요. 직접 보내기 전에는 학부모님께 전송되지 않아요.</span></li>
+          </ol>
+          <div class="gacc-actions">
+            <button class="btn btn-primary" id="guideExampleBtn" type="button">예시로 연습해 보기</button>
+          </div>
+          <p class="gacc-note">버튼 한 번이면 예시 카드가 완성돼요. 내용만 바꾸면 내 카드가 돼요.</p>
         </div>
-      </li>
-      <li class="guide-step">
-        <span class="num" aria-hidden="true">2</span>
-        <div class="step-body">
-          <h4>테마 선택 &amp; 미리보기</h4>
-          <p><b>Minimal · Cute · Classic · Christmas</b> 세트에서 분위기를 고르고, 마음에 드는 테마를 누르면 카드에 바로 적용돼요. <b>발표회 팜플렛</b>은 대신 <b>미드나잇 홀 · 샴페인 아치 · 럭셔리 티켓 · 로즈골드</b> 4종 스타일에서 고릅니다. 카드를 누르면 크게 볼 수 있어요.</p>
-        </div>
-      </li>
-      <li class="guide-step">
-        <span class="num" aria-hidden="true">3</span>
-        <div class="step-body">
-          <h4>저장 &amp; 카톡 전송</h4>
-          <p><span class="k">PNG 저장</span>으로 고화질 이미지를 받거나 <span class="k">공유하기</span>/<span class="k">카톡용 텍스트 복사</span>로 학부모님께 바로 보내세요.</p>
-        </div>
-      </li>
-    </ol>
+      </div>
 
-    <ul class="guide-tips">
-      <li>
-        <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.6 4.4 6.8v8.6h9.2V6.8L9 2.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.4 15.4v-3.6h3.2v3.6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-        <span>입력한 학생 정보는 <b>내 기기(브라우저)에만</b> 저장돼요. 로그인하면 내 계정으로 다른 기기와 안전하게 이어져요.</span>
-      </li>
-      <li>
-        <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 5.2h9.6M4.2 9h9.6M4.2 12.8h5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span>위쪽 탭에서 <b>레슨 노트 · 레슨비 정산 · 발표회 팜플렛 · 녹음 피드백</b>을 골라 쓰세요. 레슨 노트·레슨비·녹음 피드백은 12종 테마, 발표회 팜플렛은 연주회 전용 4종 스타일을 쓰고 로고·저장 방식은 같아요.</span>
-      </li>
-      <li>
-        <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.2 5.2h9.6M4.2 9h9.6M4.2 12.8h5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span><b>내 학생</b> 칩을 누르면 지난 레슨 기록이 그대로 불러와지고, 회차는 자동으로 하나 올라가요.</span>
-      </li>
-      <li>
-        <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4.2" y="2.6" width="9.6" height="12.8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M7.4 13h3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        <span>모바일 브라우저 메뉴에서 <b>홈 화면에 추가</b>를 누르면 앱처럼 바로 켜서 쓸 수 있어요.</span>
-      </li>
-    </ul>
+      <div class="gacc-item">
+        <button class="gacc-btn" id="gaccBtnReply" type="button" aria-expanded="false" aria-controls="gaccPanelReply">
+          <span>💬 학부모 카톡 답장 만드는 방법</span><svg class="gacc-caret" width="10" height="7" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gacc-panel" id="gaccPanelReply" role="region" aria-labelledby="gaccBtnReply" hidden>
+          <ol class="gacc-steps">
+            <li><span class="num" aria-hidden="true">1</span><span>학부모님께 받은 <b>카톡 내용을 그대로 붙여넣어요.</b> 학생 이름은 가려도 돼요.</span></li>
+            <li><span class="num" aria-hidden="true">2</span><span>말투를 골라요 — <em>부드럽게 · 전문적으로 · 단호하게</em></span></li>
+            <li><span class="num" aria-hidden="true">3</span><span><b>‘답장 만들어줘’</b>를 누르면 바로 보낼 수 있는 답장이 나와요.</span></li>
+            <li><span class="num" aria-hidden="true">4</span><span><b>‘답장 복사’</b>를 눌러 카톡에 붙여넣어요. 무료로 이번 달 3회까지 쓸 수 있어요.</span></li>
+          </ol>
+          <div class="gacc-actions">
+            <a class="btn btn-outline" href="counsel.html#reply-helper">학부모 카톡 답장 만들러 가기 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="gacc-item">
+        <button class="gacc-btn" id="gaccBtnReport" type="button" aria-expanded="false" aria-controls="gaccPanelReport">
+          <span>📋 월간 리포트 만드는 방법</span><svg class="gacc-caret" width="10" height="7" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gacc-panel" id="gaccPanelReport" role="region" aria-labelledby="gaccBtnReport" hidden>
+          <ol class="gacc-steps">
+            <li><span class="num" aria-hidden="true">1</span><span>수업이 끝날 때마다 <b>레슨카드를 작성해요.</b><br>오늘 배운 곡, 잘한 점, 숙제를 간단히 기록해 주세요.</span></li>
+            <li><span class="num" aria-hidden="true">2</span><span><b>학생별로 기록을 저장해요.</b><br>‘학생 기록 저장’을 누르면 매주 작성한 수업 내용이 차곡차곡 쌓여요.</span></li>
+            <li><span class="num" aria-hidden="true">3</span><span>월말에 <b>학생과 해당 월을 선택해요.</b><br>한 달 동안 배운 내용과 성장한 모습을 확인할 수 있어요.</span></li>
+            <li><span class="num" aria-hidden="true">4</span><span>완성된 리포트를 학부모님께 보내세요.<br><b>사진으로 저장</b>해서 카카오톡으로 보내면 끝이에요!</span></li>
+          </ol>
+          <div class="gacc-actions">
+            <a class="btn btn-primary" href="monthly-report.html">완성된 리포트 구경하기</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="gacc-item">
+        <button class="gacc-btn" id="gaccBtnAttendance" type="button" aria-expanded="false" aria-controls="gaccPanelAttendance">
+          <span>📅 출석부 사용하는 방법</span><svg class="gacc-caret" width="10" height="7" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gacc-panel" id="gaccPanelAttendance" role="region" aria-labelledby="gaccBtnAttendance" hidden>
+          <ol class="gacc-steps">
+            <li><span class="num" aria-hidden="true">1</span><span><b>내 학생</b>에 학생 이름을 추가해요. 레슨카드의 ‘내 학생’ 목록과 이어져요.</span></li>
+            <li><span class="num" aria-hidden="true">2</span><span>달력에서 <b>날짜를 눌러요.</b> 누를 때마다 출석 → 결석 → 보강 → 지우기 순서로 바뀌어요.</span></li>
+            <li><span class="num" aria-hidden="true">3</span><span>날짜 메모를 적어 두면 <b>이번 달 출석·잔여 회차</b>가 자동으로 집계돼요.</span></li>
+            <li><span class="num" aria-hidden="true">4</span><span>수업이 끝나면 <b>‘피드백 카드 쓰기 →’</b>로 오늘의 레슨카드를 만들어요. 웹 출석부는 학생 수와 상관없이 무료예요.</span></li>
+          </ol>
+          <div class="gacc-actions">
+            <a class="btn btn-outline" href="attendance.html">출석부 열어 보기 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="guide-actions">
       <button class="btn btn-primary" type="button" data-guide-close>알겠어요, 시작할게요</button>
@@ -2694,7 +3005,7 @@
       <h4>제4조 (요금제와 결제)</h4>
       <ul>
         <li><b>무료(Free)</b>: 월 3장 카드 저장·공유, Minimal · Christmas 테마, 기본 레슨 노트.</li>
-        <li><b>Pro(오픈 특가)</b>: 1개월 이용권 4,900원 / 1년 이용권 49,000원(부가세 포함). 정가는 월 6,900원·연 69,000원이며, <b>2026년 12월 31일까지</b> 오픈 특가가 적용됩니다. 무제한 카드 생성, 녹음·녹화 타임스탬프, Cute·Classic 전체 테마, 레슨비 정산·발표회 팜플렛, 학원 로고 업로드, 학생 기록·자주 쓰는 문구 저장, 원생 30명 학기말 평가 일괄 생성을 제공합니다.</li>
+        <li><b>Pro(겨울방학·새학기 준비 특가)</b>: 1개월 이용권 4,900원 / 1년 이용권 49,000원(부가세 포함). 정가는 월 6,900원·연 69,000원이며, <b>2027년 1월 31일까지</b> 겨울방학·새학기 준비 특가가 적용됩니다. 무제한 카드 생성, 녹음·녹화 타임스탬프, Cute·Classic 전체 테마, 레슨비 정산·발표회 팜플렛, 학원 로고 업로드, 학생 기록·자주 쓰는 문구 저장, 원생 30명 학기말 평가 일괄 생성을 제공합니다.</li>
         <li>결제는 토스페이먼츠를 통해 카드·카카오페이·토스페이로 이루어집니다. 결제 연결이 준비 중인 기간에는 결제가 시작되지 않으며, 이 경우 Pro 기능은 무료로 개방됩니다.</li>
         <li>이용권은 선택한 기간 동안 유효하며 자동으로 갱신되지 않습니다. 기간이 끝나면 별도 결제 없이 무료 요금제로 전환됩니다.</li>
         <li>회사는 얼리버드 가격을 사전에 고지한 뒤 조정할 수 있습니다. 이미 결제한 이용 기간의 금액은 바뀌지 않습니다.</li>
@@ -9235,6 +9546,7 @@
     logo: null,
     logoImg: null,
     lastDeleted: null,
+    userTouched: false,   // 사용자가 직접 입력·선택·예시 버튼으로 카드를 시작했는지 (모바일 저장 바 노출 기준)
     proSrc: ''          // ?open=pro&src=... · ?checkout=monthly&src=... 로 들어온 출처 (normalizeSource 로 맞춘 이름)
   };
 
@@ -9336,9 +9648,21 @@
   }
 
   function render() {
-    var data = cardBody(readData());
+    var raw = readData();
+    var data = cardBody(raw);
     state.lastLayout = drawCard(els.canvas, state.theme, data, state.mode);
     window.lessonCardDebug = state.lastLayout;
+    syncCardStarted(raw);
+  }
+
+  /* 카드를 시작했는지 — 모바일 하단 ‘사진으로 저장’ 바를 필요할 때만 띄운다
+     (첫 방문에 자동으로 채워지는 예시는 아직 ‘내 카드’가 아니라서 띄우지 않는다) */
+  function syncCardStarted(d) {
+    var hasContent = !!(d.student || d.piece || d.mission || d.note || d.coachNote || d.guardian
+      || d.period || d.due || d.lessonSpec || d.lessonDates || d.tuition || d.extraAmount || d.billNote
+      || d.recitalTitle || d.recitalSub || d.recitalWhen || d.recitalWhere || d.recitalProgram || d.recitalNote
+      || (d.tags && d.tags.length) || (d.improveTags && d.improveTags.length) || (d.stamps && d.stamps.length));
+    document.body.classList.toggle('has-card', !!(hasContent && state.userTouched));
   }
 
   /* ── 카드 종류 전환 (레슨 노트 · 레슨비 정산 · 발표회 팜플렛) ── */
@@ -11472,7 +11796,7 @@
       if (exp && !isLifetimeExpiry(exp)) return 'Pro · ' + Math.max(0, Math.ceil((exp - Date.now()) / 86400000)) + '일 남음';
       return 'Pro · 평생';
     }
-    if (state.plan === PLAN_BETA) return '오픈 특가 · Pro';
+    if (state.plan === PLAN_BETA) return '겨울방학·새학기 특가 · Pro';
     var left = Math.max(0, FREE_LIMIT - state.usage);
     return left > 0 ? ('무료 · ' + left + '장 남음') : '무료 · 3장 다 씀';
   }
@@ -11485,7 +11809,7 @@
       if (exp && !isLifetimeExpiry(exp)) el.textContent = 'Pro 이용권이 ' + proDateText(new Date(exp).toISOString()) + '까지 적용되어 있어요. 기간이 끝나면 자동 결제 없이 무료 플랜으로 돌아갑니다.';
       else el.textContent = '이용권 코드가 적용되어 있어요. Pro 기능을 평생 무료로 쓸 수 있습니다.';
     } else if (state.plan === PLAN_BETA) {
-      el.textContent = '2026년 12월 31일까지 오픈 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
+      el.textContent = '2027년 1월 31일까지 겨울방학·새학기 준비 특가로 Pro 이용권을 할인 판매 중이에요. 결제 후 바로 모든 기능을 제한 없이 쓸 수 있어요.';
     } else {
       var src = normalizeSource(state.proSrc);
       if (src === 'counsel') {
@@ -11783,7 +12107,7 @@
     if (els.warmCopy) els.warmCopy.disabled = stale;
     if (els.warmToNote) els.warmToNote.disabled = stale;
     if (els.warmAgain) els.warmAgain.disabled = false;
-    ['copyBtn', 'copyIconBtn', 'mobileCopyBtn'].forEach(function (k) {
+    ['copyBtn', 'mobileCopyBtn'].forEach(function (k) {
       if (els[k]) els[k].disabled = stale && state.mode === 'lesson';
     });
   }
@@ -12053,8 +12377,8 @@
       window.__lastDownload = { name: a.download, size: blob.size };
       trackEvent('card_saved_or_shared', { method: 'download' });
       var left = Math.max(0, FREE_LIMIT - state.usage);
-      if (!isProActive() && left <= 0) toast('카드 PNG를 저장했어요 · 이번 달 무료 3장을 모두 썼어요');
-      else toast('카드 PNG를 저장했어요 · 1080×1350' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
+      if (!isProActive() && left <= 0) toast('카드를 사진으로 저장했어요 · 이번 달 무료 3장을 모두 썼어요');
+      else toast('카드를 사진으로 저장했어요 · 1080×1350' + (studentName ? ' · ' + studentName + ' 기록도 저장됨' : ''));
     };
 
     if (out.toBlob) out.toBlob(done, 'image/png');
@@ -12372,6 +12696,7 @@
 
   var guideLastFocused = null;
   function openGuide() {
+    if (window.__lcSetMenuOpen) window.__lcSetMenuOpen(false);
     guideLastFocused = document.activeElement;
     els.guideModal.classList.add('is-open');
     els.guideModal.setAttribute('aria-hidden', 'false');
@@ -13136,7 +13461,15 @@
     });
     els.addTagBtn.addEventListener('click', addCustomTag);
 
-    els.exampleBtn.addEventListener('click', function () { fillExample(true); });
+    els.exampleBtn.addEventListener('click', function () { state.userTouched = true; fillExample(true); });
+
+    /* 직접 입력·선택·예시로 카드를 시작하면 모바일 하단 저장 바를 띄운다 */
+    if (els.form) {
+      ['input', 'change'].forEach(function (evt) {
+        els.form.addEventListener(evt, function () { state.userTouched = true; }, true);
+      });
+    }
+    if (els.studentChips) els.studentChips.addEventListener('click', function () { state.userTouched = true; }, true);
 
     // 연습 미션 · 자주 쓰는 문구 (추가·삭제·입력)
     if (els.missionAddToggle) {
@@ -13172,6 +13505,8 @@
       noteFoldOpen(false);
       recFoldOpen(false);
       els.autosaveText.textContent = '새 카드로 비웠어요';
+      state.userTouched = false;
+      render();
       toast('입력을 비웠어요');
     });
 
@@ -13191,8 +13526,26 @@
     Array.prototype.forEach.call(els.shareBtns, function (b) {
       b.addEventListener('click', shareCard);
     });
-    els.copyIconBtn.addEventListener('click', copyShare);
     els.mobileCopyBtn.addEventListener('click', copyShare);
+
+    /* 상단 전체 메뉴 드롭다운 */
+    function setMenuOpen(open) {
+      if (!els.menuBtn || !els.siteMenu) return;
+      els.siteMenu.classList.toggle('is-open', !!open);
+      els.menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    window.__lcSetMenuOpen = setMenuOpen;
+    if (els.menuBtn && els.siteMenu) {
+      els.menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setMenuOpen(!els.siteMenu.classList.contains('is-open'));
+      });
+      document.addEventListener('click', function (e) {
+        if (!els.siteMenu.classList.contains('is-open')) return;
+        if (els.siteMenu.contains(e.target) || els.menuBtn.contains(e.target)) return;
+        setMenuOpen(false);
+      });
+    }
 
     els.guideBtn.addEventListener('click', openGuide);
     Array.prototype.forEach.call(document.querySelectorAll('[data-guide-open]'), function (el) {
@@ -13201,9 +13554,51 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-guide-close]'), function (el) {
       el.addEventListener('click', closeGuide);
     });
+    /* 기능별 쉬운 사용법 — 아코디언 (하나를 누르면 그 설명만 펼쳐짐) */
+    if (els.guideAcc) {
+      var gaccItems = els.guideAcc.querySelectorAll('.gacc-item');
+      Array.prototype.forEach.call(els.guideAcc.querySelectorAll('.gacc-btn'), function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest ? btn.closest('.gacc-item') : null;
+          if (!item) return;
+          var wasOpen = item.classList.contains('is-open');
+          Array.prototype.forEach.call(gaccItems, function (it) {
+            it.classList.remove('is-open');
+            var b = it.querySelector('.gacc-btn');
+            var p = it.querySelector('.gacc-panel');
+            if (b) b.setAttribute('aria-expanded', 'false');
+            if (p) p.hidden = true;
+          });
+          if (!wasOpen) {
+            item.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            var panel = item.querySelector('.gacc-panel');
+            if (panel) panel.hidden = false;
+          }
+        });
+      });
+    }
     els.guideExampleBtn.addEventListener('click', function () {
+      state.userTouched = true;
       closeGuide();
-      fillExample(true);
+      if (state.mode !== 'lesson') setMode('lesson', { silent: true, noExample: true });
+      fillExample(false);
+      toast('예시로 레슨카드를 채워 봤어요 · 내용을 바꾸면 바로 내 카드가 돼요');
+      var wsEl = document.querySelector('.workspace');
+      if (wsEl && wsEl.scrollIntoView) {
+        try { wsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { wsEl.scrollIntoView(); }
+      }
+    });
+
+    /* 학원 로고 · 디자인 테마 — 선택사항이라 기본은 접힘, 누르면 펼쳐서 쓴다 */
+    if (els.logoFoldBtn) els.logoFoldBtn.addEventListener('click', function () {
+      setFold(els.logoBlock, els.logoFoldBtn, els.logoFoldLabel, !isFoldOpen(els.logoBlock));
+    });
+    if (els.themeFoldBtn) els.themeFoldBtn.addEventListener('click', function () {
+      setFold(els.themeBlock, els.themeFoldBtn, els.themeFoldLabel, !isFoldOpen(els.themeBlock));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pro-open]'), function (el) {
+      el.addEventListener('click', function () { openModal('pro_value'); });
     });
 
     els.upgradeBtn.addEventListener('click', function () { openModal('header_btn'); });
@@ -13234,8 +13629,8 @@
         var picked = document.getElementById('payPicked');
         var notice = document.getElementById('payNotice');
         if (picked) picked.textContent = cycle === 'yearly'
-          ? '선택한 이용권: 1년 49,000원 (오픈 특가 · 부가세 포함)'
-          : '선택한 이용권: 1개월 4,900원 (오픈 특가 · 부가세 포함)';
+          ? '선택한 이용권: 1년 49,000원 (겨울방학·새학기 준비 특가 · 부가세 포함)'
+          : '선택한 이용권: 1개월 4,900원 (겨울방학·새학기 준비 특가 · 부가세 포함)';
         if (notice) {
           notice.hidden = false;
           if (notice.scrollIntoView) notice.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -13314,6 +13709,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && els.guideModal.classList.contains('is-open')) closeGuide();
+      if (e.key === 'Escape' && els.siteMenu && els.siteMenu.classList.contains('is-open')) { els.siteMenu.classList.remove('is-open'); els.menuBtn.setAttribute('aria-expanded', 'false'); }
       if (e.key === 'Escape' && els.modal.classList.contains('is-open')) closeModal();
       if (e.key === 'Escape' && document.querySelector('.legal-modal.is-open')) closeLegal(null);
       if (e.key === 'Escape' && els.zoom.classList.contains('is-open')) closeZoom();
@@ -14288,7 +14684,11 @@
       heroLede: null,
       canvas: document.getElementById('cardCanvas'), downloadBtn: document.getElementById('downloadBtn'),
       mobileDownloadBtn: document.getElementById('mobileDownloadBtn'), copyBtn: document.getElementById('copyBtn'),
-      copyIconBtn: document.getElementById('copyIconBtn'), mobileCopyBtn: document.getElementById('mobileCopyBtn'),
+      mobileCopyBtn: document.getElementById('mobileCopyBtn'),
+      menuBtn: document.getElementById('menuBtn'), siteMenu: document.getElementById('siteMenu'),
+      logoBlock: document.getElementById('logoBlock'), logoFoldBtn: document.getElementById('logoFoldBtn'), logoFoldLabel: document.getElementById('logoFoldLabel'),
+      themeBlock: document.getElementById('themeBlock'), themeFoldBtn: document.getElementById('themeFoldBtn'), themeFoldLabel: document.getElementById('themeFoldLabel'),
+      guideAcc: document.getElementById('guideAcc'),
       planBadge: document.getElementById('planBadge'), planText: document.getElementById('planText'),
       upgradeBtn: document.getElementById('upgradeBtn'),
       saleBanner: document.getElementById('saleBanner'),
@@ -14409,6 +14809,7 @@
     }
 
     var hadDraft = loadDraft();
+    state.userTouched = !!hadDraft;
     renderHonorificUI();
     updateWarmStaleUI();
     var draftDate = els.date.value;

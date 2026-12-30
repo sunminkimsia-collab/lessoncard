@@ -473,7 +473,7 @@
       <p class="lede">이번 달 배운 곡, 이번 달 잘한 부분, 아직 연습 중인 포인트, 다음 달 지도 계획까지 자동으로 정리해 드려요. 마음에 안 드는 문장은 그 자리에서 고치고, <b>1080×1350 리포트 카드 PNG</b>와 <b>학부모 카톡 인사 문구</b>로 바로 보내 보세요.</p>
       <ul class="facts">
         <li>레슨 기록 자동 요약</li>
-        <li>1080×1350 PNG 카드</li>
+        <li>1080×1350 고화질 사진 카드</li>
         <li>학부모 카톡 문구 복사</li>
         <li>이 기기 안에서만 처리</li>
         <li class="is-gold">미리보기 · 샘플 체험 무료</li>
@@ -605,13 +605,13 @@
         <section class="card-box" aria-label="리포트 카드 미리보기">
           <div class="box-head">
             <h3>리포트 카드 미리보기</h3>
-            <span class="box-meta">1080 × 1350 PNG</span>
+            <span class="box-meta">1080 × 1350 사진</span>
           </div>
           <div class="canvas-wrap">
             <canvas id="reportCanvas" width="1080" height="1350" aria-label="월간 성장 리포트 카드 미리보기"></canvas>
           </div>
           <div class="box-actions">
-            <button class="btn btn-gold" id="downloadBtn" type="button">⬇ PNG 카드 저장</button>
+            <button class="btn btn-gold" id="downloadBtn" type="button">⬇ 사진으로 저장</button>
             <button class="btn btn-outline" id="logoBtn" type="button">학원 로고 넣기 <span class="pro-tag">Pro</span></button>
           </div>
           <p class="box-note" id="logoNote">학원 로고는 Pro 전용이에요. 레슨카드에서 올린 로고가 있으면 리포트 카드 위쪽에 함께 들어가요.</p>
@@ -678,7 +678,7 @@
     <p class="pmodal-lede" id="pgLede">무료 플랜에서는 이번 달 실제 리포트 1건까지 만들 수 있어요. Pro에서는 학생 전체 무제한으로 생성하고 학원 로고를 카드에 넣을 수 있어요.</p>
     <ul class="pmodal-list">
       <li>학생 전체 무제한 월간 리포트 생성</li>
-      <li>학원 로고 삽입 · 1080×1350 PNG 카드</li>
+      <li>학원 로고 삽입 · 1080×1350 고화질 사진 카드</li>
       <li>레슨카드 카드 생성·상담 답장 도우미도 함께 무제한</li>
       <li>원생 30명 학기말 평가 일괄 생성</li>
     </ul>
@@ -2031,7 +2031,7 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
         window.__lastReportDownload = { name: filename, size: blob.size, w: cv.width, h: cv.height };
-        showToast('리포트 카드 PNG를 저장했어요');
+        showToast('리포트 카드를 사진으로 저장했어요');
         trackEvent('monthly_report_download', { source: r.sample ? 'sample' : 'mine' });
       };
       if (cv.toBlob) cv.toBlob(fire, 'image/png');

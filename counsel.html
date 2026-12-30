@@ -2714,6 +2714,22 @@
   rhRestoreDraft();
   rhApplyStale();
   rhRecheckLicense();
+
+  /* ── #reply-helper로 들어오면(첫 화면 ‘학부모 카톡 답장 만들기’ 버튼 등)
+     상담 멘트 15선 목록이 아니라 받은 카톡 입력창으로 바로 안내한다 ──────── */
+  function focusReplyHelperFromHash() {
+    if (location.hash !== '#reply-helper') return;
+    var sec = document.getElementById('reply-helper');
+    if (sec) {
+      try { sec.scrollIntoView({ block: 'start' }); } catch (e) {}
+    }
+    if (rhMemo) {
+      try { rhMemo.focus({ preventScroll: true }); } catch (e) { try { rhMemo.focus(); } catch (e2) {} }
+    }
+  }
+  window.addEventListener('load', function () { setTimeout(focusReplyHelperFromHash, 60); });
+  window.addEventListener('hashchange', focusReplyHelperFromHash);
+  if (document.readyState === 'complete') setTimeout(focusReplyHelperFromHash, 60);
 })();
 </script>
 
