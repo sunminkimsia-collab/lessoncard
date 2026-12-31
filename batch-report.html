@@ -815,7 +815,7 @@
     if (!all.length) { countEl.textContent = '아직 인식된 원생이 없어요'; return; }
     var n = Math.min(all.length, BR_PRO_MAX);
     if (all.length > BR_PRO_MAX) {
-      countEl.innerHTML = '현재 <b>' + n + '명</b> 인식됨 · 한 번에 최대 30명까지라 앞 30명만 반영해요';
+      countEl.innerHTML = '현재 <b>' + n + '명</b> 인식됨 · 한 번에 최대 30명까지라 앞 30명만 반영해요 (나머지 인원은 복사 후 한 번 더 만들어 주세요)';
       return;
     }
     if (pro) {
