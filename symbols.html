@@ -1286,6 +1286,12 @@
   }
   function isLifetimeExpiry(ms) { return !!ms && ms >= LIFETIME_AFTER_MS; }
 
+  /* GA4(gtag) 결제 이벤트 — 이 페이지의 track()은 *_action 이벤트 하나로 묶이므로,
+     결제 시작·취소·오류·성공은 GA4 이벤트 이름으로 따로 보낸다(index.html 의 checkout_* 와 같은 이름). */
+  function gaEvent(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
+  }
+
   function track(name, extra) {
     try {
       window.dataLayer = window.dataLayer || [];
@@ -1620,6 +1626,7 @@
     if (!TOSS_CLIENT_KEY) { toast('결제 설정이 아직 끝나지 않았어요 · 곧 열립니다'); return; }
     toast('결제창을 여는 중이에요…');
     track('checkout_' + cycle);
+    gaEvent('checkout_start', { plan: cycle, amount: amount, source: 'symbols' });
     loadTossSdk().then(function (TossPayments) {
       var payment = TossPayments(TOSS_CLIENT_KEY).payment({ customerKey: TossPayments.ANONYMOUS });
       var back = window.location.origin + window.location.pathname;
@@ -1633,7 +1640,15 @@
         card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false }
       });
     }).catch(function (err) {
-      tossResult('결제를 시작하지 못했어요', (err && err.message) || '잠시 후 다시 시도해 주세요.', 'err');
+      /* 사용자가 결제창을 닫은 것(checkout_cancel)과 실제 기술·요청 오류(checkout_fail + error_code)를 나눠 기록 */
+      var code = String((err && err.code) || '');
+      if (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED') {
+        gaEvent('checkout_cancel', { stage: 'request', reason: 'user_cancel', error_code: code, plan: cycle, amount: amount, source: 'symbols' });
+        tossResult('결제를 취소하셨어요', '아래 결제 버튼으로 다시 시도하거나, 이전 화면으로 돌아갈 수 있어요.', 'err');
+      } else {
+        gaEvent('checkout_fail', { stage: 'request', reason: (code === 'SDK_LOAD_FAILED') ? 'sdk_load_error' : 'request_error', error_code: code || 'UNKNOWN', plan: cycle, amount: amount, source: 'symbols' });
+        tossResult('결제를 시작하지 못했어요', (err && err.message) || '잠시 후 다시 시도해 주세요.', 'err');
+      }
     });
   }
 
@@ -1739,7 +1754,12 @@
         showLicenseCode(data.licenseCode);
         toast('결제가 완료됐어요 · 인쇄용 A4 PDF 2종이 열렸어요');
         track('purchase', { value: amount, currency: 'KRW', cycle: data.cycle || null, order_id: orderId });
+        /* GA4: 승인 성공 — index.html 과 같은 이름(checkout_success · purchase)으로도 보낸다 */
+        var paidPlan = data.cycle || (/^lc-(monthly|yearly)-/.exec(orderId || '') || [])[1] || 'unknown';
+        gaEvent('checkout_success', { plan: paidPlan, amount: amount, source: 'symbols', transaction_id: orderId });
+        gaEvent('purchase', { transaction_id: orderId, value: amount, currency: 'KRW', plan: paidPlan, source: 'symbols' });
       }).catch(function (err) {
+        gaEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', error_code: (err && err.code) || 'UNKNOWN', plan: (/^lc-(monthly|yearly)-/.exec(orderId || '') || [])[1] || 'unknown', amount: amount, source: 'symbols' });
         tossResult('결제를 마무리하지 못했어요',
           ((err && err.message) || '잠시 후 다시 시도해 주세요.') +
           ' 카드가 결제됐다면 고객센터(lessoncard@gmail.com)로 알려 주세요.', 'err');
@@ -1747,9 +1767,15 @@
       return;
     }
     if (status === 'fail' || failCode) {
+      var isUserCancel = (failCode === 'USER_CANCEL' || failCode === 'PAY_PROCESS_CANCELED');
+      if (isUserCancel) {
+        gaEvent('checkout_cancel', { stage: 'redirect', reason: 'user_cancel', error_code: failCode, source: 'symbols' });
+      } else {
+        gaEvent('checkout_fail', { stage: 'redirect', reason: 'toss_error', error_code: failCode || 'UNKNOWN', source: 'symbols' });
+      }
       openModal();
-      tossResult('결제가 취소됐어요',
-        (qparam('message') || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ')', 'err');
+      tossResult(isUserCancel ? '결제를 취소하셨어요' : '결제를 완료하지 못했어요',
+        (isUserCancel ? '' : ((qparam('message') || '결제가 완료되지 않았습니다.') + ' (' + (failCode || 'UNKNOWN') + ') ')) + '다시 시도하시려면 결제 버튼을 다시 눌러 주세요.', 'err');
     }
   }
 

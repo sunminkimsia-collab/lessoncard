@@ -2022,7 +2022,7 @@
             <li>다음 달 지도 계획과 가정에서 도와주실 부분까지 자동으로</li>
             <li>완성된 리포트는 <b>사진으로 저장</b>해 카카오톡으로 보내세요</li>
           </ul>
-          <a class="pv-btn" href="monthly-report.html">월간 리포트 예시 보기</a>
+          <a class="pv-btn" href="monthly-report.html?source=sample">월간 리포트 예시 보기</a>
           <a class="pv-link" href="batch-report.html">원생 30명 학기말 평가 한 번에 만들기 <span aria-hidden="true">→</span></a>
           <p class="pv-price">Pro 1개월 4,900원 · <b>2027년 1월 31일까지 겨울방학·새학기 준비 특가</b> · <button type="button" data-pro-open>요금제 보기</button></p>
         </div>
@@ -2864,7 +2864,7 @@
             <li><span class="num" aria-hidden="true">4</span><span>완성된 리포트를 학부모님께 보내세요.<br><b>사진으로 저장</b>해서 카카오톡으로 보내면 끝이에요!</span></li>
           </ol>
           <div class="gacc-actions">
-            <a class="btn btn-primary" href="monthly-report.html">완성된 리포트 구경하기</a>
+            <a class="btn btn-primary" href="monthly-report.html?source=sample">완성된 리포트 구경하기</a>
           </div>
         </div>
       </div>
@@ -13024,13 +13024,15 @@
         card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false }
       });
     }).catch(function (err) {
-      /* GA4: 결제 실패 — 사용자가 결제창을 닫은 것과 실제 오류를 reason으로 구분(개인정보 없음) */
+      /* GA4: 사용자가 결제창을 닫은 것(checkout_cancel)과 실제 기술·요청 오류(checkout_fail + error_code)를 나눠 기록(개인정보 없음) */
       var code = String((err && err.code) || '');
-      var reason = (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'request_error';
-      trackEvent('checkout_fail', { stage: 'request', reason: reason, code: code || 'UNKNOWN', plan: cycle, amount: amount, source: paySrc });
-      if (reason === 'user_cancel') {
+      var isCancel = (code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED');
+      if (isCancel) {
+        trackEvent('checkout_cancel', { stage: 'request', reason: 'user_cancel', error_code: code, plan: cycle, amount: amount, source: paySrc });
         tossResult('결제를 취소하셨어요', '아래 결제 버튼으로 다시 시도하거나, 이전 화면으로 돌아갈 수 있어요.', 'err');
       } else {
+        var failReason = (code === 'SDK_LOAD_FAILED') ? 'sdk_load_error' : 'request_error';
+        trackEvent('checkout_fail', { stage: 'request', reason: failReason, error_code: code || 'UNKNOWN', plan: cycle, amount: amount, source: paySrc });
         tossResult('결제를 시작하지 못했어요', ((err && err.message) || '잠시 후 다시 시도해 주세요.') + ' 아래 결제 버튼을 눌러 다시 시도해 주세요.', 'err');
       }
     });
@@ -13199,7 +13201,10 @@
       tossResult('결제를 확인하고 있어요', '잠시만 기다려 주세요…', '');
       tossApi('/confirm', { paymentKey: paymentKey, orderId: orderId, amount: amount }).then(function (data) {
         applyProUntil(data.expiresAt, data.licenseCode);
-        trackEvent('checkout_success', { plan: planFromOrder || 'unknown', amount: amount, source: src });
+        var paidPlan = planFromOrder || data.cycle || 'unknown';
+        /* 승인 성공: 기존 checkout_success + GA4 표준 purchase(거래 ID·금액·통화)를 승인 성공 직후 한 번만 보낸다 */
+        trackEvent('checkout_success', { plan: paidPlan, amount: amount, source: src, transaction_id: orderId });
+        trackEvent('purchase', { transaction_id: orderId, value: amount, currency: 'KRW', plan: paidPlan, source: src });
         clearCheckoutSource();
         var payLife = data.lifetime || isLifetimeExpiry(Date.parse(data.expiresAt));
         tossResult('결제가 완료됐어요 · Pro가 열렸습니다',
@@ -13207,7 +13212,7 @@
           (payLife ? '평생 이용권이에요.' : (proDateText(data.expiresAt) ? proDateText(data.expiresAt) + '까지 이용할 수 있어요.' : '이용 기간 내내 쓸 수 있어요.')), 'ok');
         showLicenseCode(data.licenseCode);
       }).catch(function (err) {
-        trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount, source: src });
+        trackEvent('checkout_fail', { stage: 'confirm', reason: 'confirm_error', error_code: (err && err.code) || 'UNKNOWN', plan: planFromOrder || 'unknown', amount: amount, source: src });
         tossResult('결제를 마무리하지 못했어요',
           ((err && err.message) || '잠시 후 다시 시도해 주세요.') +
           ' 카드가 결제됐다면 고객센터(lessoncard@gmail.com)로 알려 주세요.', 'err');
@@ -13215,12 +13220,18 @@
       return;
     }
     if (status === 'fail' || failCode) {
-      var failReason = (failCode === 'USER_CANCEL' || failCode === 'PAY_PROCESS_CANCELED') ? 'user_cancel' : 'toss_fail';
-      trackEvent('checkout_fail', { stage: 'redirect', reason: failReason, code: failCode || 'UNKNOWN', plan: planFromOrder || 'unknown', source: src });
+      /* 사용자가 결제창을 닫았거나 취소(USER_CANCEL·PAY_PROCESS_CANCELED) → checkout_cancel /
+         그 밖의 토스 오류 코드 → checkout_fail(error_code) */
+      var isUserCancel = (failCode === 'USER_CANCEL' || failCode === 'PAY_PROCESS_CANCELED');
+      if (isUserCancel) {
+        trackEvent('checkout_cancel', { stage: 'redirect', reason: 'user_cancel', error_code: failCode, plan: planFromOrder || 'unknown', source: src });
+      } else {
+        trackEvent('checkout_fail', { stage: 'redirect', reason: 'toss_error', error_code: failCode || 'UNKNOWN', plan: planFromOrder || 'unknown', source: src });
+      }
       clearCheckoutSource();
       openModal('toss_redirect');
-      tossResult('결제가 취소됐어요',
-        (failMessage || '결제가 완료되지 않았습니다.') + ' (코드: ' + (failCode || 'UNKNOWN') + ') 다시 시도하시려면 아래 결제 버튼을 눌러 주세요.', 'err');
+      tossResult(isUserCancel ? '결제를 취소하셨어요' : '결제를 완료하지 못했어요',
+        (isUserCancel ? '' : ((failMessage || '결제가 완료되지 않았습니다.') + ' (' + (failCode || 'UNKNOWN') + ') ')) + '다시 시도하시려면 아래 결제 버튼을 눌러 주세요.', 'err');
     }
   }
 

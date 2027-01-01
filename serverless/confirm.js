@@ -486,6 +486,14 @@ async function replyHelper(request, env) {
 /* AI 답장에 남으면 안 되는 문구 — 메시지에 없는 사유·사건을 지어낸 단어, 학원 규정 단정 */
 const REPLY_CAUSE_WORDS = ['가족 행사', '가족행사', '경조사', '시험', '여행', '병결', '병원', '아픔', '아파', '콩쿠르', '콩쿨', '등수', '학원 행사'];
 const REPLY_CAUSE_WORDS_PACE = ['연습 부족', '연습이 부족', '연습량이 부족', '연습이 안 돼', '연습을 안 해', '연습을 안해', '연습 시간이 부족', '연습 시간 부족'];
+/* 원문·선택 맥락에 연습 이야기가 없는데 AI가 '연습이 부족하다·연습을 더 꾸준히 해 달라'처럼
+   연습을 원인·요구로 넘겨짚는 문장 (2027-01-02 — 진도 비교 문의 실사용 제보) */
+const REPLY_PRACTICE_MENTION_RE = /연습|숙제|과제/;
+const REPLY_PRACTICE_CLAIM_RES = [
+  /연습\s*(?:이|을|량|시간|습관)?\s*(?:부족|모자|덜|안\s*되|안\s*돼|안\s*한|못\s*한|못\s*해|쌓|필요|더\s|꾸준|많이|열심|늘려|늘리)/,
+  /연습(?:을|이|량|시간)?[^.!?\n]{0,14}(?:부족|모자라|덜\s*됐|덜\s*되|안\s*됐|안\s*돼|못\s*했|못\s*해|쌓이|쌓여|꾸준|열심|늘려|늘리|많이\s*해|더\s*해|필요)/,
+  /(?:꾸준히|꾸준한|열심히|많이|조금\s*더|더)\s*연습/,
+];
 
 /* 받는 분 호칭 — index.html · counsel.html 의 lessoncard.honorific.v1 선택값과 같다.
    honorific 이 없으면 지금까지처럼 '학부모님'(관계 단정 없음)으로 둔다. */
@@ -563,6 +571,9 @@ function replyRetryNote(reason) {
     REFUND_PROMISED: '환불 가능 여부·금액·시점을 약속하지 말고, 기준을 확인한 뒤 안내드린다는 뜻으로 다시 쓰세요.',
     REFUND_AMOUNT_FABRICATED: '메시지에 없는 금액을 쓰지 말고, 기준을 확인한 뒤 안내드린다는 뜻으로 다시 쓰세요.',
   };
+  if (/^INVENTED_CAUSE/.test(String(reason || ''))) {
+    return '학부모 메시지에 연습·숙제 이야기가 없으니 "연습이 부족하다", "연습을 더 꾸준히 해 달라"처럼 연습을 원인으로 넘겨짚지 말고, 다음 교재 기준(양손 박자 유지·악보 읽기·독보력 등)과 "다음 수업 때 확인한 뒤 말씀드리겠다"는 내용으로 다시 쓰세요.';
+  }
   return (map[reason] || '규칙을 다시 확인하고 답장 본문 하나만 다시 쓰세요.') + ' (방금 초안에서 걸린 항목: ' + reason + ')';
 }
 
@@ -618,6 +629,14 @@ function replyViolation(text, { sit, dir, memo, auto, honorific, intents }) {
   if (sit === 'compare' && (auto || dir === 'pace')) {
     for (const w of REPLY_CAUSE_WORDS_PACE) {
       if (t.includes(w) && !m.includes(w)) return 'INVENTED_CAUSE:' + w;
+    }
+  }
+  /* 원문에도, 사용자가 고른 상황·방향(선택 맥락)에도 연습 이야기가 없으면
+     '연습이 부족하다·연습을 더 꾸준히 해 달라' 같은 연습 원인·요구를 지어내지 않는다 (2027-01-02) */
+  const practiceInContext = REPLY_PRACTICE_MENTION_RE.test(m) || sit === 'practice' || (sit === 'compare' && dir === 'practice');
+  if (!practiceInContext) {
+    for (const re of REPLY_PRACTICE_CLAIM_RES) {
+      if (re.test(t)) return 'INVENTED_CAUSE:연습';
     }
   }
   return '';
@@ -678,7 +697,8 @@ function buildReplySystemPrompt({ sit, dir, sitLabel, dirLabel, toneLabel, tone,
     lines.push('   - 지금 방향은 "이번만 허용"입니다. 이번 한 번만 보강을 잡아 드린다는 뜻만 담고, 학원 규정이나 구체적 날짜·요일을 지어내지 마세요.');
   }
   if (sit === 'compare' && (auto || dir === 'pace')) {
-    lines.push('   - 지금은 원인이 확인되지 않은 진도 문의입니다. 아이가 "연습이 부족하다", "가정 사정이 있다", "컨디션이 안 좋다"는 식으로 원인을 넘겨짚지 마세요. "지금 곡에서 완성도를 다지는 과정"처럼 확인된 범위 안에서만 담백하게 쓰고, "진행 상황을 확인해 다음 단계를 안내드리겠다"는 태도로 답하세요.');
+    lines.push('   - 지금은 원인이 확인되지 않은 진도 문의입니다. 아이가 "연습이 부족하다", "가정 사정이 있다", "컨디션이 안 좋다"는 식으로 원인을 넘겨짚지 마세요. 학부모 메시지에 연습·숙제 이야기가 없으면 "연습을 더 꾸준히 해 달라", "연습이 부족하다" 같은 표현은 절대 쓰지 마세요. "지금 곡에서 완성도를 다지는 과정"처럼 확인된 범위 안에서만 담백하게 쓰고, "진행 상황을 확인해 다음 단계를 안내드리겠다"는 태도로 답하세요.');
+    lines.push('   - 진도 비교 문의에는 다음 교재로 넘어가는 기준(예: 양손 박자를 일정하게 유지하는 힘, 악보를 스스로 읽는 독보력)을 원장님다운 전문적인 어조로 짚어 주고, "다음 수업 때 지금 곡을 확인한 뒤 말씀드리겠다"는 마무리로 끝내세요. 학부모가 말하지 않은 연습량·연습 부족을 원인으로 단정하지 마세요.');
   }
   if (sit === 'tuition' && dir === 'discount') {
     lines.push('   - "인상", "수강료 조정", "내부 검토 중"이라는 표현을 절대 쓰지 말고, 수강료 인상이나 새 금액을 임의로 안내하지 마세요. 할인 제도가 있는지·할인율이 얼마인지 단정하지 말고, "학원에서 기준을 확인한 뒤 안내드리겠다"는 수준으로만 정중하게 답하세요.');

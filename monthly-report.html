@@ -198,7 +198,7 @@
     background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:var(--r-lg);
     padding:clamp(13px,2vw,18px);box-shadow:var(--shadow-sm);margin-bottom:14px;
   }
-  .src-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .src-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .src-tab{
     display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:0;
     border:1px solid var(--line-2);background:#fff;cursor:pointer;font:inherit;text-align:left;color:var(--ink);
@@ -233,6 +233,34 @@
   .src-note b{color:var(--ink-2);font-weight:700}
   .src-guide{margin:8px 2px 0;padding:9px 11px;border-radius:0;background:#F8F4EC;border:1px solid var(--gold-line);font-size:11.8px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
   .src-guide b{font-weight:700;color:var(--ink)}
+
+  /* ── 기록 없이 바로 1장 — 간편 입력 ─────────────────────────── */
+  .quick-card{
+    background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:clamp(14px,2.2vw,20px);box-shadow:var(--shadow-sm);margin-bottom:14px;min-width:0;
+  }
+  .quick-head h2{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(17px,2.6vw,21px);letter-spacing:-.025em;line-height:1.36}
+  .quick-head p{margin:7px 0 0;font-size:12.6px;line-height:1.65;color:var(--ink-2)}
+  .quick-head p b{color:var(--pine);font-weight:700}
+  .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:14px}
+  .q-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .q-field.q-wide{grid-column:1 / -1}
+  .q-field span{font-size:11.8px;font-weight:700;color:var(--ink-2)}
+  .q-field input{
+    width:100%;height:44px;border:1px solid var(--line-2);border-radius:0;background:#FFFDF9;
+    padding:0 12px;font:inherit;font-size:13.8px;font-weight:600;color:var(--ink);letter-spacing:-.01em;
+  }
+  .q-field input::placeholder{font-weight:400;color:#A79C8E}
+  .q-field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,131,90,.16);background:#fff}
+  .quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .quick-actions .btn{flex:1 1 200px}
+  .quick-note{margin:10px 2px 0;font-size:11.6px;line-height:1.6;color:var(--muted)}
+  .quick-note b{color:var(--gold-deep);font-weight:700}
+  @media (max-width:560px){
+    .quick-grid{grid-template-columns:minmax(0,1fr)}
+    .q-field.q-wide{grid-column:auto}
+    .quick-actions .btn{flex:1 1 100%}
+  }
 
   /* ── 비어 있음 / 잠김 안내 카드 ───────────────────────────── */
   .empty-card,.locked-card{
@@ -473,6 +501,7 @@
       <p class="lede">이번 달 배운 곡, 이번 달 잘한 부분, 아직 연습 중인 포인트, 다음 달 지도 계획까지 자동으로 정리해 드려요. 마음에 안 드는 문장은 그 자리에서 고치고, <b>1080×1350 리포트 카드 PNG</b>와 <b>학부모 카톡 인사 문구</b>로 바로 보내 보세요.</p>
       <ul class="facts">
         <li>레슨 기록 자동 요약</li>
+        <li class="is-gold">기록 없이도 바로 1장</li>
         <li>1080×1350 고화질 사진 카드</li>
         <li>학부모 카톡 문구 복사</li>
         <li>이 기기 안에서만 처리</li>
@@ -486,6 +515,10 @@
     <!-- ── 설정: 샘플 체험 / 내 학생 기록 ─────────────────── -->
     <div class="ctrl-card">
       <div class="src-tabs" role="tablist" aria-label="리포트에 쓸 기록">
+        <button class="src-tab" id="tabQuick" type="button" role="tab" aria-selected="false" data-source="quick">
+          <span class="st-ico" aria-hidden="true">✏️</span>
+          <span class="st-txt"><b>기록 없이 바로 1장</b><small>학생 이름·진도만 적으면 끝</small></span>
+        </button>
         <button class="src-tab" id="tabSample" type="button" role="tab" aria-selected="false" data-source="sample">
           <span class="st-ico" aria-hidden="true">🧪</span>
           <span class="st-txt"><b>샘플 체험</b><small>김민서(샘플) · 2026년 12월 · 4회</small></span>
@@ -507,17 +540,38 @@
         <div class="quota-pill" id="quotaPill">무료 플랜 · 이번 달 1건 무료</div>
       </div>
       <p class="src-note" id="srcNote">지금 보고 있는 것은 체험용 샘플이에요.</p>
-      <p class="src-guide" id="srcGuide">💡 <b>내 학생 기록</b>은 <b>이 브라우저(이 기기)</b>에 저장된 레슨카드 기록을 불러와요. 레슨카드에서 <b>‘학생 기록 저장’</b>을 누를 때 쌓이고, 다른 기기의 기록은 레슨카드에 로그인하면 함께 보여요. 기록이 없으면 <b>샘플 체험</b>으로 먼저 만들어 보세요.</p>
+      <p class="src-guide" id="srcGuide">💡 <b>내 학생 기록</b>은 <b>이 브라우저(이 기기)</b>에 저장된 레슨카드 기록을 불러와요. 레슨카드에서 <b>‘학생 기록 저장’</b>을 누를 때 쌓이고, 다른 기기의 기록은 레슨카드에 로그인하면 함께 보여요. 기록이 없어도 <b>기록 없이 바로 1장</b>에서 학생 이름과 이번 달 내용만 적으면 바로 만들 수 있어요.</p>
+    </div>
+
+    <!-- ── 기록 없이 바로 1장 — 간편 입력 ───────────────────────── -->
+    <div class="quick-card" id="quickCard" hidden>
+      <div class="quick-head">
+        <h2>기록 없이 바로 1장 만들기</h2>
+        <p>레슨카드에 저장한 기록이 없어도 괜찮아요. 학생 이름과 이번 달 내용을 한 줄씩만 적으면 <b>월간 성장 리포트 카드 한 장</b>이 바로 만들어져요.</p>
+      </div>
+      <div class="quick-grid">
+        <label class="q-field" for="qName"><span>학생 이름</span><input id="qName" type="text" maxlength="12" inputmode="text" autocomplete="off" placeholder="예: 민서"></label>
+        <label class="q-field" for="qProgress"><span>이번 달 진도</span><input id="qProgress" type="text" maxlength="80" autocomplete="off" placeholder="예: 체르니 100번 5~8번"></label>
+        <label class="q-field" for="qGood"><span>좋아진 점</span><input id="qGood" type="text" maxlength="60" autocomplete="off" placeholder="예: 왼손 반주가 작아짐"></label>
+        <label class="q-field" for="qHard"><span>어려운 점</span><input id="qHard" type="text" maxlength="60" autocomplete="off" placeholder="예: 양손 합치면 빨라짐"></label>
+        <label class="q-field q-wide" for="qGoal"><span>다음 달 목표</span><input id="qGoal" type="text" maxlength="60" autocomplete="off" placeholder="예: 일정한 템포 유지"></label>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-primary btn-lg" id="quickBuild" type="button">이 내용으로 리포트 1장 만들기</button>
+        <button class="btn btn-outline" id="quickExample" type="button">예시로 채워 보기</button>
+      </div>
+      <p class="quick-note">첫 학생 1명은 무료로 만들고 저장·복사할 수 있어요. 두 번째 학생부터는 <b>Pro 1개월 4,900원 · 자동 결제 없음</b>.</p>
     </div>
 
     <!-- ── 내 학생 기록이 아직 없을 때 ─────────────────────── -->
     <div class="empty-card" id="emptyState" hidden>
       <span class="empty-ico" aria-hidden="true">🗂️</span>
       <h2>아직 쌓인 레슨 기록이 없어요</h2>
-      <p>레슨카드에서 레슨을 마치고 <b>‘학생 기록 저장’</b>을 누르면 날짜·회차별 기록이 차곡차곡 쌓여요. 한 달 치 기록이 모이면 여기서 성장 리포트가 자동으로 만들어집니다.</p>
+      <p>레슨 기록이 없어도 괜찮아요. <b>학생 이름과 이번 달 진도·좋아진 점</b>만 한 줄씩 적으면 <b>‘기록 없이 바로 1장’</b>에서 지금 바로 성장 리포트를 만들 수 있어요. 레슨카드에서 <b>‘학생 기록 저장’</b>을 누르면 날짜·회차별 기록이 차곡차곡 쌓여 다음 달부터는 자동으로 정리돼요.</p>
       <div class="empty-actions">
-        <a class="btn btn-primary" href="index.html">레슨카드에서 기록 저장하러 가기 →</a>
+        <button class="btn btn-primary" id="emptyQuickBtn" type="button">기록 없이 바로 1장 만들기 →</button>
         <button class="btn btn-outline" id="emptySampleBtn" type="button">샘플로 먼저 체험해 보기</button>
+        <a class="btn btn-outline" href="index.html">레슨카드에서 기록 저장하러 가기 →</a>
       </div>
       <p class="empty-tip">💡 저장한 기록은 이 기기(브라우저)에만 보관되고, 레슨카드에 로그인하면 내 계정으로 함께 동기화돼요.</p>
     </div>
@@ -1244,6 +1298,7 @@
       sample: !!opts.sample,
       sessionCount: sorted.length,
       dateRange: dateRange,
+      subText: monthLabel + ' · 총 ' + sorted.length + '회 레슨' + (dateRange ? ' · ' + dateRange : ''),
       dates: dates,
       sorted: sorted,
       pieces: pieces,
@@ -1268,6 +1323,7 @@
   }
   function buildKakaoMessage(r, planText, helpText) {
     r = r || {};
+    if (r.quick) return buildQuickKakaoMessage(r, planText, helpText);
     var nick = callNameOf(r.name);
     var pieceNames = (r.pieces || []).slice(0, 3).map(function (p) { return p.title; });
     var goodPhrases = (r.goodTop || []).map(function (t) { return goodPhrase(t.text); });
@@ -1307,14 +1363,99 @@
   }
 
   /* ══════════════════════════════════════════════════════════
+     4-b. 기록 없이 바로 1장 — 간편 입력 리포트
+     저장된 레슨 기록(lessoncard.history.v1) 없이, 다섯 칸에 적은 내용만으로
+     기존 buildReport()와 같은 모양의 report 객체를 만들어 같은 시트·카드·카톡으로 보여 준다.
+     ══════════════════════════════════════════════════════════ */
+  var QUICK_EXAMPLE = {
+    name: '민서', progress: '체르니 100번 5~8번', good: '왼손 반주가 작아짐', hard: '양손 합치면 빨라짐', goal: '일정한 템포 유지'
+  };
+  function qCopula(word) {
+    var w = String(word || '').trim();
+    return "'" + w + "'" + (hasBatchim(w) ? '이에요' : '예요');
+  }
+  function buildQuickReport(input) {
+    input = input || {};
+    var name = String(input.name || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    var progress = String(input.progress || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    var good = String(input.good || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var hard = String(input.hard || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var goal = String(input.goal || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var month = input.month && /^\d{4}-\d{2}$/.test(input.month) ? input.month : currentMonthKey();
+    var year = month.slice(0, 4), mon = parseInt(month.slice(5, 7), 10);
+    var monthLabel = year + '년 ' + mon + '월', monthShort = mon + '월';
+    var nick = callNameOf(name);
+    var pieces = progress ? parsePieceEntries(progress).map(function (p) { return { title: p.title, count: 0, details: [] }; }) : [];
+    var goodTop = good ? [{ text: good, count: 0 }] : [];
+    var growTop = hard ? [{ text: hard, count: 0 }] : [];
+    var goodLine = good
+      ? ('이번 달 ' + nameJosa(nick, '는') + ' ' + qJosa(good, '이가') + ' 가장 반가운 변화였어요. 다음 달에도 이 흐름을 함께 이어 가요.')
+      : '이번 달에 좋아진 점을 따로 적지는 않았어요. 다음 달에는 아이의 좋은 점을 한 가지씩 꼭 남겨 볼게요.';
+    var growLine = hard
+      ? ('아직 조금 더 다듬고 싶은 부분은 ' + qCopula(hard) + '. 다음 달에는 이 부분을 중심으로 살펴볼게요.')
+      : '아직 따로 적어 둔 어려운 점은 없어요. 지금 흐름을 그대로 이어 가면 되겠습니다.';
+    var planDraft = goal
+      ? ('다음 달에는 ' + qJosa(goal, '을를') + ' 목표로 해요. 이번 달에 다진 것을 바탕으로 한 곡을 처음부터 끝까지 안정적으로 이어 가겠습니다.')
+      : '다음 달에는 이번 달에 배운 것을 더 다듬어, 한 곡을 처음부터 끝까지 안정적으로 이어 가겠습니다.';
+    var helpDraft = goal
+      ? ('가정에서도 다음 달 목표인 ' + qJosa(goal, '을를') + ' 함께 기억해 주시고, 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.')
+      : '가정에서는 아이가 연습한 날 짧게라도 칭찬해 주시면 큰 힘이 돼요. 다음 달에도 즐겁게 이어 갈 수 있도록 함께 응원해 주세요.';
+    var report = {
+      name: name, month: month, year: year, mon: mon, monthLabel: monthLabel, monthShort: monthShort,
+      sample: false, quick: true,
+      quickInput: { progress: progress, good: good, hard: hard, goal: goal },
+      sessionCount: 0, dateRange: '', dates: [], sorted: [],
+      subText: monthLabel + ' · 기록 없이 바로 만든 성장 리포트',
+      pieces: pieces,
+      goodAll: [], growAll: [], missionAll: [],
+      goodTop: goodTop, growTop: growTop, missionTop: [],
+      prevMonth: prevMonthKey(month), hasPrev: false, prevCount: 0,
+      compareLines: [],
+      goodLine: goodLine, growLine: growLine,
+      lastNote: '',
+      planDraft: planDraft, helpDraft: helpDraft, kakaoDraft: '',
+      studio: '', teacher: ''
+    };
+    report.kakaoDraft = buildKakaoMessage(report, report.planDraft, report.helpDraft);
+    return report;
+  }
+  function buildQuickKakaoMessage(r, planText, helpText) {
+    var nick = callNameOf(r.name);
+    var q = r.quickInput || {};
+    var k = [];
+    k.push('안녕하세요, ' + honorificWho(nick) + '! 🌿');
+    k.push(r.monthLabel + ' 한 달 동안 ' + nameJosa(nick, '는') + ' 레슨을 즐겁게 잘 따라와 주었어요.');
+    if (q.progress && q.good) k.push('이번 달에는 ' + qJosa(q.progress, '을를') + ' 배우며 ' + qJosa(q.good, '이가') + ' 좋은 성장이 있었어요.');
+    else if (q.progress) k.push('이번 달에는 ' + qJosa(q.progress, '을를') + ' 배우며 즐겁게 레슨을 이어 갔어요.');
+    else if (q.good) k.push('이번 달에는 ' + qJosa(q.good, '이가') + ' 좋은 성장이 있었어요.');
+    else k.push('이번 달에도 레슨을 즐겁게 잘 따라와 주었어요.');
+    var planDraft = normKakaoBlock(r.planDraft), helpDraft = normKakaoBlock(r.helpDraft);
+    var plan = normKakaoBlock(planText == null ? planDraft : planText);
+    var help = normKakaoBlock(helpText == null ? helpDraft : helpText);
+    var planEdited = plan !== planDraft;
+    var helpEdited = help !== helpDraft;
+    var defPlanLine = q.goal ? ('다음 달에는 ' + qJosa(q.goal, '을를') + ' 목표로 함께 해 볼게요.') : '다음 달에는 이번 달에 배운 것을 더 다듬어 볼게요.';
+    var defHelpLine = '가정에서도 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.';
+    if (!planEdited && !helpEdited) {
+      k.push(defPlanLine + ' ' + defHelpLine);
+    } else {
+      if (planEdited) { if (plan) k.push(plan); } else k.push(defPlanLine);
+      if (helpEdited) { if (help) k.push(help); } else k.push(defHelpLine);
+    }
+    k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
+    return k.join('\n');
+  }
+
+  /* ══════════════════════════════════════════════════════════
      5. 상태 · DOM 참조 · 이벤트
      ══════════════════════════════════════════════════════════ */
   var state = {
-    source: 'sample',
+    source: 'quick',
     history: [],
     month: '', student: '',
     qMonth: '', qStudent: '', forceSource: '',
     report: null, draftKey: '', kakaoManual: false,
+    quickReport: null,               // 기록 없이 바로 1장 — 마지막으로 만든 간편 리포트
     drafts: {},                       // { key: { plan, help, kakao, kakaoManual } } — 세션 안에서만 수정 내용 기억
     lockedKey: '',
     logoDataUrl: '', logoImg: null, useLogo: false,
@@ -1337,7 +1478,10 @@
 
   function cacheEls() {
     els = {
-      tabSample: $('tabSample'), tabMine: $('tabMine'), tabMineSub: $('tabMineSub'),
+      tabQuick: $('tabQuick'), tabSample: $('tabSample'), tabMine: $('tabMine'), tabMineSub: $('tabMineSub'),
+      quickCard: $('quickCard'), qName: $('qName'), qProgress: $('qProgress'), qGood: $('qGood'), qHard: $('qHard'), qGoal: $('qGoal'),
+      quickBuild: $('quickBuild'), quickExample: $('quickExample'), emptyQuickBtn: $('emptyQuickBtn'),
+      monthField: $('monthField'), studentField: $('studentField'),
       monthSelect: $('monthSelect'), studentSelect: $('studentSelect'),
       quotaPill: $('quotaPill'), planChip: $('planChip'), srcNote: $('srcNote'),
       emptyState: $('emptyState'), emptySampleBtn: $('emptySampleBtn'),
@@ -1406,10 +1550,15 @@
 
   function syncTabs() {
     var isSample = state.source === 'sample';
+    var isQuick = state.source === 'quick';
     els.tabSample.classList.toggle('is-on', isSample);
     els.tabSample.setAttribute('aria-selected', isSample ? 'true' : 'false');
-    els.tabMine.classList.toggle('is-on', !isSample);
-    els.tabMine.setAttribute('aria-selected', isSample ? 'false' : 'true');
+    els.tabMine.classList.toggle('is-on', !isSample && !isQuick);
+    els.tabMine.setAttribute('aria-selected', (!isSample && !isQuick) ? 'true' : 'false');
+    if (els.tabQuick) {
+      els.tabQuick.classList.toggle('is-on', isQuick);
+      els.tabQuick.setAttribute('aria-selected', isQuick ? 'true' : 'false');
+    }
     els.tabMineSub.textContent = state.history.length
       ? ('저장된 기록 ' + state.history.length + '개 · ' + monthLabelOf(mineMonths()[0] || currentMonthKey()))
       : '아직 저장된 기록이 없어요';
@@ -1426,6 +1575,16 @@
   }
 
   function syncSelectors() {
+    var isQuick = state.source === 'quick';
+    if (els.quickCard) els.quickCard.hidden = !isQuick;
+    if (els.monthField) els.monthField.hidden = isQuick;
+    if (els.studentField) els.studentField.hidden = isQuick;
+    if (isQuick) {
+      els.monthSelect.disabled = true;
+      els.studentSelect.disabled = true;
+      els.srcNote.textContent = '학생 이름과 이번 달 내용을 한 줄씩 적고 버튼을 누르면 ' + monthLabelOf(currentMonthKey()) + ' 성장 리포트 1장이 바로 만들어져요.';
+      return;
+    }
     if (state.source === 'sample') {
       setSelectOptions(els.monthSelect, [{ value: '2026-12', label: '2026년 12월' }]);
       setSelectOptions(els.studentSelect, [{ value: '김민서', label: '김민서(샘플)' }]);
@@ -1495,7 +1654,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function renderFreqChips(container, list, withEmptyText) {
+  function renderFreqChips(container, list, withEmptyText, noCount) {
     container.innerHTML = '';
     if (!list.length) {
       if (withEmptyText) container.appendChild(el('span', 'rs-empty', withEmptyText));
@@ -1504,37 +1663,38 @@
     list.forEach(function (t) {
       var chip = el('span', 'freq-chip');
       chip.appendChild(el('span', '', t.text));
-      chip.appendChild(el('small', '', t.count + '회'));
+      if (!noCount) chip.appendChild(el('small', '', t.count + '회'));
       container.appendChild(chip);
     });
   }
 
   function fillDom(r) {
     els.rsTitle.textContent = r.name + '의 ' + r.monthShort + ' 성장 리포트';
-    els.rsSub.textContent = r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : '');
+    els.rsSub.textContent = r.subText || (r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : ''));
     els.rsStamp.textContent = r.year + ' · ' + r.mon;
     els.rsSample.hidden = !r.sample;
 
     // ① 배운 곡
     els.secPieces.innerHTML = '';
-    if (!r.pieces.length) els.secPieces.appendChild(el('span', 'rs-empty', '이번 달에 기록한 곡이 없어요.'));
+    if (!r.pieces.length) els.secPieces.appendChild(el('span', 'rs-empty', r.quick ? '이번 달 진도는 따로 적지 않았어요.' : '이번 달에 기록한 곡이 없어요.'));
     r.pieces.forEach(function (p) {
       var chip = el('span', 'piece-chip');
       chip.appendChild(el('b', '', p.title));
-      chip.appendChild(el('small', '', p.count + '회'));
+      if (!r.quick) chip.appendChild(el('small', '', p.count + '회'));
       els.secPieces.appendChild(chip);
     });
 
     // ② 좋아진 부분 — 지난달 기록이 없는 첫 달은 '이번 달 잘한 부분'
     if (els.secGoodTitle) els.secGoodTitle.textContent = r.hasPrev ? '지난달보다 좋아진 부분' : '이번 달 잘한 부분';
-    renderFreqChips(els.secGood, r.goodTop, '');
+    renderFreqChips(els.secGood, r.goodTop, '', !!r.quick);
     els.secGoodLine.textContent = r.goodLine;
     els.secCompare.textContent = r.compareLines.join(' ');
+    els.secCompare.hidden = !r.compareLines.join(' ').trim();
     if (r.lastNote) { els.secNote.hidden = false; els.secNote.textContent = '최근 레슨 한마디 — ' + r.lastNote; }
     else { els.secNote.hidden = true; els.secNote.textContent = ''; }
 
     // ③ 연습 중인 포인트
-    renderFreqChips(els.secGrow, r.growTop, '');
+    renderFreqChips(els.secGrow, r.growTop, '', !!r.quick);
     els.secGrowLine.textContent = r.growLine;
     els.secMission.innerHTML = '';
     if (r.missionTop.length) {
@@ -1553,6 +1713,7 @@
     autoGrow(els.kakaoText, 150);
 
     // 레슨별 기록
+    els.secLog.hidden = !!r.quick;
     els.secLogCount.textContent = '(' + r.sessionCount + '회)';
     els.secLogList.innerHTML = '';
     r.sorted.forEach(function (rec) {
@@ -1575,9 +1736,8 @@
     } catch (e) {}
   }
 
-  function buildAndShow(records, name, month, opts) {
-    var report = buildReport(records, name, month, opts);
-    var key = (report.sample ? 'sample' : 'mine') + '|' + normName(name) + '|' + month;
+  function presentReport(report) {
+    var key = (report.sample ? 'sample' : (report.quick ? 'quick' : 'mine')) + '|' + normName(report.name) + '|' + report.month;
     var saved = state.drafts[key];
     report.planText = saved && typeof saved.plan === 'string' ? saved.plan : report.planDraft;
     report.helpText = saved && typeof saved.help === 'string' ? saved.help : report.helpDraft;
@@ -1592,8 +1752,12 @@
     scheduleDraw(0);
     if (!state.trackedGen[key]) {
       state.trackedGen[key] = 1;
-      trackEvent('monthly_report_generate', { source: report.sample ? 'sample' : 'mine', sessions: report.sessionCount });
+      trackEvent('monthly_report_generate', { source: report.sample ? 'sample' : (report.quick ? 'quick' : 'mine'), sessions: report.sessionCount });
     }
+  }
+
+  function buildAndShow(records, name, month, opts) {
+    presentReport(buildReport(records, name, month, opts));
   }
 
   function renderReport(opts) {
@@ -1601,6 +1765,17 @@
     syncTabs();
     syncSelectors();
     updatePlanUI();
+
+    if (state.source === 'quick') {
+      showEmpty(false); showLocked(false);
+      if (state.quickReport) {
+        presentReport(state.quickReport);
+      } else {
+        setReportHidden(true);
+        state.report = null;
+      }
+      return;
+    }
 
     if (state.source === 'sample') {
       showEmpty(false); showLocked(false);
@@ -1646,6 +1821,11 @@
       els.pgTitle.innerHTML = '학원 로고 삽입은<br>Pro 전용 기능이에요';
       els.pgLede.textContent = 'Pro에서는 리포트 카드 위쪽에 학원 로고를 넣고, 학생 전체의 월간 리포트를 제한 없이 만들 수 있어요.';
       trackEvent('monthly_report_pro_gate', { reason: 'logo', source: state.source });
+    } else if (reason === 'quick_limit') {
+      /* 두 번째 학생부터 — 명확하고 부담 없는 Pro 안내 (1개월 4,900원 · 자동결제 없음) */
+      els.pgTitle.innerHTML = '두 번째 학생부터는<br>Pro로 제한 없이 만들 수 있어요';
+      els.pgLede.textContent = '무료 플랜에서는 이번 달 첫 학생 1명의 월간 리포트까지 만들 수 있어요. Pro에서는 학생 전체의 리포트를 제한 없이 만들고 학원 로고도 넣을 수 있어요. 1개월 4,900원 · 자동 결제 없음 — 기간이 끝나면 알아서 무료로 돌아가요.';
+      trackEvent('monthly_report_pro_gate', { reason: 'student_limit', source: 'quick' });
     } else {
       els.pgTitle.innerHTML = '월간 성장 리포트를<br>제한 없이 만들고 싶다면';
       els.pgLede.textContent = '무료 플랜에서는 이번 달 실제 리포트 1건까지 만들 수 있어요. Pro에서는 학생 전체 무제한으로 생성하고 학원 로고를 카드에 넣을 수 있어요.';
@@ -1831,7 +2011,7 @@
     // 부제
     ctx.font = fontStr('500', 22, FONT_SANS);
     ctx.fillStyle = '#8A8075';
-    var sub = r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : '');
+    var sub = r.subText || (r.monthLabel + ' · 총 ' + r.sessionCount + '회 레슨' + (r.dateRange ? ' · ' + r.dateRange : ''));
     ctx.fillText(sub, X, 244);
 
     ctx.strokeStyle = '#E8E1D6'; ctx.lineWidth = 1.5;
@@ -1873,14 +2053,14 @@
       y = drawChips(ctx, pieceItems, X, y, RIGHT, CHIP, PAL.piece);
     } else {
       ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#8A8075'; ctx.textBaseline = 'top';
-      ctx.fillText('이번 달에 기록한 곡이 없어요.', X, y + 4); y += 36;
+      ctx.fillText(r.quick ? '이번 달 진도는 따로 적지 않았어요.' : '이번 달에 기록한 곡이 없어요.', X, y + 4); y += 36;
     }
     y += 20;
 
     // ② 지난달보다 좋아진 부분 — 첫 달에는 '이번 달 잘한 부분'
     var sec2Title = r.hasPrev ? '지난달보다 좋아진 부분' : '이번 달 잘한 부분';
     y = sectionTitle(2, sec2Title, y);
-    var goodItems = r.goodTop.map(function (t) { return { label: t.text, sub: t.count + '회' }; });
+    var goodItems = r.goodTop.map(function (t) { return { label: t.text, sub: t.count ? (t.count + '회') : '' }; });
     if (goodItems.length) {
       y = drawChips(ctx, goodItems, X, y, RIGHT, CHIP, PAL.good);
       y += 10;
@@ -1888,14 +2068,17 @@
     ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#494238'; ctx.textBaseline = 'top';
     var goodLines = capLines(ctx, wrapCanvasLines(ctx, r.goodLine, MAXW), 3, MAXW);
     y = drawLines(ctx, goodLines, X, y, LH);
-    ctx.fillStyle = '#83633E';
-    var cmpLines = capLines(ctx, wrapCanvasLines(ctx, r.compareLines.join(' '), MAXW), 2, MAXW);
-    y = drawLines(ctx, cmpLines, X, y + 2, LH);
+    var cmpStr = r.compareLines.join(' ').trim();
+    if (cmpStr) {
+      ctx.fillStyle = '#83633E';
+      var cmpLines = capLines(ctx, wrapCanvasLines(ctx, cmpStr, MAXW), 2, MAXW);
+      y = drawLines(ctx, cmpLines, X, y + 2, LH);
+    }
     y += 20;
 
     // ③ 아직 어려워하는 부분 · 연습 중인 포인트
     y = sectionTitle(3, '아직 어려워하는 부분 · 연습 중인 포인트', y);
-    var growItems = r.growTop.map(function (t) { return { label: t.text, sub: t.count + '회' }; });
+    var growItems = r.growTop.map(function (t) { return { label: t.text, sub: t.count ? (t.count + '회') : '' }; });
     if (growItems.length) {
       y = drawChips(ctx, growItems, X, y, RIGHT, CHIP, PAL.grow);
       y += 10;
@@ -2064,16 +2247,77 @@
      10. 이벤트 연결 · 시작
      ══════════════════════════════════════════════════════════ */
   function setSource(src) {
-    if (src !== 'sample' && src !== 'mine') return;
+    if (src !== 'sample' && src !== 'mine' && src !== 'quick') return;
     state.source = src;
     if (src === 'mine') resetSelectors({ keepMonth: true });
     renderReport({ userAction: true });
   }
 
+  /* ── 기록 없이 바로 1장 — 입력값 읽기 · 만들기 ───────────────── */
+  function readQuickInputs() {
+    return {
+      name: els.qName ? els.qName.value : '',
+      progress: els.qProgress ? els.qProgress.value : '',
+      good: els.qGood ? els.qGood.value : '',
+      hard: els.qHard ? els.qHard.value : '',
+      goal: els.qGoal ? els.qGoal.value : ''
+    };
+  }
+  function fillQuickExample() {
+    if (els.qName) els.qName.value = QUICK_EXAMPLE.name;
+    if (els.qProgress) els.qProgress.value = QUICK_EXAMPLE.progress;
+    if (els.qGood) els.qGood.value = QUICK_EXAMPLE.good;
+    if (els.qHard) els.qHard.value = QUICK_EXAMPLE.hard;
+    if (els.qGoal) els.qGoal.value = QUICK_EXAMPLE.goal;
+  }
+  function buildQuickFromForm() {
+    var q = readQuickInputs();
+    var name = String(q.name || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if (!name) {
+      showToast('학생 이름을 먼저 적어 주세요');
+      if (els.qName && els.qName.focus) els.qName.focus();
+      return;
+    }
+    var hasBody = !!(String(q.progress || '').trim() || String(q.good || '').trim() || String(q.hard || '').trim() || String(q.goal || '').trim());
+    if (!hasBody) {
+      showToast('이번 달 진도나 좋아진 점을 한 줄만 적어 주세요');
+      if (els.qProgress && els.qProgress.focus) els.qProgress.focus();
+      return;
+    }
+    var month = currentMonthKey();
+    var key = reportKey(name, month);
+    /* 기존 무료 정책 그대로 — 한 달에 첫 학생 1명은 무료, 두 번째 학생부터는 Pro 안내 */
+    var access = ensureAccess(key);
+    if (!access.ok) {
+      openProGate('quick_limit');
+      return;
+    }
+    q.name = name; q.month = month;
+    var report = buildQuickReport(q);
+    state.quickReport = report;
+    state.source = 'quick';
+    renderReport({ userAction: true });
+    updatePlanUI();
+    trackEvent('monthly_report_quick_build', {
+      free_used: access.consumed ? 1 : 0,
+      has_progress: q.progress ? 1 : 0, has_good: q.good ? 1 : 0, has_hard: q.hard ? 1 : 0, has_goal: q.goal ? 1 : 0
+    });
+    showToast('성장 리포트 1장을 만들었어요');
+    try { els.reportGrid.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+
   function bindEvents() {
+    if (els.tabQuick) els.tabQuick.addEventListener('click', function () { if (state.source !== 'quick') setSource('quick'); });
     els.tabSample.addEventListener('click', function () { if (state.source !== 'sample') setSource('sample'); });
     els.tabMine.addEventListener('click', function () { if (state.source !== 'mine') setSource('mine'); });
     els.emptySampleBtn.addEventListener('click', function () { setSource('sample'); });
+    if (els.emptyQuickBtn) els.emptyQuickBtn.addEventListener('click', function () { setSource('quick'); });
+    if (els.quickBuild) els.quickBuild.addEventListener('click', buildQuickFromForm);
+    if (els.quickExample) els.quickExample.addEventListener('click', function () { fillQuickExample(); showToast('예시를 채웠어요 · 우리 학생 이름으로 바꿔 보세요'); });
+    [els.qName, els.qProgress, els.qGood, els.qHard, els.qGoal].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); buildQuickFromForm(); } });
+    });
 
     els.monthSelect.addEventListener('change', function () {
       if (state.source !== 'mine') return;
@@ -2176,7 +2420,7 @@
     try {
       var qs = new URLSearchParams(window.location.search);
       var src = qs.get('source') || qs.get('src');
-      if (src === 'sample' || src === 'mine') state.forceSource = src;
+      if (src === 'sample' || src === 'mine' || src === 'quick') state.forceSource = src;
       var qm = qs.get('month');
       if (qm && /^\d{4}-\d{2}$/.test(qm)) state.qMonth = qm;
       var qsName = qs.get('student');
@@ -2190,8 +2434,9 @@
     applyQuery();
     bindEvents();
 
+    /* 저장된 기록이 없으면 '기록 없이 바로 1장'(간편 입력)으로 바로 들어가게 한다 */
     if (state.forceSource) state.source = state.forceSource;
-    else state.source = state.history.length ? 'mine' : 'sample';
+    else state.source = state.history.length ? 'mine' : 'quick';
     if (state.source === 'mine' && !state.history.length) state.source = 'sample';
     resetSelectors();
 
@@ -2216,6 +2461,8 @@
       state: state,
       getReport: function () { return state.report; },
       buildReport: buildReport,
+      buildQuickReport: buildQuickReport,
+      buildQuickFromForm: buildQuickFromForm,
       buildKakaoMessage: buildKakaoMessage,
       josa: josa, nameJosa: nameJosa, hasBatchim: hasBatchim, qJosa: qJosa,
       draw: drawCard, readQuota: readQuota, ensureAccess: ensureAccess,
