@@ -1921,6 +1921,38 @@
     .gacc-steps li{font-size:12.1px;line-height:1.58}
     .gacc-actions .btn{width:100%;height:44px}
   }
+
+  /* 8) 첫 화면 메인 CTA 2개 — 원생별 피드백 · 월간 성장 리포트 (2027-01-02) */
+  .recital-hero .rh-cta-main{gap:12px;margin-top:28px}
+  .recital-hero .rh-btn.rh-btn-stack{
+    flex-direction:column;gap:3px;height:auto;min-height:58px;padding:10px 26px 11px;min-width:232px;
+  }
+  .recital-hero .rh-btn-stack .rh-btn-main{font-size:14.8px;font-weight:600;line-height:1.3;white-space:nowrap}
+  .recital-hero .rh-btn-stack .rh-btn-sub{font-size:11.6px;font-weight:400;line-height:1.3;color:#EAD3A8;white-space:nowrap}
+  .recital-hero .rh-btn-stack:hover .rh-btn-sub{color:#F5E5C6}
+  .recital-hero .rh-sub-links{
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 8px;
+    margin:14px auto 0;font-family:var(--ph-sans);font-size:12.6px;font-weight:400;color:#7B7F89;line-height:1.6;
+  }
+  .recital-hero .rh-sub-label{color:#989AA2;font-size:11.8px;margin-right:2px}
+  .recital-hero .rh-sub-link{
+    color:var(--ph-navy);font-size:12.8px;font-weight:500;text-decoration:underline;
+    text-underline-offset:4px;text-decoration-color:rgba(176,141,87,.7);
+  }
+  .recital-hero .rh-sub-link:hover{color:var(--ph-gold-deep)}
+  .recital-hero .rh-sub-dot{color:var(--ph-gold);opacity:.9}
+  .recital-hero .rh-br-m{display:none}
+  .pro-value .pv-sub b{color:var(--ph-navy);font-weight:600}
+  @media (max-width:600px){
+    .recital-hero .rh-cta-main{gap:8px;margin-top:20px}
+    .recital-hero .rh-btn.rh-btn-stack{width:100%;max-width:310px;min-height:54px;padding:9px 12px 10px}
+    .recital-hero .rh-btn-stack .rh-btn-main{font-size:13.8px}
+    .recital-hero .rh-btn-stack .rh-btn-sub{font-size:11.2px}
+    .recital-hero .rh-sub-links{font-size:11.8px;gap:3px 6px;margin-top:12px}
+    .recital-hero .rh-sub-link{font-size:12.2px}
+    .recital-hero .rh-sub-label{font-size:11.2px}
+    .recital-hero .rh-br-m{display:inline}
+  }
 </style>
 </head>
 <body>
@@ -1942,7 +1974,7 @@
       <div class="site-tabs-in">
         <a class="site-tab is-on" href="index.html" aria-current="page"><span class="st-label">레슨카드</span><span class="st-note">오늘의 레슨 기록</span></a>
         <a class="site-tab" href="counsel.html#reply-helper"><span class="st-label">학부모 카톡 답장</span><span class="st-note">답장 도우미</span></a>
-        <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 성장 리포트</span><span class="st-note">PRO</span></a>
+        <a class="site-tab" href="monthly-report.html"><span class="st-label">월간 성장 리포트</span><span class="st-note">1장 무료</span></a>
         <a class="site-tab" href="batch-report.html"><span class="st-label">원생별 피드백 한 번에</span><span class="st-note">3명 무료</span></a>
         <a class="site-tab" href="attendance.html"><span class="st-label">출석부</span><span class="st-note">무료</span></a>
         <a class="site-tab" href="resources.html"><span class="st-label">선생님 자료실</span></a>
@@ -1966,12 +1998,24 @@
     <div class="rh-frame">
       <p class="rh-kicker">Piano Studio Worknote</p>
       <span class="rh-kicker-rule" aria-hidden="true"></span>
-      <h1 id="heroTitle">매일의 레슨 기록이 쌓이면<br>한 달의 성장 리포트가 완성돼요.</h1>
-      <p class="rh-lede">학부모님께 우리 아이가 얼마나 성장했는지 보여주세요.</p>
-      <div class="rh-cta" aria-label="무료로 바로 시작하기">
-        <a class="rh-btn rh-btn-primary" id="heroCardBtn" href="#lessonForm">오늘의 레슨카드 만들기</a>
-        <a class="rh-btn rh-btn-ghost" id="heroReplyBtn" href="counsel.html#reply-helper">학부모 카톡 답장 만들기</a>
+      <h1 id="heroTitle">오늘 수업한 아이들,<br><span class="rh-h1-q">학부모님께 어떻게 <br class="rh-br-m">전하고 계세요?</span></h1>
+      <p class="rh-lede">수업 메모만 간단히 적어주세요. 학생별 피드백부터 월간 성장 리포트까지 만들어 드려요.</p>
+      <div class="rh-cta rh-cta-main" aria-label="무료로 바로 시작하기">
+        <a class="rh-btn rh-btn-primary rh-btn-stack" id="heroBatchBtn" href="batch-report.html">
+          <span class="rh-btn-main">원생 여러 명 피드백 만들기</span>
+          <span class="rh-btn-sub">3명까지 무료 체험</span>
+        </a>
+        <a class="rh-btn rh-btn-primary rh-btn-stack" id="heroMonthlyBtn" href="monthly-report.html">
+          <span class="rh-btn-main">월간 성장 리포트 만들기</span>
+          <span class="rh-btn-sub">기존 기록 없이도 1장 무료</span>
+        </a>
       </div>
+      <p class="rh-sub-links">
+        <span class="rh-sub-label">바로 만들기</span>
+        <a class="rh-sub-link" id="heroCardBtn" href="#lessonForm">오늘의 레슨카드 만들기</a>
+        <span class="rh-sub-dot" aria-hidden="true">·</span>
+        <a class="rh-sub-link" id="heroReplyBtn" href="counsel.html#reply-helper">학부모 카톡 답장</a>
+      </p>
       <p class="rh-free">회원가입 없이 무료로 시작하세요.</p>
       <div class="rh-guide-row">
         <button class="rh-guide-btn" type="button" data-guide-open>❓ 처음이세요? 쉬운 사용법 보기</button>
@@ -2006,9 +2050,9 @@
     <div class="pv-in">
       <p class="pv-kicker">LessonCard Pro</p>
       <span class="pv-rule" aria-hidden="true"></span>
-      <h2 id="proValueTitle"><span aria-hidden="true">📋</span> 한 달 동안 얼마나 달라졌을까요? <span class="pv-tag">PRO</span></h2>
+      <h2 id="proValueTitle"><span aria-hidden="true">📋</span> 한 달 동안 얼마나 달라졌을까요? <span class="pv-tag">1장 무료</span></h2>
       <p class="pv-lead">원생이 30명인데, 월말마다 학부모님께 일일이 어떻게 피드백을 드리세요?</p>
-      <p class="pv-sub">매일 수업 후 짧게 남겨둔 기록으로 학생별 월간 성장 리포트를 만들어 보세요.</p>
+      <p class="pv-sub">매일 수업 후 짧게 남겨둔 기록으로 학생별 월간 성장 리포트를 만들어 보세요. 레슨 기록이 없어도 <b>기록 없이 바로 1장</b>에서 첫 학생 1장을 무료로 바로 만들어 볼 수 있어요.</p>
       <div class="pv-body">
         <figure class="pv-shot">
           <div class="pv-shot-frame">
@@ -2863,8 +2907,10 @@
             <li><span class="num" aria-hidden="true">3</span><span>월말에 <b>학생과 해당 월을 선택해요.</b><br>한 달 동안 배운 내용과 성장한 모습을 확인할 수 있어요.</span></li>
             <li><span class="num" aria-hidden="true">4</span><span>완성된 리포트를 학부모님께 보내세요.<br><b>사진으로 저장</b>해서 카카오톡으로 보내면 끝이에요!</span></li>
           </ol>
+          <p class="gacc-note">💡 <b>레슨 기록이 없어도 괜찮아요.</b> ‘기록 없이 바로 1장’에서 학생 이름과 이번 달 진도·좋아진 점만 적으면 <b>첫 학생 1장은 무료로</b> 바로 만들 수 있어요.</p>
           <div class="gacc-actions">
-            <a class="btn btn-primary" href="monthly-report.html?source=sample">완성된 리포트 구경하기</a>
+            <a class="btn btn-primary" href="monthly-report.html">기록 없이 바로 1장 무료로 만들기 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline" href="monthly-report.html?source=sample">완성된 리포트 구경하기</a>
           </div>
         </div>
       </div>

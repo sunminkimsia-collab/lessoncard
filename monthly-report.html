@@ -463,6 +463,32 @@
     html{scroll-behavior:auto}
     *{transition:none !important;animation:none !important}
   }
+
+  /* ── 입력 변경(stale) 안내 · 수정 내용 동기화 안내 (2027-01-02) ── */
+  .mr-banner{
+    display:flex;align-items:center;gap:11px;flex-wrap:wrap;
+    margin:0 0 14px;padding:13px 15px;border-radius:0;
+    background:#FDF3EC;border:1px solid rgba(194,112,59,.42);border-left:4px solid var(--ember);
+    box-shadow:0 10px 24px -20px rgba(120,60,20,.55);
+  }
+  .mr-banner[hidden]{display:none}
+  .mr-banner .mb-ico{flex:none;font-size:19px;line-height:1}
+  .mr-banner .mb-txt{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mr-banner .mb-txt b{font-size:13.6px;font-weight:800;letter-spacing:-.015em;color:#8C3B1D;line-height:1.45}
+  .mr-banner .mb-txt small{font-size:11.8px;line-height:1.5;color:#8A5A3C}
+  .mr-banner .btn{flex:none}
+  .mr-banner .pmodal-later.mr-b-close{width:auto;margin:0;padding:8px 4px;flex:none;font-size:12px}
+  .mr-banner.is-sync{background:#F1F6F1;border-color:var(--pine-line);border-left-color:var(--pine)}
+  .mr-banner.is-sync .mb-txt b{color:var(--pine)}
+  .mr-banner.is-sync .mb-txt small{color:var(--pine-2)}
+  .mr-banner.is-sync .pmodal-later.mr-b-close{color:var(--pine-2)}
+  .report-grid.is-stale .report-sheet{opacity:.38;filter:grayscale(.25);pointer-events:none;user-select:none}
+  .report-grid.is-stale .canvas-wrap,
+  .report-grid.is-stale .kakao-text{opacity:.38;filter:grayscale(.25);pointer-events:none}
+  .report-grid.is-stale .card-box .box-actions{opacity:.6}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.35)}
+  .freq-chip,.piece-chip{max-width:100%}
+  .freq-chip span,.piece-chip b{overflow-wrap:anywhere;word-break:break-word}
 </style>
 <link rel="stylesheet" href="recital-theme.css?v=20261228">
 </head>
@@ -593,6 +619,34 @@
       </div>
     </div>
 
+    <!-- ── 입력이 바뀌었을 때(stale) · 수정 내용 동기화 안내 ───── -->
+    <div class="mr-banner" id="staleBanner" role="alert" hidden>
+      <span class="mb-ico" aria-hidden="true">⚠️</span>
+      <span class="mb-txt">
+        <b>입력 내용이 바뀌었어요. 리포트를 다시 만들어 주세요.</b>
+        <small>바뀐 내용으로 새 리포트를 만들기 전에는 이전 리포트를 복사하거나 사진으로 저장할 수 없어요.</small>
+      </span>
+      <button class="btn btn-primary btn-sm" id="staleRebuildBtn" type="button">지금 내용으로 다시 만들기</button>
+    </div>
+    <div class="mr-banner" id="conflictBanner" role="alert" hidden>
+      <span class="mb-ico" aria-hidden="true">🔁</span>
+      <span class="mb-txt">
+        <b>수정한 내용과 다른 항목이 있어요 — 같이 반영할까요?</b>
+        <small id="conflictDetail"></small>
+      </span>
+      <button class="btn btn-primary btn-sm" id="conflictApplyBtn" type="button">같이 반영하기</button>
+      <button class="pmodal-later mr-b-close" id="conflictCloseBtn" type="button">닫기</button>
+    </div>
+    <div class="mr-banner is-sync" id="syncBanner" role="status" hidden>
+      <span class="mb-ico" aria-hidden="true">🔄</span>
+      <span class="mb-txt">
+        <b id="syncBannerTitle">수정한 내용을 다른 항목에도 함께 반영했어요.</b>
+        <small id="syncBannerDetail"></small>
+      </span>
+      <button class="btn btn-outline btn-sm" id="syncUndoBtn" type="button">되돌리기</button>
+      <button class="pmodal-later mr-b-close" id="syncCloseBtn" type="button">닫기</button>
+    </div>
+
     <!-- ── 리포트 본문 + 카드/카톡 ─────────────────────────── -->
     <div class="report-grid" id="reportGrid">
 
@@ -610,7 +664,7 @@
         </header>
 
         <ol class="rs-list">
-          <li class="rs-sec">
+          <li class="rs-sec" id="secPiecesSec">
             <h3><span class="num" aria-hidden="true">1</span>이번 달 배운 곡</h3>
             <div class="rs-body">
               <div class="piece-wrap" id="secPieces"></div>
@@ -1257,12 +1311,12 @@
         : '다음 달에는 이번 달에 배운 곡을 더 다듬으며 즐겁게 이어 가려고 합니다.';
       goodLine = s1 + ' ' + s2;
     } else {
-      goodLine = '이번 달에는 따로 적어 둔 칭찬이 없었어요. 다음 달에는 아이의 좋은 점을 한 가지씩 꼼꼼히 남겨 보려고 합니다.';
+      goodLine = '이번 달 ' + nameJosa(nick, '는') + ' ' + koCount(sorted.length) + ' 번의 레슨을 꾸준히 잘 따라와 주었어요.';
     }
 
     var growLine = growTop.length
       ? ('아직 조금 더 다듬고 싶은 부분은 ' + listLastJosa(growPhrases.slice(0, 3), '이가') + '에요.')
-      : '이번 달에는 따로 적어 둔 보완 포인트가 없었어요. 지금 흐름을 그대로 이어 가면 되겠습니다.';
+      : '지금의 좋은 흐름을 그대로 이어 가면 되겠습니다.';
 
     // ④ 다음 달 지도 계획 초안
     var pieceNames = pieces.slice(0, 3).map(function (p) { return p.title; });
@@ -1374,6 +1428,326 @@
     var w = String(word || '').trim();
     return "'" + w + "'" + (hasBatchim(w) ? '이에요' : '예요');
   }
+
+  /* ── 자연스러운 문장 다듬기 (2027-01-02) ─────────────────────
+     선생님이 적은 메모를 따옴표로 그대로 붙이지 않고 활용형으로 다듬어
+     학부모님께 그대로 보내도 어색하지 않은 해요체 문장으로 만든다.
+     서버·AI 호출 없이 이 기기 안에서만 동작한다(기존 개인정보 안내 유지). */
+  var JONG_NIEUN = 4, JONG_RIEUL = 8, JONG_MIEUM = 16, JONG_BIEUP = 17, JONG_SSANG = 20;
+  var JUNG_A = 0, JUNG_EO = 4, JUNG_O = 8, JUNG_U = 13, JUNG_EU = 18, JUNG_I = 20, JUNG_YEO = 6, JUNG_WA = 9, JUNG_WO = 14;
+  var NOUN_STOP = ['마음', '처음', '모음', '자음', '리듬', '가슴', '이름', '느낌', '사람', '걸음', '꿈', '봄', '밤', '구멍', '시간', '음악'];
+  var PARTICLE_TAILS = ['이', '가', '은', '는', '을', '를', '의', '에', '에서', '으로', '로', '과', '와', '도', '만', '부터', '까지', '처럼', '보다', '하면', '되면', '씩', '히', '게', '면', '서', '요', '고', '며', '나', '야', '잖', '지'];
+  var VERB_HA_RE = /(노력|연습|집중|좋아|미워|사랑|사용|생각|이해|시작|끝내|기억|표현|반복|연주|준비|도전|계획|확인|점검|정리|바꾸|고치|만들|읽|쓰|치|듣|보|가|오|하)$/;
+
+  function hDec(ch) {
+    var c = ch.charCodeAt(0) - 0xAC00;
+    if (c < 0 || c > 11171) return null;
+    return { cho: Math.floor(c / 588), jung: Math.floor((c % 588) / 28), jong: c % 28 };
+  }
+  function hComp(cho, jung, jong) { return String.fromCharCode(0xAC00 + cho * 588 + jung * 28 + (jong || 0)); }
+  function isPositiveJung(j) { return j === 0 || j === 8 || j === 9 || j === 10 || j === 11 || j === 12; }
+  function stripQuoteMarks(s) {
+    return String(s == null ? '' : s).replace(/^[\s'"“”‘’「」『』]+|[\s'"“”‘’「」『』]+$/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function stripEndPunct(s) { return String(s == null ? '' : s).replace(/[\s.!?~…。]+$/g, '').trim(); }
+  function cleanQuick(s) { return stripEndPunct(stripQuoteMarks(s)); }
+  function endsWithAny(s, arr) {
+    for (var i = 0; i < arr.length; i++) { if (s.length >= arr[i].length && s.slice(-arr[i].length) === arr[i]) return true; }
+    return false;
+  }
+  function copulaOf(word) { var w = String(word == null ? '' : word).trim(); return w + (hasBatchim(w) ? '이에요' : '예요'); }
+  function withDot(s) { s = String(s == null ? '' : s).trim(); return /[.!?]$/.test(s) ? s : (s + '.'); }
+
+  /* 활용형 만들기 — 어간(stem) + 해요체(현재/과거) */
+  function conjugateStem(stem, tense) {
+    stem = String(stem || '');
+    if (!stem) return '';
+    var past = tense === 'past';
+    if (stem.charAt(stem.length - 1) === '하') return stem.slice(0, -1) + (past ? '했어요' : '해요');
+    var li = stem.length - 1;
+    var d = hDec(stem.charAt(li));
+    if (!d) return stem + (past ? '했어요' : '해요');
+    var head = stem.slice(0, li);
+    /* ㅂ 불규칙 — 어렵다·쉽다·춥다·돕다 */
+    if (d.jong === JONG_BIEUP && !/(잡|입|씹|접|좁|넓)$/.test(stem)) {
+      var base = head + hComp(d.cho, d.jung, 0);
+      if (d.jung === JUNG_O) return base + (past ? '왔어요' : '와요');
+      return base + (past ? '웠어요' : '워요');
+    }
+    if (d.jong === 0) {
+      if (d.jung === JUNG_EU) {
+        var prev = li > 0 ? hDec(stem.charAt(li - 1)) : null;
+        var posEu = !!(prev && isPositiveJung(prev.jung));
+        return head + hComp(d.cho, posEu ? JUNG_A : JUNG_EO, past ? JONG_SSANG : 0) + (past ? '어요' : '요');
+      }
+      if (d.jung === JUNG_A || d.jung === JUNG_EO || d.jung === JUNG_O || d.jung === JUNG_U || d.jung === JUNG_I) {
+        var vj = d.jung === JUNG_A ? JUNG_A : (d.jung === JUNG_EO ? JUNG_EO : (d.jung === JUNG_O ? JUNG_WA : (d.jung === JUNG_U ? JUNG_WO : JUNG_YEO)));
+        return head + hComp(d.cho, vj, past ? JONG_SSANG : 0) + (past ? '어요' : '요');
+      }
+      if (d.jung === 16 || d.jung === 19 || d.jung === 2 || d.jung === 17) {
+        return past ? (head + hComp(d.cho, d.jung, JONG_SSANG) + '어요') : (stem + '어요');
+      }
+      return head + hComp(d.cho, d.jung, past ? JONG_SSANG : 0) + (past ? '어요' : '요');
+    }
+    var pos = isPositiveJung(d.jung);
+    return stem + (past ? (pos ? '았어요' : '었어요') : (pos ? '아요' : '어요'));
+  }
+  /* 관형사형(-은/-ㄴ/한) — '좋아진 점', '빠른 부분', '성실한 모습' */
+  function attributiveStem(stem) {
+    stem = String(stem || '');
+    if (!stem) return '';
+    if (stem === '늘') return '늘어난';
+    if (/(없|있)$/.test(stem)) return stem + '는';
+    if (stem.charAt(stem.length - 1) === '하') return stem.slice(0, -1) + '한';
+    if (/르$/.test(stem)) {
+      var dr = hDec(stem.charAt(stem.length - 1));
+      return stem.slice(0, -1) + hComp(dr.cho, dr.jung, JONG_NIEUN);
+    }
+    var li = stem.length - 1, d = hDec(stem.charAt(li));
+    if (!d) return stem;
+    var head = stem.slice(0, li);
+    if (d.jong === JONG_BIEUP && !/(잡|입|씹|접|좁|넓)$/.test(stem)) {
+      return head + hComp(d.cho, d.jung, 0) + '운';
+    }
+    if (d.jong === JONG_RIEUL) return head + hComp(d.cho, d.jung, JONG_NIEUN);
+    if (d.jong === 0) return head + hComp(d.cho, d.jung, JONG_NIEUN);
+    return stem + '은';
+  }
+  /* 현재 관형사형(-는) — '빨라지는 부분', '부족한 부분', '묻히는 부분' */
+  function presentModifierStem(stem) {
+    stem = String(stem || '');
+    if (!stem) return '';
+    var last = stem.charAt(stem.length - 1);
+    if (last === '하') return VERB_HA_RE.test(stem) ? (stem + '는') : attributiveStem(stem);
+    if (/르$/.test(stem)) return attributiveStem(stem);
+    var d = hDec(last);
+    if (!d) return stem;
+    if (d.jong === 0 && d.jung !== JUNG_EU) return stem + '는';
+    return attributiveStem(stem);
+  }
+  /* '~함/됨/짐/ㅁ' 명사형 → 어간 */
+  function nominalStem(word) {
+    var w = String(word || '');
+    if (!w) return '';
+    if (NOUN_STOP.indexOf(w) >= 0) return '';
+    var last = w.charAt(w.length - 1);
+    if (last === '음') return w.slice(0, -1);
+    var d = hDec(last);
+    if (d && d.jong === JONG_MIEUM) return w.slice(0, -1) + hComp(d.cho, d.jung, 0);
+    return '';
+  }
+  function headNeedsParticle(head) {
+    if (!head) return false;
+    var toks = head.split(' ');
+    if (toks.length > 4) return false;
+    var last = toks[toks.length - 1];
+    if (!last || !/[가-힣]$/.test(last)) return false;
+    for (var i = 0; i < PARTICLE_TAILS.length; i++) {
+      var t = PARTICLE_TAILS[i];
+      if (last === t || (last.length > t.length && last.slice(-t.length) === t)) return false;
+    }
+    return true;
+  }
+  /* 문장 조각 분석 — { raw | polite, modifier, present } */
+  function clauseForms(text, particle) {
+    var s = cleanQuick(text);
+    if (!s) return null;
+    var i = s.lastIndexOf(' ');
+    var head = i < 0 ? '' : s.slice(0, i);
+    var tail = i < 0 ? s : s.slice(i + 1);
+    if (/(?:요|니다|까)$/.test(tail)) return { kind: 'polite', polite: s, modifier: '', present: '' };
+    if (/하기$/.test(tail)) return { kind: 'raw', text: s };
+    var stem = '';
+    if (/다$/.test(tail)) {
+      if (/(았다|었다|였다|했다)$/.test(tail)) return { kind: 'polite', polite: (head ? head + ' ' : '') + tail.slice(0, -1) + '어요', modifier: '', present: '' };
+      if (/한다$/.test(tail)) stem = tail.slice(0, -2) + '하';
+      else if (/된다$/.test(tail)) stem = tail.slice(0, -2) + '되';
+      else stem = tail.slice(0, -1);
+    } else if (/져$/.test(tail)) {
+      stem = tail.slice(0, -1) + '지';
+    } else {
+      stem = nominalStem(tail);
+    }
+    if (!stem) return { kind: 'raw', text: s };
+    var h2 = head;
+    if (h2 && particle && headNeedsParticle(h2)) h2 = josa(h2, particle);
+    var pre = h2 ? (h2 + ' ') : '';
+    return {
+      kind: 'predicate',
+      polite: pre + conjugateStem(stem, 'past'),
+      modifier: pre + attributiveStem(stem),
+      present: pre + presentModifierStem(stem)
+    };
+  }
+  /* '5~8번' → '5번부터 8번까지', '체르니 100번 5~8번' → '체르니 100번 중 5번부터 8번까지' */
+  function prettyRange(s) {
+    var t = String(s || '');
+    t = t.replace(/(\d+)\s*(?:~|-|–|—)\s*(\d+)\s*(번|마디|쪽|장)/g, function (m, a, b, u) { return a + u + '부터 ' + b + u + '까지'; });
+    t = t.replace(/(\d+)\s*(번|마디|쪽|장)\s+(\d+\s*(?:번|마디|쪽|장)부터)/g, function (m, a, u, rest) { return a + u + ' 중 ' + rest; });
+    return t;
+  }
+  function studyObj(phrase) {
+    if (!phrase) return '';
+    if (endsWithAny(phrase, ['까지', '부터', '도', '만', '와', '과'])) return phrase;
+    return josa(phrase, '을를');
+  }
+  /* 메트로놈/템포 목표 — '메트로놈 72' → {label:'메트로놈', num:'72'} */
+  function metronomeGoal(goal) {
+    var g = cleanQuick(goal);
+    if (!g) return null;
+    var m = g.match(/^(메트로놈|템포|속도|박자기|BPM|bpm)\s*(?:을|를|에|로|으로)?\s*(\d+)\s*(?:에\s*맞춰|에|로|으로|bpm)?$/i);
+    if (m) return { label: m[1], num: m[2] };
+    if (/^\d+$/.test(g)) return { label: '메트로놈', num: g };
+    return null;
+  }
+  /* 다음 달 목표 → '~에 집중할 예정'에 붙는 명사구 */
+  function goalPhrase(goal) {
+    var g = cleanQuick(goal);
+    if (!g) return '';
+    var met = metronomeGoal(g);
+    if (met) return met.label + ' ' + met.num + '에 맞춰 일정한 템포로 연주하는 연습';
+    if (/(메트로놈|템포|속도)\s*\d+/.test(g) && /(연습|맞춰|연주)/.test(g)) return g;
+    if (/(?:유지|유지하기)$/.test(g)) {
+      var body = g.replace(/\s*(?:을|를)?\s*유지(?:하기)?$/, '').trim();
+      return body ? (josa(body, '을를') + ' 유지하는 연습') : g;
+    }
+    if (/하기$/.test(g)) return g;
+    if (/다$/.test(g)) {
+      if (/(았다|었다|였다|했다)$/.test(g)) return g.slice(0, -1) + '는 것';
+      var st = /한다$/.test(g) ? g.slice(0, -2) + '하' : (/된다$/.test(g) ? g.slice(0, -2) + '되' : g.slice(0, -1));
+      return st + '는 것';
+    }
+    var ns = nominalStem(g);
+    if (ns) return ns + '는 것';
+    return g;
+  }
+
+  function quickTexts(q) {
+    q = q || {};
+    var name = String(q.name || '').trim();
+    var nick = callNameOf(name);
+    var nickN = nameJosa(nick, '는');
+    var progressRaw = cleanQuick(q.progress), goodRaw = cleanQuick(q.good), hardRaw = cleanQuick(q.hard), goalRaw = cleanQuick(q.goal);
+
+    /* ① 이번 달 진도 */
+    var p = { phrase: '', studyText: '', sentence: '', kakao: '' };
+    if (progressRaw) {
+      var pretty = prettyRange(progressRaw);
+      p.phrase = pretty;
+      p.studyText = pretty.replace(/\s*\/\s*/g, ', ');
+      var pf = clauseForms(pretty, '을를');
+      if (pf && pf.polite) {
+        p.clause = pf.polite;
+        p.studyText = '';
+        p.sentence = nickN + ' 이번 달 ' + withDot(pf.polite);
+        p.kakao = '이번 달에는 ' + withDot(pf.polite);
+      } else {
+        p.sentence = nickN + ' 이번 달 ' + studyObj(p.studyText) + ' 공부했어요.';
+        p.kakao = '이번 달에는 ' + studyObj(p.studyText) + ' 공부했어요.';
+      }
+    }
+    /* ② 좋아진 점 */
+    var g = { chip: '', sentence: '', kakao: '' };
+    if (goodRaw) {
+      var gf = clauseForms(goodRaw, '이가');
+      if (gf && gf.polite) {
+        g.chip = gf.modifier ? (gf.modifier + ' 점') : gf.polite;
+        g.sentence = gf.modifier ? ('특히 ' + gf.modifier + ' 점이 가장 반가웠어요.') : ('특히 ' + withDot(gf.polite));
+        g.kakao = g.sentence;
+      } else {
+        g.chip = goodRaw;
+        var gc = copulaOf(goodRaw);
+        g.sentence = '이번 달 ' + nick + '의 가장 큰 성장은 ' + gc + '.';
+        g.kakao = g.sentence;
+      }
+    }
+    /* ③ 어려운 점 */
+    var h = { chip: '', sentence: '', kakao: '', modifier: '' };
+    var hardCore = hardRaw.replace(/^아직(?:은)?\s+/, '');
+    if (hardCore) {
+      var hf = clauseForms(hardCore, '이가');
+      if (hf && hf.present) {
+        h.modifier = hf.present;
+        h.chip = hf.present + ' 부분';
+        h.sentence = '아직은 ' + hf.present + ' 부분이 있어요.';
+        h.kakao = h.sentence;
+      } else if (hf && hf.polite) {
+        h.chip = hardCore;
+        h.sentence = '아직은 ' + withDot(hf.polite);
+        h.kakao = h.sentence;
+      } else {
+        h.chip = hardCore;
+        h.sentence = '아직 ' + josa(hardCore, '은는') + ' 조금 더 다듬어 가면 좋겠어요.';
+        h.kakao = h.sentence;
+      }
+    }
+    /* ④ 다음 달 목표 */
+    var goal = { raw: goalRaw, phrase: '', met: null, sentence: '', kakao: '', formal: '' };
+    if (goalRaw) {
+      goal.met = metronomeGoal(goalRaw);
+      goal.phrase = goalPhrase(goalRaw);
+      goal.sentence = '다음 달에는 ' + goal.phrase + '에 집중할 예정이에요.';
+      goal.kakao = goal.sentence;
+      goal.formal = '다음 달에는 ' + goal.phrase + '에 집중할 예정입니다.';
+    }
+
+    /* ⑤ 요약 시트 문장 */
+    var goodLine = [p.sentence, g.sentence].filter(Boolean).join(' ');
+    if (!goodLine) goodLine = nickN + ' 이번 달 레슨을 즐겁게 잘 따라와 주었어요.';
+    var growLine = [h.sentence, goal.sentence].filter(Boolean).join(' ');
+    if (!growLine) {
+      growLine = p.studyText
+        ? ('다음 달에는 이번 달에 공부한 ' + studyObj(p.studyText) + ' 더 다듬으며 즐겁게 이어 가요.')
+        : '다음 달에도 지금의 흐름을 그대로 이어 가며 즐겁게 레슨을 진행해요.';
+    }
+
+    /* ⑥ 다음 달 지도 계획 */
+    var planParts = [];
+    if (goal.phrase) {
+      planParts.push('다음 달에는 ' + goal.phrase + '에 집중할 예정입니다.');
+      if (h.modifier) planParts.push('이번 달에 짚어 본 ' + h.modifier + ' 부분을 차분히 다듬어, 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
+      else if (p.studyText) planParts.push('이번 달에 공부한 ' + studyObj(p.studyText) + ' 더 매끄럽게 이어 가는 것을 목표로 하겠습니다.');
+      else planParts.push('이번 달에 배운 것을 바탕으로 한 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
+    } else if (h.modifier) {
+      planParts.push('다음 달에는 ' + h.modifier + ' 부분을 집중적으로 연습할 예정입니다.');
+      if (p.studyText) planParts.push('이번 달에 공부한 ' + studyObj(p.studyText) + ' 더 매끄럽게 이어 가는 것을 목표로 하겠습니다.');
+    } else if (p.studyText) {
+      planParts.push('다음 달에는 이번 달에 공부한 ' + studyObj(p.studyText) + ' 더 다듬어, 한 곡을 처음부터 끝까지 안정적으로 이어 가는 것을 목표로 하겠습니다.');
+    } else {
+      planParts.push('다음 달에도 지금의 흐름을 이어 가며 즐겁게 레슨을 진행할 예정입니다.');
+    }
+
+    /* ⑦ 가정에서 도와주실 부분 */
+    var helpParts = [];
+    if (goal.met) {
+      helpParts.push('가정에서도 ' + goal.met.label + ' ' + goal.met.num + '에 맞춰 연습할 때 아이가 중간에 속도가 빨라지지 않는지 한 번씩 들어 주시면 큰 힘이 돼요.');
+    } else if (goal.phrase) {
+      helpParts.push('가정에서도 다음 달 목표인 ' + josa(goal.phrase, '을를') + ' 잘 이어 갈 수 있도록 옆에서 응원해 주시면 큰 힘이 돼요.');
+    } else if (h.modifier) {
+      helpParts.push('가정에서도 아이가 ' + h.modifier + ' 부분을 연습할 때 한 번씩 들어 주시면 큰 힘이 돼요.');
+    } else if (p.studyText) {
+      helpParts.push('가정에서도 아이가 이번 달에 배운 곡을 연습할 때 한 번씩 들어 주시면 큰 힘이 돼요.');
+    } else {
+      helpParts.push('가정에서는 아이가 연습한 날 짧게라도 칭찬해 주시면 큰 힘이 돼요.');
+    }
+    if (helpParts[0].indexOf('칭찬') < 0) helpParts.push('연습이 잘 된 날은 짧게라도 칭찬해 주시면 아이가 자신감을 갖는 데 큰 도움이 돼요.');
+
+    /* ⑧ 카톡용 짧은 문장 */
+    var defPlanLine = goal.kakao || '다음 달에는 이번 달에 배운 것을 더 다듬어 볼게요.';
+    var defHelpLine;
+    if (goal.met) defHelpLine = '가정에서도 ' + goal.met.label + ' ' + goal.met.num + '에 맞춰 연습할 때 아이가 중간에 빨라지지 않는지 한 번씩 들어 주시면 큰 힘이 돼요.';
+    else if (goal.phrase) defHelpLine = '가정에서도 다음 달 목표를 함께 기억해 주시고, 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.';
+    else if (h.modifier) defHelpLine = '가정에서도 아이가 ' + h.modifier + ' 부분을 연습할 때 한 번씩 들어 주시면 큰 힘이 돼요.';
+    else defHelpLine = '가정에서도 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.';
+
+    return {
+      progress: p, good: g, hard: h, goal: goal,
+      goodLine: goodLine, growLine: growLine,
+      planDraft: planParts.join('\n'), helpDraft: helpParts.join('\n'),
+      defPlanLine: defPlanLine, defHelpLine: defHelpLine
+    };
+  }
+
   function buildQuickReport(input) {
     input = input || {};
     var name = String(input.name || '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -1384,26 +1758,15 @@
     var month = input.month && /^\d{4}-\d{2}$/.test(input.month) ? input.month : currentMonthKey();
     var year = month.slice(0, 4), mon = parseInt(month.slice(5, 7), 10);
     var monthLabel = year + '년 ' + mon + '월', monthShort = mon + '월';
-    var nick = callNameOf(name);
-    var pieces = progress ? parsePieceEntries(progress).map(function (p) { return { title: p.title, count: 0, details: [] }; }) : [];
-    var goodTop = good ? [{ text: good, count: 0 }] : [];
-    var growTop = hard ? [{ text: hard, count: 0 }] : [];
-    var goodLine = good
-      ? ('이번 달 ' + nameJosa(nick, '는') + ' ' + qJosa(good, '이가') + ' 가장 반가운 변화였어요. 다음 달에도 이 흐름을 함께 이어 가요.')
-      : '이번 달에 좋아진 점을 따로 적지는 않았어요. 다음 달에는 아이의 좋은 점을 한 가지씩 꼭 남겨 볼게요.';
-    var growLine = hard
-      ? ('아직 조금 더 다듬고 싶은 부분은 ' + qCopula(hard) + '. 다음 달에는 이 부분을 중심으로 살펴볼게요.')
-      : '아직 따로 적어 둔 어려운 점은 없어요. 지금 흐름을 그대로 이어 가면 되겠습니다.';
-    var planDraft = goal
-      ? ('다음 달에는 ' + qJosa(goal, '을를') + ' 목표로 해요. 이번 달에 다진 것을 바탕으로 한 곡을 처음부터 끝까지 안정적으로 이어 가겠습니다.')
-      : '다음 달에는 이번 달에 배운 것을 더 다듬어, 한 곡을 처음부터 끝까지 안정적으로 이어 가겠습니다.';
-    var helpDraft = goal
-      ? ('가정에서도 다음 달 목표인 ' + qJosa(goal, '을를') + ' 함께 기억해 주시고, 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.')
-      : '가정에서는 아이가 연습한 날 짧게라도 칭찬해 주시면 큰 힘이 돼요. 다음 달에도 즐겁게 이어 갈 수 있도록 함께 응원해 주세요.';
+    var tx = quickTexts({ name: name, progress: progress, good: good, hard: hard, goal: goal });
+    var pieces = tx.progress.phrase ? parsePieceEntries(tx.progress.phrase).map(function (p) { return { title: p.title, count: 0, details: [] }; }) : [];
+    var goodTop = good ? [{ text: tx.good.chip || good, count: 0 }] : [];
+    var growTop = hard ? [{ text: tx.hard.chip || hard, count: 0 }] : [];
     var report = {
       name: name, month: month, year: year, mon: mon, monthLabel: monthLabel, monthShort: monthShort,
       sample: false, quick: true,
       quickInput: { progress: progress, good: good, hard: hard, goal: goal },
+      qText: tx,
       sessionCount: 0, dateRange: '', dates: [], sorted: [],
       subText: monthLabel + ' · 기록 없이 바로 만든 성장 리포트',
       pieces: pieces,
@@ -1411,9 +1774,9 @@
       goodTop: goodTop, growTop: growTop, missionTop: [],
       prevMonth: prevMonthKey(month), hasPrev: false, prevCount: 0,
       compareLines: [],
-      goodLine: goodLine, growLine: growLine,
+      goodLine: tx.goodLine, growLine: tx.growLine,
       lastNote: '',
-      planDraft: planDraft, helpDraft: helpDraft, kakaoDraft: '',
+      planDraft: tx.planDraft, helpDraft: tx.helpDraft, kakaoDraft: '',
       studio: '', teacher: ''
     };
     report.kakaoDraft = buildKakaoMessage(report, report.planDraft, report.helpDraft);
@@ -1421,26 +1784,27 @@
   }
   function buildQuickKakaoMessage(r, planText, helpText) {
     var nick = callNameOf(r.name);
-    var q = r.quickInput || {};
+    var tx = r.qText || quickTexts(r.quickInput || {});
     var k = [];
     k.push('안녕하세요, ' + honorificWho(nick) + '! 🌿');
     k.push(r.monthLabel + ' 한 달 동안 ' + nameJosa(nick, '는') + ' 레슨을 즐겁게 잘 따라와 주었어요.');
-    if (q.progress && q.good) k.push('이번 달에는 ' + qJosa(q.progress, '을를') + ' 배우며 ' + qJosa(q.good, '이가') + ' 좋은 성장이 있었어요.');
-    else if (q.progress) k.push('이번 달에는 ' + qJosa(q.progress, '을를') + ' 배우며 즐겁게 레슨을 이어 갔어요.');
-    else if (q.good) k.push('이번 달에는 ' + qJosa(q.good, '이가') + ' 좋은 성장이 있었어요.');
-    else k.push('이번 달에도 레슨을 즐겁게 잘 따라와 주었어요.');
+    if (tx.progress && tx.progress.kakao) k.push(tx.progress.kakao);
+    if (tx.good && tx.good.kakao) k.push(tx.good.kakao);
+    if (tx.hard && tx.hard.kakao) k.push(tx.hard.kakao);
+    if (!(tx.progress && tx.progress.kakao) && !(tx.good && tx.good.kakao) && !(tx.hard && tx.hard.kakao)) {
+      k.push('이번 달에도 즐겁게 수업에 참여해 주었어요.');
+    }
     var planDraft = normKakaoBlock(r.planDraft), helpDraft = normKakaoBlock(r.helpDraft);
     var plan = normKakaoBlock(planText == null ? planDraft : planText);
     var help = normKakaoBlock(helpText == null ? helpDraft : helpText);
     var planEdited = plan !== planDraft;
     var helpEdited = help !== helpDraft;
-    var defPlanLine = q.goal ? ('다음 달에는 ' + qJosa(q.goal, '을를') + ' 목표로 함께 해 볼게요.') : '다음 달에는 이번 달에 배운 것을 더 다듬어 볼게요.';
-    var defHelpLine = '가정에서도 아이가 연습한 날은 짧게라도 칭찬해 주시면 큰 힘이 돼요.';
     if (!planEdited && !helpEdited) {
-      k.push(defPlanLine + ' ' + defHelpLine);
+      k.push(tx.defPlanLine);
+      if (tx.defHelpLine) k.push(tx.defHelpLine);
     } else {
-      if (planEdited) { if (plan) k.push(plan); } else k.push(defPlanLine);
-      if (helpEdited) { if (help) k.push(help); } else k.push(defHelpLine);
+      if (planEdited) { if (plan) k.push(plan); } else k.push(tx.defPlanLine);
+      if (helpEdited) { if (help) k.push(help); } else k.push(tx.defHelpLine);
     }
     k.push('자세한 성장 이야기는 아래 성장 리포트 카드를 확인해 주세요. 감사합니다!');
     return k.join('\n');
@@ -1456,6 +1820,8 @@
     qMonth: '', qStudent: '', forceSource: '',
     report: null, draftKey: '', kakaoManual: false,
     quickReport: null,               // 기록 없이 바로 1장 — 마지막으로 만든 간편 리포트
+    quickSnap: '', quickStale: false, // 만들 때의 입력 스냅샷 · 입력이 바뀌었으면 true
+    lastVals: { plan: '', help: '', kakao: '' }, lastEditField: '', lastSyncUndo: null,
     drafts: {},                       // { key: { plan, help, kakao, kakaoManual } } — 세션 안에서만 수정 내용 기억
     lockedKey: '',
     logoDataUrl: '', logoImg: null, useLogo: false,
@@ -1487,8 +1853,11 @@
       emptyState: $('emptyState'), emptySampleBtn: $('emptySampleBtn'),
       lockedPanel: $('lockedPanel'), lockedLede: $('lockedLede'), lockedBackBtn: $('lockedBackBtn'),
       reportGrid: $('reportGrid'), reportSheet: $('reportSheet'),
+      staleBanner: $('staleBanner'), staleRebuildBtn: $('staleRebuildBtn'),
+      conflictBanner: $('conflictBanner'), conflictDetail: $('conflictDetail'), conflictApplyBtn: $('conflictApplyBtn'), conflictCloseBtn: $('conflictCloseBtn'),
+      syncBanner: $('syncBanner'), syncBannerTitle: $('syncBannerTitle'), syncBannerDetail: $('syncBannerDetail'), syncUndoBtn: $('syncUndoBtn'), syncCloseBtn: $('syncCloseBtn'),
       rsTitle: $('rsTitle'), rsSub: $('rsSub'), rsStamp: $('rsStamp'), rsSample: $('rsSample'),
-      secPieces: $('secPieces'), secGood: $('secGood'), secGoodTitle: $('secGoodTitle'), secGoodLine: $('secGoodLine'),
+      secPiecesSec: $('secPiecesSec'), secPieces: $('secPieces'), secGood: $('secGood'), secGoodTitle: $('secGoodTitle'), secGoodLine: $('secGoodLine'),
       secCompare: $('secCompare'), secNote: $('secNote'),
       secGrow: $('secGrow'), secGrowLine: $('secGrowLine'), secMission: $('secMission'),
       planInput: $('planInput'), helpInput: $('helpInput'),
@@ -1674,9 +2043,10 @@
     els.rsStamp.textContent = r.year + ' · ' + r.mon;
     els.rsSample.hidden = !r.sample;
 
-    // ① 배운 곡
+    // ① 배운 곡 — 간편 입력에서 진도를 비워 두었으면 이 칸은 통째로 생략한다
     els.secPieces.innerHTML = '';
-    if (!r.pieces.length) els.secPieces.appendChild(el('span', 'rs-empty', r.quick ? '이번 달 진도는 따로 적지 않았어요.' : '이번 달에 기록한 곡이 없어요.'));
+    if (els.secPiecesSec) els.secPiecesSec.hidden = !!(r.quick && !r.pieces.length);
+    if (!r.pieces.length && !r.quick) els.secPieces.appendChild(el('span', 'rs-empty', '이번 달에 기록한 곡이 없어요.'));
     r.pieces.forEach(function (p) {
       var chip = el('span', 'piece-chip');
       chip.appendChild(el('b', '', p.title));
@@ -1736,6 +2106,191 @@
     } catch (e) {}
   }
 
+  /* ══════════════════════════════════════════════════════════
+     6-b. 입력 변경(stale) · 수정 내용 동기화 (2027-01-02)
+     ══════════════════════════════════════════════════════════ */
+  function quickSnapNow() {
+    var q = readQuickInputs();
+    return JSON.stringify([q.name, q.progress, q.good, q.hard, q.goal, honorificKey()]);
+  }
+  function quickIsStale() {
+    if (state.source !== 'quick' || !state.quickReport) return false;
+    return !!state.quickSnap && quickSnapNow() !== state.quickSnap;
+  }
+  function applyStaleUi(stale) {
+    state.quickStale = !!stale;
+    if (els.reportGrid) els.reportGrid.classList.toggle('is-stale', !!stale);
+    if (els.staleBanner) els.staleBanner.hidden = !stale;
+    if (els.copyBtn) els.copyBtn.disabled = !!stale;
+    if (els.downloadBtn) els.downloadBtn.disabled = !!stale;
+    if (els.logoBtn) els.logoBtn.disabled = !!stale;
+  }
+  function refreshQuickStale() { applyStaleUi(quickIsStale()); }
+
+  function tempoTokens(text) {
+    var out = [], re = /(메트로놈|템포|속도|박자기|BPM|bpm)([^\d\n]{0,10})(\d+)/g, m;
+    while ((m = re.exec(String(text || ''))) !== null) out.push({ label: m[1], between: m[2], num: m[3] });
+    return out;
+  }
+  function unitTokens(text) {
+    var out = [], re = /(\d+)\s*(마디)/g, m;
+    while ((m = re.exec(String(text || ''))) !== null) out.push({ num: m[1], unit: m[2], key: m[1] + ' ' + m[2] });
+    return out;
+  }
+  function replaceTempoToken(text, label, oldNum, newNum) {
+    var re = new RegExp('(' + label + '[^\\d\\n]{0,10})' + oldNum + '(?!\\d)', 'g');
+    return String(text || '').replace(re, '$1' + newNum);
+  }
+  function replaceUnitToken(text, oldTok, newTok) {
+    var re = new RegExp('(^|[^\\d])' + oldTok.num + '(\\s*)' + oldTok.unit, 'g');
+    return String(text || '').replace(re, '$1' + newTok.num + '$2' + newTok.unit);
+  }
+  function computeLinkedChanges(prevText, newText) {
+    var out = { tempo: [], units: [] };
+    var oldT = tempoTokens(prevText), newT = tempoTokens(newText), i, j;
+    for (i = 0; i < oldT.length; i++) {
+      var ot = oldT[i], match = null;
+      for (j = 0; j < newT.length; j++) { if (newT[j].label === ot.label) { match = newT[j]; break; } }
+      if (!match || match.num === ot.num) continue;
+      var dup = false;
+      for (j = 0; j < out.tempo.length; j++) { if (out.tempo[j].label === ot.label) dup = true; }
+      if (!dup) out.tempo.push({ label: ot.label, oldNum: ot.num, newNum: match.num });
+    }
+    var oldU = unitTokens(prevText), newU = unitTokens(newText), oldMap = {}, newMap = {};
+    oldU.forEach(function (t) { if (!oldMap[t.key]) oldMap[t.key] = t; });
+    newU.forEach(function (t) { if (!newMap[t.key]) newMap[t.key] = t; });
+    var removed = Object.keys(oldMap).filter(function (k) { return !newMap[k]; });
+    var added = Object.keys(newMap).filter(function (k) { return !oldMap[k]; });
+    if (removed.length && removed.length === added.length) {
+      for (i = 0; i < removed.length; i++) {
+        var o = oldMap[removed[i]], n = newMap[added[i]];
+        if (o.unit === n.unit) out.units.push({ oldTok: o, newTok: n });
+      }
+    }
+    return out;
+  }
+  function tempoConflicts() {
+    if (!state.report || !els.planInput) return [];
+    var vals = { plan: els.planInput.value, help: els.helpInput.value, kakao: els.kakaoText.value };
+    var maps = { plan: tempoTokens(vals.plan), help: tempoTokens(vals.help), kakao: tempoTokens(vals.kakao) };
+    var out = [];
+    ['메트로놈', '템포', '속도', '박자기', 'BPM', 'bpm'].forEach(function (label) {
+      var nums = {};
+      ['plan', 'help', 'kakao'].forEach(function (f) {
+        for (var i = 0; i < maps[f].length; i++) { if (maps[f][i].label === label) { nums[f] = maps[f][i].num; break; } }
+      });
+      var present = ['plan', 'help', 'kakao'].filter(function (f) { return nums[f]; });
+      if (present.length < 2) return;
+      var uniq = [];
+      present.forEach(function (f) { if (uniq.indexOf(nums[f]) < 0) uniq.push(nums[f]); });
+      if (uniq.length > 1) out.push({ label: label, nums: nums, uniq: uniq });
+    });
+    return out;
+  }
+  function showSyncBanner(title, detail) {
+    if (!els.syncBanner) return;
+    if (els.syncBannerTitle) els.syncBannerTitle.textContent = title;
+    if (els.syncBannerDetail) els.syncBannerDetail.textContent = detail || '';
+    els.syncBanner.hidden = false;
+  }
+  function hideSyncBanner() { if (els.syncBanner) els.syncBanner.hidden = true; }
+  function showConflictBanner(conflicts) {
+    if (!els.conflictBanner) return;
+    if (els.conflictDetail) {
+      els.conflictDetail.textContent = conflicts.map(function (x) { return x.label + ' ' + x.uniq.join(' / '); }).join(', ') + ' — 한 리포트 안에 서로 다른 숫자가 남아 있어요.';
+    }
+    els.conflictBanner.hidden = false;
+  }
+  function hideConflictBanner() { if (els.conflictBanner) els.conflictBanner.hidden = true; }
+  function refreshConflictBanner() {
+    var c = tempoConflicts();
+    if (!c.length) hideConflictBanner(); else showConflictBanner(c);
+  }
+  function mrDraft(which, v, manual) {
+    if (!state.report) return;
+    if (which === 'plan') state.report.planText = v;
+    else if (which === 'help') state.report.helpText = v;
+    else { state.report.kakaoText = v; state.kakaoManual = !!manual; }
+    var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
+    d[which] = v;
+    if (which === 'kakao') d.kakaoManual = !!manual;
+  }
+  function mrSetField(which, v) {
+    if (which === 'plan') { els.planInput.value = v; autoGrow(els.planInput, 86); mrDraft('plan', v); }
+    else if (which === 'help') { els.helpInput.value = v; autoGrow(els.helpInput, 86); mrDraft('help', v); }
+    else { els.kakaoText.value = v; autoGrow(els.kakaoText, 150); mrDraft('kakao', v, state.kakaoManual); }
+    state.lastVals[which] = v;
+  }
+  function mrSyncKakao() {
+    if (!state.report) return '';
+    var text = buildKakaoMessage(state.report, els.planInput.value, els.helpInput.value);
+    state.kakaoManual = false;
+    mrSetField('kakao', text);
+    autoGrow(els.kakaoText, 150);
+    return text;
+  }
+  /* 계획·도움말 중 한쪽에서 메트로놈·숫자 토큰이 바뀌면 다른 쪽에도 자동으로 반영한다 */
+  function mrPropagateLinked(which, prev, cur) {
+    if (!state.report) return false;
+    var other = which === 'plan' ? 'help' : 'plan';
+    var otherVal = other === 'plan' ? els.planInput.value : els.helpInput.value;
+    var res = computeLinkedChanges(prev, cur);
+    if (!res.tempo.length && !res.units.length) return false;
+    var next = otherVal;
+    res.tempo.forEach(function (c) { next = replaceTempoToken(next, c.label, c.oldNum, c.newNum); });
+    res.units.forEach(function (c) { next = replaceUnitToken(next, c.oldTok, c.newTok); });
+    if (next === otherVal) return false;
+    state.lastSyncUndo = {
+      plan: which === 'plan' ? prev : els.planInput.value,
+      help: which === 'help' ? prev : els.helpInput.value,
+      kakao: els.kakaoText.value,
+      kakaoManual: state.kakaoManual
+    };
+    mrSetField(other, next);
+    var bits = res.tempo.map(function (c) { return c.label + ' ' + c.oldNum + ' → ' + c.label + ' ' + c.newNum; })
+      .concat(res.units.map(function (c) { return c.oldTok.num + c.oldTok.unit + ' → ' + c.newTok.num + c.newTok.unit; }));
+    hideConflictBanner();
+    showSyncBanner('수정한 내용을 ' + (other === 'help' ? '가정에서 도와주실 부분' : '다음 달 지도 계획') + '에도 함께 반영했어요.', bits.join(', '));
+    return true;
+  }
+  function mrUndoSync() {
+    var u = state.lastSyncUndo;
+    if (!u || !state.report) { hideSyncBanner(); return; }
+    state.kakaoManual = !!u.kakaoManual;
+    mrSetField('plan', u.plan);
+    mrSetField('help', u.help);
+    mrSetField('kakao', u.kakao);
+    if (u.kakaoManual) state.kakaoManual = true;
+    state.lastSyncUndo = null;
+    hideSyncBanner();
+    refreshConflictBanner();
+    scheduleDraw(80);
+    showToast('되돌렸어요');
+  }
+  function mrApplyConflictSync() {
+    if (!state.report) return;
+    var conflicts = tempoConflicts();
+    if (!conflicts.length) { hideConflictBanner(); return; }
+    var source = state.lastEditField || 'plan';
+    var vals = { plan: els.planInput.value, help: els.helpInput.value, kakao: els.kakaoText.value };
+    conflicts.forEach(function (c) {
+      var srcNum = c.nums[source] || c.uniq[0];
+      ['plan', 'help', 'kakao'].forEach(function (f) {
+        if (f === source) return;
+        if (c.nums[f] && c.nums[f] !== srcNum) vals[f] = replaceTempoToken(vals[f], c.label, c.nums[f], srcNum);
+      });
+    });
+    mrSetField('plan', vals.plan);
+    mrSetField('help', vals.help);
+    if (source === 'kakao') { state.kakaoManual = false; mrSetField('kakao', vals.kakao); }
+    else if (state.kakaoManual) { mrSetField('kakao', vals.kakao); }
+    else mrSyncKakao();
+    hideConflictBanner();
+    hideSyncBanner();
+    scheduleDraw(100);
+    showToast('수정한 내용을 모든 항목에 맞췄어요');
+  }
+
   function presentReport(report) {
     var key = (report.sample ? 'sample' : (report.quick ? 'quick' : 'mine')) + '|' + normName(report.name) + '|' + report.month;
     var saved = state.drafts[key];
@@ -1748,8 +2303,14 @@
     state.draftKey = key;
     setReportHidden(false);
     fillDom(report);
+    state.lastVals = { plan: report.planText || '', help: report.helpText || '', kakao: report.kakaoText || '' };
+    state.lastEditField = '';
+    state.lastSyncUndo = null;
+    hideSyncBanner();
+    hideConflictBanner();
     updateLogoUI();
     scheduleDraw(0);
+    if (report.quick) refreshQuickStale(); else applyStaleUi(false);
     if (!state.trackedGen[key]) {
       state.trackedGen[key] = 1;
       trackEvent('monthly_report_generate', { source: report.sample ? 'sample' : (report.quick ? 'quick' : 'mine'), sessions: report.sessionCount });
@@ -1770,9 +2331,11 @@
       showEmpty(false); showLocked(false);
       if (state.quickReport) {
         presentReport(state.quickReport);
+        refreshQuickStale();
       } else {
         setReportHidden(true);
         state.report = null;
+        applyStaleUi(false);
       }
       return;
     }
@@ -1785,7 +2348,7 @@
 
     if (!state.history.length) {
       showEmpty(true); showLocked(false); setReportHidden(true);
-      state.report = null;
+      state.report = null; applyStaleUi(false);
       return;
     }
     showEmpty(false);
@@ -1802,7 +2365,7 @@
     } else {
       state.lockedKey = key;
       setReportHidden(true);
-      state.report = null;
+      state.report = null; applyStaleUi(false);
       var q = readQuota();
       var freeKey = q.ids[0] || '';
       els.lockedBackBtn.hidden = !freeKey;
@@ -2045,17 +2608,19 @@
     };
     ctx.textAlign = 'left';
 
-    // ① 이번 달 배운 곡
-    y = sectionTitle(1, '이번 달 배운 곡', y);
-    var pieceItems = r.pieces.slice(0, 5).map(function (p) { return { label: p.title, sub: p.count > 1 ? p.count + '회' : '' }; });
-    if (r.pieces.length > 5) pieceItems.push({ label: '+' + (r.pieces.length - 5) + '곡', sub: '' });
-    if (pieceItems.length) {
-      y = drawChips(ctx, pieceItems, X, y, RIGHT, CHIP, PAL.piece);
-    } else {
-      ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#8A8075'; ctx.textBaseline = 'top';
-      ctx.fillText(r.quick ? '이번 달 진도는 따로 적지 않았어요.' : '이번 달에 기록한 곡이 없어요.', X, y + 4); y += 36;
+    // ① 이번 달 배운 곡 — 간편 입력에서 진도를 비워 두었으면 이 칸은 통째로 생략한다
+    if (!(r.quick && !r.pieces.length)) {
+      y = sectionTitle(1, '이번 달 배운 곡', y);
+      var pieceItems = r.pieces.slice(0, 5).map(function (p) { return { label: p.title, sub: p.count > 1 ? p.count + '회' : '' }; });
+      if (r.pieces.length > 5) pieceItems.push({ label: '+' + (r.pieces.length - 5) + '곡', sub: '' });
+      if (pieceItems.length) {
+        y = drawChips(ctx, pieceItems, X, y, RIGHT, CHIP, PAL.piece);
+      } else {
+        ctx.font = fontStr('500', BODY, FONT_SANS); ctx.fillStyle = '#8A8075'; ctx.textBaseline = 'top';
+        ctx.fillText('이번 달에 기록한 곡이 없어요.', X, y + 4); y += 36;
+      }
+      y += 20;
     }
-    y += 20;
 
     // ② 지난달보다 좋아진 부분 — 첫 달에는 '이번 달 잘한 부분'
     var sec2Title = r.hasPrev ? '지난달보다 좋아진 부분' : '이번 달 잘한 부분';
@@ -2181,6 +2746,7 @@
     return ok;
   }
   function copyKakao() {
+    if (quickIsStale()) { showToast('입력 내용이 바뀌었어요 · 리포트를 다시 만들어 주세요'); return; }
     var text = els.kakaoText.value;
     if (!text.trim()) { showToast('복사할 문구가 없어요'); return; }
     var done = function (ok) {
@@ -2200,6 +2766,7 @@
 
   function downloadCard() {
     if (!state.report) return;
+    if (quickIsStale()) { showToast('입력 내용이 바뀌었어요 · 리포트를 다시 만들어 주세요'); return; }
     var r = state.report;
     ensureFonts().then(function () {
       drawCard();
@@ -2293,10 +2860,19 @@
       return;
     }
     q.name = name; q.month = month;
+    /* 다시 만들기는 언제나 지금 입력값으로 새로 만든다 — 이전에 고친 내용(drafts)이나 이전 학생 상태를 쓰지 않는다 */
+    delete state.drafts[key];
+    state.kakaoManual = false;
     var report = buildQuickReport(q);
     state.quickReport = report;
     state.source = 'quick';
+    state.quickSnap = quickSnapNow();
+    state.lastVals = { plan: '', help: '', kakao: '' };
+    state.lastSyncUndo = null;
+    hideSyncBanner();
+    hideConflictBanner();
     renderReport({ userAction: true });
+    refreshQuickStale();
     updatePlanUI();
     trackEvent('monthly_report_quick_build', {
       free_used: access.consumed ? 1 : 0,
@@ -2316,6 +2892,8 @@
     if (els.quickExample) els.quickExample.addEventListener('click', function () { fillQuickExample(); showToast('예시를 채웠어요 · 우리 학생 이름으로 바꿔 보세요'); });
     [els.qName, els.qProgress, els.qGood, els.qHard, els.qGoal].forEach(function (inp) {
       if (!inp) return;
+      inp.addEventListener('input', refreshQuickStale);
+      inp.addEventListener('change', refreshQuickStale);
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); buildQuickFromForm(); } });
     });
 
@@ -2347,47 +2925,51 @@
     });
 
     // ④⑤ 수정 → 카드 즉시 다시 그리기 · 수정 내용 기억 · 카톡 문구도 최신 textarea 기준으로 다시 조립
-    function syncKakaoFromTextareas() {
-      if (!state.report) return '';
-      var text = buildKakaoMessage(state.report, els.planInput.value, els.helpInput.value);
-      state.report.kakaoText = text;
-      els.kakaoText.value = text;
-      state.kakaoManual = false;
-      var dd = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
-      dd.kakao = text;
-      dd.kakaoManual = false;
-      autoGrow(els.kakaoText, 150);
-      return text;
-    }
+    // 계획·도움말에서 메트로놈 같은 숫자를 고치면 다른 항목에도 자동으로 함께 반영한다(2027-01-02)
     function onTextEdit(which) {
       if (!state.report) return;
-      var v = which === 'plan' ? els.planInput.value : els.helpInput.value;
-      if (which === 'plan') state.report.planText = v; else state.report.helpText = v;
-      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
-      d[which] = v;
+      var prev = state.lastVals[which] || '';
+      var v = els.planInput.value;
+      if (which !== 'plan') v = which === 'help' ? els.helpInput.value : els.kakaoText.value;
+      state.lastVals[which] = v;
+      state.lastEditField = which;
+      if (which === 'kakao') {
+        state.kakaoManual = true;
+        mrDraft('kakao', v, true);
+        autoGrow(els.kakaoText, 150);
+        refreshConflictBanner();
+        return;
+      }
+      mrDraft(which, v);
+      mrPropagateLinked(which, prev, v);
       // 카톡 문구를 직접 손대지 않았으면 최신 계획·도움말로 바로 맞춰 준다
-      if (!state.kakaoManual) syncKakaoFromTextareas();
+      if (!state.kakaoManual) mrSyncKakao();
+      refreshConflictBanner();
       scheduleDraw(120);
     }
     els.planInput.addEventListener('input', function () { onTextEdit('plan'); autoGrow(els.planInput, 86); });
     els.helpInput.addEventListener('input', function () { onTextEdit('help'); autoGrow(els.helpInput, 86); });
-    els.kakaoText.addEventListener('input', function () {
-      if (!state.report) return;
-      state.report.kakaoText = els.kakaoText.value;
-      state.kakaoManual = true;
-      var d = state.drafts[state.draftKey] || (state.drafts[state.draftKey] = {});
-      d.kakao = els.kakaoText.value;
-      d.kakaoManual = true;
-      autoGrow(els.kakaoText, 150);
-    });
+    els.kakaoText.addEventListener('input', function () { onTextEdit('kakao'); });
+    els.planInput.addEventListener('change', function () { state.lastVals.plan = els.planInput.value; });
+    els.helpInput.addEventListener('change', function () { state.lastVals.help = els.helpInput.value; });
+
+    if (els.syncCloseBtn) els.syncCloseBtn.addEventListener('click', hideSyncBanner);
+    if (els.syncUndoBtn) els.syncUndoBtn.addEventListener('click', mrUndoSync);
+    if (els.conflictCloseBtn) els.conflictCloseBtn.addEventListener('click', hideConflictBanner);
+    if (els.conflictApplyBtn) els.conflictApplyBtn.addEventListener('click', mrApplyConflictSync);
 
     els.copyBtn.addEventListener('click', copyKakao);
     els.downloadBtn.addEventListener('click', downloadCard);
     els.regenBtn.addEventListener('click', function () {
+      // '다시 만들기'는 언제나 지금 입력값 기준으로 새로 만든다 — 이전 학생·이전 입력 상태를 참조하지 않는다
+      if (state.source === 'quick') { buildQuickFromForm(); return; }
       if (!state.report) return;
-      // 카톡 문구를 직접 고쳤어도 '다시 만들기'는 지금 textarea의 최신 계획·도움말 기준으로 다시 조립한다
-      syncKakaoFromTextareas();
+      mrSyncKakao();
       showToast('카톡 문구를 최신 계획·도움말로 다시 만들었어요');
+    });
+    if (els.staleRebuildBtn) els.staleRebuildBtn.addEventListener('click', function () {
+      if (state.source === 'quick') { buildQuickFromForm(); return; }
+      renderReport({ userAction: true });
     });
 
     els.logoBtn.addEventListener('click', function () {
@@ -2454,6 +3036,7 @@
         if (state.source === 'mine') resetSelectors({ keepMonth: true });
         renderReport({ initial: true });
       }
+      if (ev.key === LS_HONORIFIC) refreshQuickStale();
     });
 
     // 테스트·디버그용 (개인정보는 이 브라우저 저장소 밖으로 나가지 않는다)
@@ -2464,6 +3047,8 @@
       buildQuickReport: buildQuickReport,
       buildQuickFromForm: buildQuickFromForm,
       buildKakaoMessage: buildKakaoMessage,
+      quickTexts: quickTexts, quickIsStale: quickIsStale, refreshQuickStale: refreshQuickStale,
+      tempoConflicts: tempoConflicts,
       josa: josa, nameJosa: nameJosa, hasBatchim: hasBatchim, qJosa: qJosa,
       draw: drawCard, readQuota: readQuota, ensureAccess: ensureAccess,
       isProActive: isProActive, parsePieceEntries: parsePieceEntries,
