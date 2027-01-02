@@ -950,6 +950,10 @@
      '~하기·~연습하기·~해 오기·~준비하기·숙제·과제·다음 수업까지' 형태는 절대 과거형(연습했어요)으로 쓰지 않는다. */
   var HOMEWORK_RE = /(?:하기|해\s*오기|해오기|해\s*올\s*것|해\s*놓기|준비하기|준비해\s*오기|복습하기|예습하기|외워\s*오기|외우기|암보\s*하기|쳐\s*오기|읽어\s*오기|풀어\s*오기|치기|읽기|쓰기|풀기|외우기|숙제|과제|다음\s*수업까지|다음\s*주까지)(?:[\s.,]|$)/;
   var AJIK_RE = /^아직(?:은|도)?\s/;
+  /* 2027-01-02 2차 — "~하지 않음"·"아직 시작하지 않음"·"아직 안 함"·"~ 전" 같은 미시작/부정 상태 메모와
+     메모에 적힌 시간 표현(이번 주·오늘·다음 주·이번 달·방학 중 등)을 다른 기간으로 바꾸지 않기 위한 판별 */
+  var NOT_STARTED_RE = /(?:시작하지\s*않|시작\s*안\s*(?:함|했|됨|한)?|안\s*시작|시작(?:하기|하)\s*전|미시작|미착수|하지\s*않(?:음|고|았|는)|안\s*함|안함|안\s*했|못\s*함|못함|못하고|되지\s*않|안\s*됨|안됨|드는\s*중|않음|아직[^,.;\n]{0,10}전(?=[\s,.]|$))/;
+  var PERIOD_PHRASE_RE = /(이번\s*주|다음\s*주|이번\s*달|다음\s*달|이번\s*학기|다음\s*학기|방학\s*중|방학\s*동안|방학\s*때|오늘)/;
 
   var FALLBACK = {
     warm: {
@@ -1943,10 +1947,87 @@
       if (META_NOTE_RE.test(c)) return;
       if (HOMEWORK_RE.test(c)) { hw.push(c.replace(/^(?:다음\s*(?:수업|주|달|학기)까지|방학\s*동안|집에서)\s*/, '').slice(0, 60)); return; }
       if (AJIK_RE.test(c) && !POS_RE.test(c)) { neg.push(c.replace(/^아직(?:은|도)?\s+/, '').slice(0, 44)); return; }
+      if (NOT_STARTED_RE.test(c) && !POS_RE.test(c)) { neg.push(c.slice(0, 60)); return; }
       if (NEG_RE.test(c) && !POS_RE.test(c)) { neg.push(stripClauseLead(c).slice(0, 44)); return; }
       pos.push(c.slice(0, 44));
     });
     return { pos: pos, neg: neg, hw: hw };
+  }
+
+  /* 미시작·부정 상태 메모 — 하지 않은 일의 미래 약속을 덧붙이지 않고 현재 상태만 담백하게 */
+  function localStateClause(c, formal) {
+    var s = String(c || '').trim();
+    if (!s || META_NOTE_RE.test(s) || FIRST_LESSON_RE.test(s)) return '';
+    if (/^아직\s.*\s?전$/.test(s)) return s + (formal ? ' 단계입니다.' : ' 단계예요.');
+    if (/(?:아직\s*)?시작하지\s*않(?:음|고\s*있음|았음)?$/.test(s)) {
+      s = s.replace(/시작하지\s*않(?:음|고\s*있음|았음)?$/, formal ? '시작하기 전 단계입니다' : '시작하기 전 단계예요');
+      return s + '.';
+    }
+    if (/하지\s*않음$/.test(s)) { s = s.replace(/하지\s*않음$/, formal ? '하지 않은 상태입니다' : '하지 않은 상태예요'); return s + '.'; }
+    if (/(?:안\s*함|안함)$/.test(s)) { s = s.replace(/(?:안\s*함|안함)$/, formal ? '하지 않은 상태입니다' : '하지 않은 상태예요'); return s + '.'; }
+    if (/안\s*했음$/.test(s)) { s = s.replace(/안\s*했음$/, formal ? '하지 않았습니다' : '하지 않았어요'); return s + '.'; }
+    if (/(?:못\s*함|못함)$/.test(s)) { s = s.replace(/(?:못\s*함|못함)$/, ''); return s + (formal ? '아직 못하고 있습니다.' : '아직 못하고 있어요.'); }
+    if (/(?:되지\s*않음|안\s*됨|안됨)$/.test(s)) { s = s.replace(/(?:되지\s*않음|안\s*됨|안됨)$/, formal ? '되지 않은 상태입니다' : '되지 않은 상태예요'); return s + '.'; }
+    if (/드는\s*중$/.test(s)) return s + (formal ? '입니다.' : '이에요.');
+    if (/함$/.test(s)) { s = s.replace(/함$/, formal ? '하고 있습니다' : '하고 있어요'); return s + '.'; }
+    if (/(?:요|니다|습니다)$/.test(s)) return s + '.';
+    return s + (formal ? '입니다.' : '이에요.');
+  }
+  function buildStateFallback(name, notes, clauses, idx, tone) {
+    var formal = (tone === 'pro' || tone === 'key');
+    var i = idx || 0;
+    var parts = [];
+    parts.push(fillTpl(formal ? pick(['{h}, 안녕하세요. {n}의 지금 상태를 담백하게 전해드립니다.', '{h}, 안녕하세요. {n}의 현재 수업 모습을 정리해 드립니다.'], i)
+      : pick(['{h}, 안녕하세요. {n}의 지금 배우는 모습을 담백하게 전해드려요.', '{h}, 안녕하세요! {n}의 현재 모습을 그대로 전해드려요.'], i), name));
+    var list = [];
+    clauses.forEach(function (c) {
+      if (META_NOTE_RE.test(c) || FIRST_LESSON_RE.test(c)) return;
+      if (/^(?:이번\s*달\s*)?(?:첫\s*(?:수업|레슨)\s*)?(\d+)\s*(회|번|차시)\s*(?:진행|수업|레슨)?$/.test(c)) return;
+      var s = localStateClause(c, formal);
+      if (s) list.push(s);
+    });
+    if (!list.length) list.push(formal ? '지금 확인된 상태만 담백하게 정리해 드립니다.' : '지금 확인된 모습만 담백하게 적어 봤어요.');
+    list.slice(0, 3).forEach(function (s) { parts.push(s); });
+    parts.push(formal ? '지금 확인된 상태 그대로 안내드렸습니다. 궁금하신 점은 편하게 말씀해 주세요.' : '지금 확인된 상태 그대로 전해드렸어요. 궁금하신 점은 편하게 물어봐 주세요.');
+    return parts.join(' ');
+  }
+  /* 메모에 적힌 시간 표현을 다른 기간으로 바꾸지 않고 그대로 살려 정리하는 폴백 */
+  function buildPeriodFallback(name, notes, clauses, idx, tone, purpose) {
+    var formal = (tone === 'pro' || tone === 'key');
+    var i = idx || 0;
+    var parts = [];
+    parts.push(fillTpl(formal ? pick(['{h}, 안녕하세요. {n}의 수업 내용을 정리해 드립니다.', '{h}, 안녕하세요. {n}의 수업 피드백을 드립니다.'], i)
+      : pick(['{h}, 안녕하세요. {n}의 수업 이야기를 전해드려요.', '{h}, 안녕하세요! {n}의 수업 내용을 정리해 드려요.'], i), name));
+    var body = [];
+    clauses.forEach(function (c) {
+      if (META_NOTE_RE.test(c) || FIRST_LESSON_RE.test(c)) return;
+      if (/^(?:이번\s*달\s*)?(?:첫\s*(?:수업|레슨)\s*)?(\d+)\s*(회|번|차시)\s*(?:진행|수업|레슨)?$/.test(c)) return;
+      var sent = '';
+      var pm = c.match(/^(이번\s*주(?:는|에는)?|다음\s*주(?:는|에는)?|이번\s*달(?:은|에는)?|다음\s*달(?:은|에는)?|이번\s*학기(?:는|에는)?|다음\s*학기(?:는|에는)?|방학\s*중(?:에는|은)?|방학\s*동안(?:은|에는)?|방학\s*때(?:는)?|오늘(?:은)?)\s*(.+)$/);
+      var isHw = HOMEWORK_RE.test(c);
+      if (pm) {
+        var pre = pm[1], rest = pm[2].trim().replace(/[.!?]+$/, '');
+        if (isHw || /(?:하기|해\s*오기|해오기|준비하기|외우기)$/.test(rest)) {
+          var conv = rest.replace(/(?:하기|해\s*오기|해오기|준비하기|외우기)$/, function (m) {
+            if (m === '하기') return '하는 것';
+            if (m === '연습하기') return '연습하는 것';
+            return m.replace(/기$/, '는 것');
+          });
+          if (/하는 것(?:이|을)?$/.test(conv)) sent = pre + ' ' + conv + (formal ? '이 숙제입니다.' : '이 숙제예요.');
+          else sent = pre + ' ' + conv + (formal ? '를 안내드립니다.' : '를 안내드려요.');
+        } else {
+          var st = localStateClause(rest, formal);
+          sent = st ? (pre + ' ' + st) : '';
+        }
+      } else {
+        sent = localStateClause(c, formal);
+      }
+      if (sent) body.push(sent);
+    });
+    if (!body.length) body.push(formal ? '메모에 적힌 내용 그대로 담백하게 정리해 드립니다.' : '적어 주신 내용 그대로 담백하게 전해드려요.');
+    body.slice(0, 4).forEach(function (s) { parts.push(s); });
+    parts.push(formal ? '확인된 내용 그대로 안내드렸습니다. 궁금하신 점은 편하게 말씀해 주세요.' : '확인된 내용 그대로 전해드렸어요. 궁금하신 점은 편하게 물어봐 주세요.');
+    return parts.join(' ');
   }
 
   function buildFallback(name, notes, idx, tone, purpose) {
@@ -1957,6 +2038,10 @@
     if (metaNote || firstLesson) return buildCautionFallback(name, notes, clauses, idx, tone, metaNote, firstLesson);
     purpose = normalizePurpose(purpose);
     var i = idx || 0;
+    /* 미시작·부정 상태 메모(~하지 않음·아직 시작하지 않음·~ 전) — 하지 않은 미래 약속 없이 현재 상태만 */
+    if (NOT_STARTED_RE.test(notes) && !HOMEWORK_RE.test(notes)) return buildStateFallback(name, notes, clauses, idx, tone);
+    /* 메모에 적힌 시간 표현(이번 주·오늘·다음 주·이번 달·방학 중 등)을 다른 기간으로 바꾸지 않는다 */
+    if (PERIOD_PHRASE_RE.test(notes)) return buildPeriodFallback(name, notes, clauses, idx, tone, purpose);
     var cls = classifyClausesLocal(notes);
     var pos = cls.pos, neg = cls.neg, hw = cls.hw;
 

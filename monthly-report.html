@@ -240,6 +240,9 @@
     padding:clamp(14px,2.2vw,20px);box-shadow:var(--shadow-sm);margin-bottom:14px;min-width:0;
   }
   .quick-head h2{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(17px,2.6vw,21px);letter-spacing:-.025em;line-height:1.36}
+  .quick-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .quick-head-row h2{flex:1 1 200px;min-width:0}
+  .quick-reset-btn{flex:none;height:34px;padding:0 12px;font-size:12px;border-radius:0;white-space:nowrap}
   .quick-head p{margin:7px 0 0;font-size:12.6px;line-height:1.65;color:var(--ink-2)}
   .quick-head p b{color:var(--pine);font-weight:700}
   .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:14px}
@@ -260,6 +263,7 @@
     .quick-grid{grid-template-columns:minmax(0,1fr)}
     .q-field.q-wide{grid-column:auto}
     .quick-actions .btn{flex:1 1 100%}
+    .quick-reset-btn{width:100%;height:38px}
   }
 
   /* ── 비어 있음 / 잠김 안내 카드 ───────────────────────────── */
@@ -572,7 +576,10 @@
     <!-- ── 기록 없이 바로 1장 — 간편 입력 ───────────────────────── -->
     <div class="quick-card" id="quickCard" hidden>
       <div class="quick-head">
-        <h2>기록 없이 바로 1장 만들기</h2>
+        <div class="quick-head-row">
+          <h2>기록 없이 바로 1장 만들기</h2>
+          <button class="btn btn-outline quick-reset-btn" type="button" data-quick-reset>다른 학생 리포트 만들기</button>
+        </div>
         <p>레슨카드에 저장한 기록이 없어도 괜찮아요. 학생 이름과 이번 달 내용을 한 줄씩만 적으면 <b>월간 성장 리포트 카드 한 장</b>이 바로 만들어져요.</p>
       </div>
       <div class="quick-grid">
@@ -585,6 +592,7 @@
       <div class="quick-actions">
         <button class="btn btn-primary btn-lg" id="quickBuild" type="button">이 내용으로 리포트 1장 만들기</button>
         <button class="btn btn-outline" id="quickExample" type="button">예시로 채워 보기</button>
+        <button class="btn btn-outline" id="quickResetBottom" type="button" data-quick-reset>다른 학생 리포트 만들기</button>
       </div>
       <p class="quick-note">첫 학생 1명은 무료로 만들고 저장·복사할 수 있어요. 두 번째 학생부터는 <b>Pro 1개월 4,900원 · 자동 결제 없음</b>.</p>
     </div>
@@ -928,6 +936,31 @@
   var HANGUL_FIRST = 0xAC00, HANGUL_LAST = 0xD7A3;
   var DIGIT_BATCHIM = { '0': 21, '1': 8, '2': 0, '3': 16, '4': 0, '5': 0, '6': 1, '7': 8, '8': 8, '9': 0 };
   var TRAIL_CLOSERS = ')]}」』”’\'"';
+  /* 숫자를 한국어로 읽었을 때의 끝받침 — 60=육십(ㅂ), 72=칠십이(없음), 100=백(ㄱ), 52=오십이(없음), 1=일(ㄹ), 3=삼(ㅁ), 6=육(ㄱ) */
+  var NUM_ONES_BATCHIM = { '1': 8, '2': 0, '3': 16, '4': 0, '5': 0, '6': 1, '7': 8, '8': 8, '9': 0 };
+  function koreanNumberBatchim(numStr) {
+    var s = String(numStr == null ? '' : numStr).replace(/[^0-9]/g, '').replace(/^0+(?=[0-9])/, '');
+    if (!s) return 0;
+    if (/^0+$/.test(s)) return 21;                 // 0 = 영(ㅇ)
+    var last = s.charAt(s.length - 1);
+    if (last !== '0') return NUM_ONES_BATCHIM[last] || 0;
+    var zeros = 0;
+    for (var i = s.length - 1; i >= 0 && s.charAt(i) === '0'; i--) zeros++;
+    if (zeros === 1) return 17;                    // 십(ㅂ)
+    if (zeros === 2) return 1;                     // 백(ㄱ)
+    if (zeros === 3) return 4;                     // 천(ㄴ)
+    if (zeros <= 7) return 4;                      // 만(ㄴ)
+    if (zeros <= 11) return 1;                     // 억(ㄱ)
+    if (zeros <= 15) return 0;                     // 조(받침 없음)
+    return 21;                                     // 경(ㅇ)
+  }
+  function numberNeedsEuro(numStr) { var b = koreanNumberBatchim(numStr); return b !== 0 && b !== 8; }
+  /* 숫자 뒤 '로/으로' 조사 교정 — '60로'→'60으로', '52으로'→'52로' */
+  function fixNumParticles(text) {
+    return String(text == null ? '' : text).replace(/([0-9]+)(\s*)(으로|로)(?![가-힣])/g, function (m, num, sp, par) {
+      return num + sp + (numberNeedsEuro(num) ? '으로' : '로');
+    });
+  }
 
   function batchimIndexOf(word) {
     var s = String(word == null ? '' : word).replace(/\s+$/, '');
@@ -938,7 +971,11 @@
     var ch = s.charAt(i);
     var code = ch.charCodeAt(0);
     if (code >= HANGUL_FIRST && code <= HANGUL_LAST) return (code - HANGUL_FIRST) % 28;
-    if (ch >= '0' && ch <= '9') return DIGIT_BATCHIM[ch] || 0;
+    if (ch >= '0' && ch <= '9') {
+      var j = i;
+      while (j > 0 && s.charAt(j - 1) >= '0' && s.charAt(j - 1) <= '9') j--;
+      return koreanNumberBatchim(s.slice(j, i + 1));
+    }
     return 0;
   }
   function hasBatchim(word) { return batchimIndexOf(word) !== 0; }
@@ -1450,7 +1487,7 @@
     return String(s == null ? '' : s).replace(/^[\s'"“”‘’「」『』]+|[\s'"“”‘’「」『』]+$/g, '').replace(/\s+/g, ' ').trim();
   }
   function stripEndPunct(s) { return String(s == null ? '' : s).replace(/[\s.!?~…。]+$/g, '').trim(); }
-  function cleanQuick(s) { return stripEndPunct(stripQuoteMarks(s)); }
+  function cleanQuick(s) { return fixNumParticles(stripEndPunct(stripQuoteMarks(s))); }
   function endsWithAny(s, arr) {
     for (var i = 0; i < arr.length; i++) { if (s.length >= arr[i].length && s.slice(-arr[i].length) === arr[i]) return true; }
     return false;
@@ -2169,6 +2206,80 @@
     }
     return out;
   }
+  /* ③ 어려워하는 부분·② 좋아진 부분·카드 미리보기(파생 문장) 스냅샷 — 숫자 동기화·되돌리기 때 함께 맞춘다 */
+  function derivedSnapshot(r) {
+    if (!r) return null;
+    return {
+      goodLine: r.goodLine || '', growLine: r.growLine || '',
+      compareLines: (r.compareLines || []).slice(),
+      goodTop: (r.goodTop || []).map(function (t) { return t.text; }),
+      growTop: (r.growTop || []).map(function (t) { return t.text; }),
+      missionTop: (r.missionTop || []).map(function (t) { return t.text; }),
+      qText: r.qText ? JSON.parse(JSON.stringify(r.qText)) : null
+    };
+  }
+  function applyDerivedSnapshot(r, snap) {
+    if (!r || !snap) return;
+    r.goodLine = snap.goodLine || ''; r.growLine = snap.growLine || '';
+    r.compareLines = (snap.compareLines || []).slice();
+    ['goodTop', 'growTop', 'missionTop'].forEach(function (k) {
+      (r[k] || []).forEach(function (t, i) { if (snap[k] && snap[k][i] != null) t.text = snap[k][i]; });
+    });
+    if (snap.qText) r.qText = JSON.parse(JSON.stringify(snap.qText));
+  }
+  function mapDerivedTexts(r, fn) {
+    if (!r) return;
+    function m(s) { return fn(String(s == null ? '' : s)); }
+    r.goodLine = m(r.goodLine || '');
+    r.growLine = m(r.growLine || '');
+    r.compareLines = (r.compareLines || []).map(m);
+    ['goodTop', 'growTop', 'missionTop'].forEach(function (k) {
+      (r[k] || []).forEach(function (t) { t.text = m(t.text); });
+    });
+    if (r.qText) {
+      ['progress', 'good', 'hard', 'goal'].forEach(function (k) {
+        var o = r.qText[k];
+        if (!o || typeof o !== 'object') return;
+        Object.keys(o).forEach(function (f) { if (typeof o[f] === 'string') o[f] = m(o[f]); });
+      });
+      ['goodLine', 'growLine', 'defPlanLine', 'defHelpLine'].forEach(function (f) {
+        if (typeof r.qText[f] === 'string') r.qText[f] = m(r.qText[f]);
+      });
+    }
+  }
+  function renderDerivedDom() {
+    var r = state.report;
+    if (!r) return;
+    if (els.secGood) renderFreqChips(els.secGood, r.goodTop, '', !!r.quick);
+    if (els.secGoodLine) els.secGoodLine.textContent = r.goodLine || '';
+    if (els.secCompare) {
+      var cmp = (r.compareLines || []).join(' ');
+      els.secCompare.textContent = cmp;
+      els.secCompare.hidden = !cmp.trim();
+    }
+    if (els.secGrow) renderFreqChips(els.secGrow, r.growTop, '', !!r.quick);
+    if (els.secGrowLine) els.secGrowLine.textContent = r.growLine || '';
+    if (els.secMission) {
+      els.secMission.innerHTML = '';
+      if ((r.missionTop || []).length) {
+        els.secMission.appendChild(el('span', 'mission-label', '연습 미션'));
+        r.missionTop.forEach(function (m) {
+          els.secMission.appendChild(el('span', 'mission-chip', m.text + (m.count > 1 ? ' · ' + m.count + '회' : '')));
+        });
+      }
+    }
+    var d = state.drafts[state.draftKey];
+    if (d) d.derived = derivedSnapshot(r);
+  }
+  function applyLinkChangesToReport(res) {
+    if (!state.report) return;
+    mapDerivedTexts(state.report, function (s) {
+      var out = s;
+      res.tempo.forEach(function (c) { out = replaceTempoToken(out, c.label, c.oldNum, c.newNum); });
+      res.units.forEach(function (c) { out = replaceUnitToken(out, c.oldTok, c.newTok); });
+      return out;
+    });
+  }
   function tempoConflicts() {
     if (!state.report || !els.planInput) return [];
     var vals = { plan: els.planInput.value, help: els.helpInput.value, kakao: els.kakaoText.value };
@@ -2229,7 +2340,7 @@
     autoGrow(els.kakaoText, 150);
     return text;
   }
-  /* 계획·도움말 중 한쪽에서 메트로놈·숫자 토큰이 바뀌면 다른 쪽에도 자동으로 반영한다 */
+  /* 계획·도움말 중 한쪽에서 메트로놈·숫자 토큰이 바뀌면 다른 쪽과 ③ 어려워하는 부분·카드 미리보기에도 자동으로 반영한다 */
   function mrPropagateLinked(which, prev, cur) {
     if (!state.report) return false;
     var other = which === 'plan' ? 'help' : 'plan';
@@ -2239,18 +2350,22 @@
     var next = otherVal;
     res.tempo.forEach(function (c) { next = replaceTempoToken(next, c.label, c.oldNum, c.newNum); });
     res.units.forEach(function (c) { next = replaceUnitToken(next, c.oldTok, c.newTok); });
-    if (next === otherVal) return false;
+    var otherChanged = next !== otherVal;
     state.lastSyncUndo = {
       plan: which === 'plan' ? prev : els.planInput.value,
       help: which === 'help' ? prev : els.helpInput.value,
       kakao: els.kakaoText.value,
-      kakaoManual: state.kakaoManual
+      kakaoManual: state.kakaoManual,
+      derived: derivedSnapshot(state.report)
     };
-    mrSetField(other, next);
+    if (otherChanged) mrSetField(other, next);
+    applyLinkChangesToReport(res);
+    renderDerivedDom();
     var bits = res.tempo.map(function (c) { return c.label + ' ' + c.oldNum + ' → ' + c.label + ' ' + c.newNum; })
       .concat(res.units.map(function (c) { return c.oldTok.num + c.oldTok.unit + ' → ' + c.newTok.num + c.newTok.unit; }));
     hideConflictBanner();
-    showSyncBanner('수정한 내용을 ' + (other === 'help' ? '가정에서 도와주실 부분' : '다음 달 지도 계획') + '에도 함께 반영했어요.', bits.join(', '));
+    showSyncBanner('수정한 내용을 ' + (otherChanged ? (other === 'help' ? '가정에서 도와주실 부분' : '다음 달 지도 계획') : '③ 어려워하는 부분') + '에도 함께 반영했어요.', bits.join(', '));
+    scheduleDraw(120);
     return true;
   }
   function mrUndoSync() {
@@ -2261,9 +2376,11 @@
     mrSetField('help', u.help);
     mrSetField('kakao', u.kakao);
     if (u.kakaoManual) state.kakaoManual = true;
+    if (u.derived) applyDerivedSnapshot(state.report, u.derived);
     state.lastSyncUndo = null;
     hideSyncBanner();
     refreshConflictBanner();
+    renderDerivedDom();
     scheduleDraw(80);
     showToast('되돌렸어요');
   }
@@ -2273,12 +2390,23 @@
     if (!conflicts.length) { hideConflictBanner(); return; }
     var source = state.lastEditField || 'plan';
     var vals = { plan: els.planInput.value, help: els.helpInput.value, kakao: els.kakaoText.value };
+    var srcNums = {};
     conflicts.forEach(function (c) {
       var srcNum = c.nums[source] || c.uniq[0];
+      srcNums[c.label] = srcNum;
       ['plan', 'help', 'kakao'].forEach(function (f) {
         if (f === source) return;
         if (c.nums[f] && c.nums[f] !== srcNum) vals[f] = replaceTempoToken(vals[f], c.label, c.nums[f], srcNum);
       });
+    });
+    /* ③ 어려워하는 부분·카드 미리보기(파생 문장)에도 같은 숫자를 반영한다 */
+    mapDerivedTexts(state.report, function (s) {
+      var out = s;
+      conflicts.forEach(function (c) {
+        var target = srcNums[c.label];
+        c.uniq.forEach(function (n) { if (n !== target) out = replaceTempoToken(out, c.label, n, target); });
+      });
+      return out;
     });
     mrSetField('plan', vals.plan);
     mrSetField('help', vals.help);
@@ -2287,6 +2415,7 @@
     else mrSyncKakao();
     hideConflictBanner();
     hideSyncBanner();
+    renderDerivedDom();
     scheduleDraw(100);
     showToast('수정한 내용을 모든 항목에 맞췄어요');
   }
@@ -2294,8 +2423,15 @@
   function presentReport(report) {
     var key = (report.sample ? 'sample' : (report.quick ? 'quick' : 'mine')) + '|' + normName(report.name) + '|' + report.month;
     var saved = state.drafts[key];
-    report.planText = saved && typeof saved.plan === 'string' ? saved.plan : report.planDraft;
-    report.helpText = saved && typeof saved.help === 'string' ? saved.help : report.helpDraft;
+    report.planText = fixNumParticles(saved && typeof saved.plan === 'string' ? saved.plan : report.planDraft);
+    report.helpText = fixNumParticles(saved && typeof saved.help === 'string' ? saved.help : report.helpDraft);
+    if (saved && saved.derived) applyDerivedSnapshot(report, saved.derived);
+    report.goodLine = fixNumParticles(report.goodLine || '');
+    report.growLine = fixNumParticles(report.growLine || '');
+    report.compareLines = (report.compareLines || []).map(function (s) { return fixNumParticles(s); });
+    ['goodTop', 'growTop', 'missionTop'].forEach(function (k) {
+      (report[k] || []).forEach(function (t) { t.text = fixNumParticles(t.text); });
+    });
     // 카톡 문구를 직접 고친 적이 없으면, 저장된 값이 아니라 최신 계획·도움말 textarea 기준으로 다시 조립한다
     state.kakaoManual = !!(saved && saved.kakaoManual && typeof saved.kakao === 'string');
     report.kakaoText = state.kakaoManual ? saved.kakao : buildKakaoMessage(report, report.planText, report.helpText);
@@ -2699,7 +2835,7 @@
 
     // 테스트·검증용 요약
     window.__lastCardDrawn = {
-      w: W, h: H, title: title, sec2Title: sec2Title, goodLine: r.goodLine, compareText: r.compareLines.join(' '),
+      w: W, h: H, title: title, sec2Title: sec2Title, goodLine: r.goodLine, growLine: r.growLine, growText: growText, compareText: r.compareLines.join(' '),
       sectionsBottom: Math.round(y + helpLines.length * LH), footLine: FOOT_LINE,
       maxPlan: maxPlan, helpLines: helpLines.length, goodLines: goodLines.length
     };
@@ -2882,6 +3018,49 @@
     try { els.reportGrid.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
   }
 
+  /* 다른 학생 리포트 만들기 — 다섯 칸과 이전 리포트·미리보기·복사/저장 상태를 한 번에 비운다 */
+  function resetQuickForNewStudent() {
+    [els.qName, els.qProgress, els.qGood, els.qHard, els.qGoal].forEach(function (inp) { if (inp) inp.value = ''; });
+    state.quickReport = null;
+    state.quickSnap = '';
+    state.quickStale = false;
+    state.report = null;
+    state.draftKey = '';
+    state.kakaoManual = false;
+    state.lastVals = { plan: '', help: '', kakao: '' };
+    state.lastEditField = '';
+    state.lastSyncUndo = null;
+    state.drafts = {};
+    if (els.rsTitle) els.rsTitle.textContent = '';
+    if (els.rsSub) els.rsSub.textContent = '';
+    if (els.planInput) els.planInput.value = '';
+    if (els.helpInput) els.helpInput.value = '';
+    if (els.kakaoText) els.kakaoText.value = '';
+    if (els.secPieces) els.secPieces.innerHTML = '';
+    if (els.secGood) els.secGood.innerHTML = '';
+    if (els.secGoodLine) els.secGoodLine.textContent = '';
+    if (els.secCompare) { els.secCompare.textContent = ''; els.secCompare.hidden = true; }
+    if (els.secGrow) els.secGrow.innerHTML = '';
+    if (els.secGrowLine) els.secGrowLine.textContent = '';
+    if (els.secMission) els.secMission.innerHTML = '';
+    if (els.secLogList) els.secLogList.innerHTML = '';
+    if (els.secNote) { els.secNote.hidden = true; els.secNote.textContent = ''; }
+    if (els.reportGrid) els.reportGrid.classList.remove('is-stale');
+    hideSyncBanner();
+    hideConflictBanner();
+    applyStaleUi(false);
+    setReportHidden(true);
+    try {
+      if (els.reportCanvas && els.reportCanvas.getContext) {
+        var cx = els.reportCanvas.getContext('2d');
+        if (cx) cx.clearRect(0, 0, els.reportCanvas.width, els.reportCanvas.height);
+      }
+    } catch (e) {}
+    window.__lastCardDrawn = null;
+    if (els.qName && els.qName.focus) { try { els.qName.focus(); } catch (e) {} }
+    showToast('새 학생 리포트를 준비했어요 · 이름부터 적어 주세요');
+  }
+
   function bindEvents() {
     if (els.tabQuick) els.tabQuick.addEventListener('click', function () { if (state.source !== 'quick') setSource('quick'); });
     els.tabSample.addEventListener('click', function () { if (state.source !== 'sample') setSource('sample'); });
@@ -2890,6 +3069,9 @@
     if (els.emptyQuickBtn) els.emptyQuickBtn.addEventListener('click', function () { setSource('quick'); });
     if (els.quickBuild) els.quickBuild.addEventListener('click', buildQuickFromForm);
     if (els.quickExample) els.quickExample.addEventListener('click', function () { fillQuickExample(); showToast('예시를 채웠어요 · 우리 학생 이름으로 바꿔 보세요'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-quick-reset]'), function (b) {
+      b.addEventListener('click', resetQuickForNewStudent);
+    });
     [els.qName, els.qProgress, els.qGood, els.qHard, els.qGoal].forEach(function (inp) {
       if (!inp) return;
       inp.addEventListener('input', refreshQuickStale);
@@ -3050,9 +3232,11 @@
       quickTexts: quickTexts, quickIsStale: quickIsStale, refreshQuickStale: refreshQuickStale,
       tempoConflicts: tempoConflicts,
       josa: josa, nameJosa: nameJosa, hasBatchim: hasBatchim, qJosa: qJosa,
+      koreanNumberBatchim: koreanNumberBatchim, numberNeedsEuro: numberNeedsEuro, fixNumParticles: fixNumParticles,
       draw: drawCard, readQuota: readQuota, ensureAccess: ensureAccess,
       isProActive: isProActive, parsePieceEntries: parsePieceEntries,
-      setSource: setSource, renderReport: renderReport
+      setSource: setSource, renderReport: renderReport,
+      resetQuickForNewStudent: resetQuickForNewStudent, derivedSnapshot: derivedSnapshot,
     };
   }
 

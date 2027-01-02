@@ -1848,7 +1848,7 @@
     .mobile-bar #mobileCopyBtn{width:auto;flex:none;padding:0 12px;gap:5px;font-size:12.4px;font-weight:600}
   }
 
-  /* 7) 기능별 쉬운 사용법 팝업 (아코디언 4개) */
+  /* 7) 기능별 쉬운 사용법 팝업 (아코디언 5개) */
   .modal-card.guide-card{max-width:560px;padding:26px 24px 22px}
   .guide-acc{display:flex;flex-direction:column;gap:8px;margin:0}
   .gacc-item{border:1px solid var(--line);background:#FFFDF9}
@@ -2928,6 +2928,22 @@
           </ol>
           <div class="gacc-actions">
             <a class="btn btn-outline" href="attendance.html">출석부 열어 보기 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="gacc-item">
+        <button class="gacc-btn" id="gaccBtnBatch" type="button" aria-expanded="false" aria-controls="gaccPanelBatch">
+          <span>👥 원생 여러 명 피드백 (3명까지 무료)</span><svg class="gacc-caret" width="10" height="7" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="m1 1.4 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gacc-panel" id="gaccPanelBatch" role="region" aria-labelledby="gaccBtnBatch" hidden>
+          <ol class="gacc-steps">
+            <li><span class="num" aria-hidden="true">1</span><span><b>원생마다 메모를 한 줄씩</b> 적어요.<br>예) 민서 / 8분쉼표 정확, 다음 주까지 4마디 연습하기</span></li>
+            <li><span class="num" aria-hidden="true">2</span><span><b>목적</b>(오늘 수업·주간·월간·방학 전·상담용·콩쿠르)과 <b>말투</b>(따뜻하게·전문적으로·핵심만)를 골라요.</span></li>
+            <li><span class="num" aria-hidden="true">3</span><span>버튼 한 번이면 <b>원생별 피드백 문구가 한 번에</b> 완성돼요. 한 번에 <b>3명까지 무료</b>예요.</span></li>
+          </ol>
+          <div class="gacc-actions">
+            <a class="btn btn-primary" href="batch-report.html">원생 여러 명 피드백 만들기 <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>

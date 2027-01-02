@@ -1019,6 +1019,8 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific, purpose }) {
     '1-16. 숙제와 이미 한 일을 반드시 구분하세요. 메모에 "~하기", "~연습하기", "~해 오기", "~준비하기", "숙제", "과제", "다음 수업까지" 같은 앞으로 할 일이 적혀 있으면 절대 과거형("연습했어요", "해 왔어요", "완료했어요", "했어요")으로 쓰지 마세요. "다음 수업까지 ~연습해 오기", "~를 숙제로 드립니다", "집에서 ~연습해 오시면 좋겠습니다"처럼 앞으로 할 숙제·과제로만 쓰세요. 메모에 이미 한 일과 숙제가 함께 있으면 각각의 시제를 정확히 나눠 쓰세요. 예: "[학생1] 메모: 9~12마디 왼손만 메트로놈 60으로 세 번 연습하기" → "다음 수업까지 9~12마디를 왼손만 메트로놈 60으로 세 번 연습해 오는 숙제를 드렸어요." ○ / "오늘 9~12마디를 왼손만 메트로놈 60으로 세 번 연습했어요." ✗',
     '1-17. "아직 ~ 전", "아직 부족", "아직 어려움"처럼 지금 상태만 적힌 메모에는 메모에 없는 기한·일정 계획("다음 수업까지 ~하겠습니다", "다음 주까지 ~완성하겠습니다", "다음 수업까지 암보 연습을 진행하겠습니다")을 지어내지 마세요. 지금 확인된 상태를 담백하게 쓰고, 방향은 "레슨에서 함께 살펴보겠습니다" 정도로만 적으세요.',
     '1-18. 같은 인사 문장에서 호칭을 두 번 반복하지 마세요. 예: "[학생1] 어머님, 안녕하세요. 어머님." ✗ → "[학생1] 어머님, 안녕하세요." ○. 호칭은 인사문에서 한 번만 씁니다.',
+    '1-19. "~하지 않음", "아직 시작하지 않음", "아직 안 함", "~ 전"처럼 아직 하지 않았거나 시작 전인 상태만 적힌 메모에는 "다음 수업에서 ~ 시작하겠습니다", "~ 진행할게요", "~ 함께 해 보도록 할게요" 같은 하지 않은 일의 미래 약속·계획을 절대 덧붙이지 마세요. 메모에 적힌 현재 상태만 담백하게 안내하세요. 예: "악보를 보며 1쪽까지 연주함, 암보는 아직 시작하지 않음" → "아직 암보는 시작하기 전 단계로, 현재는 악보를 보며 1쪽까지 연주하고 있습니다." ○ / "다음 수업에서 암보 연습도 함께 시작해 보도록 할게요." ✗',
+    '1-20. 메모에 적힌 시간 표현("이번 주", "오늘", "다음 주", "이번 달", "방학 중" 등)을 다른 기간으로 절대 바꾸지 말고 메모에 적힌 그대로 유지하세요. 예: "이번 주는 악보 보고 8~10마디만 연습하기" → "다음 주에는 악보를 보고 8~10마디만 연습해 오는 숙제를 드립니다." ✗ (메모의 "이번 주"를 그대로 살려 "이번 주는 악보를 보고 8~10마디만 연습해 오는 숙제를 드렸어요."처럼 쓰세요).',
     '2. 메모의 문구를 그대로 옮기지 말고, 선생님이 그 아이를 직접 가르치며 쓴 듣기 좋은 문장으로 자연스럽게 풀어 쓰세요. 번역체·중복·어순이 꼬인 어색한 문장 없이 매끄러운 한국어로 다듬으세요.',
     '3. 부족한 점·교정이 필요한 점은 아이를 낙인찍는 말(성격, 재능 없음, ADHD 같은 표현) 없이, 앞으로 함께 연습할 방향으로 부드럽게 표현하세요.',
     '4. 학생을 부를 때는 반드시 "[학생1]", "[학생2]" 같은 토큰만 쓰세요. 실제 이름을 지어내지 말고, 토큰 뒤에는 받침에 맞는 조사를 자연스럽게 붙여도 됩니다(예: "[학생1]은", "[학생1]이", "[학생1]의"). 토큰은 그 학생의 id와 같은 번호를 쓰세요.',
@@ -1044,6 +1046,9 @@ function buildBatchUserPrompt({ students, toneLabel, honorific, purpose, retryNo
     if (BATCH_MISTAKE_RE.test(s.notes)) hints.push('실수·문제(자주 바꿔 침·먼저 나옴 등)를 연습·긍정으로 뒤집지 말고 문제 그대로 + 고칠 방향');
     if (BATCH_HOMEWORK_RE.test(s.notes)) hints.push('숙제·과제 표현 포함 — 절대 과거형(~했어요) 금지, 앞으로 할 일(~연습해 오기 / 숙제로 부탁드립니다 / ~할 예정)로만');
     if (BATCH_AJIK_STATE_RE.test(s.notes) && !BATCH_PLAN_CUE_RE.test(s.notes)) hints.push('현재 상태 메모(아직 ~ 전/부족) — 메모에 없는 기한·일정 계획을 지어내지 말 것');
+    if (BATCH_NOT_STARTED_RE.test(s.notes) && !BATCH_PLAN_CUE_RE.test(s.notes)) hints.push('미시작·부정 상태 메모(~하지 않음·아직 시작하지 않음·아직 안 함·~ 전) — 다음 수업에서 시작·진행하겠다는 약속을 덧붙이지 말고 현재 상태만 담백하게');
+    var perHint = batchPeriodLabels(s.notes);
+    if (perHint.length) hints.push('메모에 적힌 시간 표현(' + perHint.join(', ') + ') 그대로 유지 — 다른 기간(예: 이번 주→다음 주)으로 바꾸지 말 것');
     lines.push('id ' + s.id + ' — [학생' + s.id + '] 메모: ' + s.notes
       + (nums.length ? '  / 필수 숫자(아라비아 숫자 그대로 반드시 포함, 원문에 없는 숫자는 새로 만들지 말 것): ' + nums.join(', ') : '')
       + (hints.length ? '  / 참고: ' + hints.join('; ') : ''));
@@ -1172,6 +1177,45 @@ const BATCH_HOMEWORK_PAST_RE = /(?:연습했|연습을\s*(?:마쳤|끝냈|완료
 const BATCH_AJIK_STATE_RE = /아직[^.!?\n]{0,10}(?:전|부족|어려|안\s*됨|안됨|못|미숙|서툴|덜)/;
 const BATCH_PLAN_CUE_RE = /(?:다음\s*(?:수업|주|달|학기)까지|숙제|과제|하기|해\s*오기|해오기|준비하기|예정|계획|목표|연습해\s*올|외우기|암보\s*하기|완성하기)/;
 const BATCH_INVENTED_PLAN_RE = /(?:(?:다음\s*(?:수업|주|달|학기)까지|방학\s*까지|이번\s*주\s*안에)[^.!?\n]{0,30}(?:하겠|할\s*예정|할\s*계획|목표|진행하|연습하|준비하|완성하|시작하|집중하|외우|암보))|(?:(?:아직[^.!?\n]{0,10}(?:전|부족))[^.!?\n]{0,20}(?:다음\s*(?:수업|주|달)|까지)[^.!?\n]{0,20}(?:하겠|예정|계획|목표))/;
+/* ── 하지 않은 일의 미래 약속 금지 · 메모의 시간 표현 보존 (2027-01-02 2차) ──
+   "~하지 않음"·"아직 시작하지 않음"·"아직 안 함"·"~ 전" 같은 미시작/부정 상태 메모에
+   "다음 수업에서 ~ 시작하겠습니다/진행할게요" 같은 약속을 지어내지 않고,
+   메모의 "이번 주/오늘/다음 주/이번 달/방학 중"을 다른 기간으로 바꾸지 않는다. */
+const BATCH_NOT_STARTED_RE = /(?:시작하지\s*않|시작\s*안\s*(?:함|했|됨|한)?|안\s*시작|시작(?:하기|하)\s*전|미시작|미착수|하지\s*않(?:음|고|았|는)|안\s*함|안함|안\s*했|못\s*함|못함|못하고|되지\s*않|안\s*됨|안됨|드는\s*중|않음|아직[^,.;\n]{0,10}전(?=[\s,.]|$))/;
+const BATCH_FUTURE_START_RE = /(?:다음\s*(?:수업|주|달|학기|번|시간|차시)|앞으로|추후|향후)[^.!?。\n]{0,30}(?:시작|진행|연습|암보|외우|외워|다뤄|다룰|해\s*보)[^.!?。\n]{0,24}(?:하겠|할게요|할\s*예정|할\s*계획|드릴게요|볼게요|보도록|겠습니다|예정입니다|예정이에요|게요)/;
+const BATCH_PERIOD_GROUPS = [
+  { key: 'week', require: true, items: [{ id: '이번 주', re: /이번\s*주/ }, { id: '다음 주', re: /다음\s*주/ }, { id: '지난 주', re: /지난\s*주/ }] },
+  { key: 'month', require: true, items: [{ id: '이번 달', re: /이번\s*달/ }, { id: '다음 달', re: /다음\s*달/ }, { id: '지난 달', re: /지난\s*달/ }] },
+  { key: 'day', require: false, items: [{ id: '오늘', re: /오늘/ }, { id: '내일', re: /내일/ }, { id: '어제', re: /어제/ }] },
+  { key: 'term', require: true, items: [{ id: '이번 학기', re: /이번\s*학기/ }, { id: '다음 학기', re: /다음\s*학기/ }, { id: '지난 학기', re: /지난\s*학기/ }] },
+  { key: 'vacation', require: true, items: [{ id: '방학', re: /방학/ }] }
+];
+function batchPeriodLabels(text) {
+  var out = [];
+  var src = String(text == null ? '' : text);
+  BATCH_PERIOD_GROUPS.forEach(function (g) {
+    g.items.forEach(function (it) { if (it.re.test(src) && out.indexOf(it.id) < 0) out.push(it.id); });
+  });
+  return out;
+}
+function batchPeriodViolation(text, notes) {
+  var t = String(text || ''), n = String(notes || '');
+  for (var i = 0; i < BATCH_PERIOD_GROUPS.length; i++) {
+    var g = BATCH_PERIOD_GROUPS[i];
+    var mIds = g.items.filter(function (it) { return it.re.test(n); }).map(function (it) { return it.id; });
+    if (!mIds.length) continue;
+    var tIds = g.items.filter(function (it) { return it.re.test(t); }).map(function (it) { return it.id; });
+    var kept = tIds.some(function (id) { return mIds.indexOf(id) >= 0; });
+    if (!kept && tIds.length) return 'PERIOD_CHANGED';
+    if (!kept && g.require) return 'MISSING_PERIOD';
+  }
+  return '';
+}
+function batchNotStartedPromise(text, notes) {
+  if (!BATCH_NOT_STARTED_RE.test(String(notes || ''))) return false;
+  if (BATCH_PLAN_CUE_RE.test(String(notes || ''))) return false;
+  return BATCH_FUTURE_START_RE.test(String(text || ''));
+}
 /* ── 추가 가드: 음악적 의미·방향 보존 (페달 발·운지·양손 밸런스) ── */
 /* 왼발은 쉬고 오른발로만 페달 → 왼발·양발 연습 권유 금지(문장별로 검사해 올바른 설명은 통과) */
 const BATCH_PEDAL_LEFT_REST_RE = /왼발[^.!?\n]{0,10}(?:쉬|안\s*밟|안\s*쓰|빼고|보폭|쉬며)/;
@@ -1274,6 +1318,11 @@ function batchViolations(text, notes, honorific) {
   if (BATCH_HOMEWORK_RE.test(n) && !BATCH_DONE_PRACTICE_RE.test(n) && BATCH_HOMEWORK_PAST_RE.test(t)) v.push('HOMEWORK_PAST');
   // "아직 ~ 전/부족" 현재 상태 메모에 없는 기한·일정 계획을 지어내면 위반
   if (BATCH_AJIK_STATE_RE.test(n) && !BATCH_PLAN_CUE_RE.test(n) && BATCH_INVENTED_PLAN_RE.test(t)) v.push('INVENTED_PLAN');
+  // "~하지 않음·아직 시작하지 않음" 미시작 상태 메모에 "다음 수업에서 ~ 시작하겠습니다" 같은 약속을 지어내면 위반
+  if (batchNotStartedPromise(t, n)) v.push('NOT_STARTED_PROMISE');
+  // 메모의 시간 표현("이번 주" 등)을 다른 기간으로 바꾸거나 빠뜨리면 위반
+  var perBad = batchPeriodViolation(t, n);
+  if (perBad) v.push(perBad);
   return v;
 }
 /* 위반이 하나라도 있으면 첫 번째 사유를, 없으면 빈 문자열을 돌려준다 */
@@ -1300,6 +1349,9 @@ function buildBatchRetryNote(violations) {
     PRACTICE_PROMISE: '메모에 적혀 있지 않은 다음 주 연습량 증가 약속·계획("다음 주에는 하루 10분으로 늘려 보세요" 등)을 덧붙이지 마세요. 메모에 적힌 연습량과 사실만 담백하게 쓰세요.',
     HOMEWORK_PAST: '숙제·과제("~하기", "~해 오기", "다음 수업까지")는 아직 하지 않은 일입니다. "연습했어요"·"해 왔어요"·"완료했어요" 같은 과거형으로 쓰지 말고, "다음 수업까지 ~연습해 오는 숙제를 드렸어요"·"~를 숙제로 안내드립니다"·"집에서 연습해 오시면 좋겠습니다"처럼 앞으로 할 일로 쓰세요.',
     INVENTED_PLAN: '"아직 ~ 전"·"아직 부족"처럼 현재 상태만 적힌 메모입니다. 메모에 없는 기한·일정 계획("다음 수업까지 ~하겠습니다")을 지어내지 말고, 지금 확인된 상태를 담백하게 쓴 뒤 "레슨에서 함께 살펴보겠습니다" 정도로만 방향을 적으세요.',
+    NOT_STARTED_PROMISE: '"~하지 않음"·"아직 시작하지 않음"처럼 아직 하지 않은 상태만 적힌 메모입니다. "다음 수업에서 ~ 시작하겠습니다"·"~ 진행할게요" 같은 하지 않은 일의 미래 약속·계획을 덧붙이지 말고, 지금 상태만 담백하게 쓰세요(예: "아직 암보는 시작하기 전 단계로, 현재는 악보를 보며 1쪽까지 연주하고 있습니다").',
+    PERIOD_CHANGED: '메모에 적힌 시간 표현("이번 주"·"오늘"·"다음 주"·"이번 달"·"방학 중" 등)을 다른 기간으로 바꾸지 말고 메모에 적힌 그대로 유지하세요.',
+    MISSING_PERIOD: '메모에 적힌 시간 표현("이번 주"·"이번 달"·"방학"·"이번 학기" 등)을 빠뜨리지 말고 그대로 살려 쓰세요.',
   };
   const byId = new Map();
   for (const v of violations) {
