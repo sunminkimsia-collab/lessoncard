@@ -25,8 +25,9 @@
  *   POST /download-link → { key, licenseCode, inline? }  Pro 전용 파일 120초 서명 URL 발급(기본 첨부 내려받기, inline:true면 브라우저에서 바로 보기)
  *   POST /reply    → { situation, direction, tone, memo, hasName, honorific, licenseCode }
  *                                                    학부모 카톡 AI 맞춤 답장 (메모는 저장하지 않음)
- *   POST /batch-report → { tone, students:[{ id, notes }], licenseCode }
- *                                                    학기말 일괄 평가 문구 (원생 1~10명씩, 이름은 [학생N] 토큰만 받음)
+ *   POST /batch-report → { tone, purpose, students:[{ id, notes }], licenseCode, honorific }
+ *                                                    원생별 피드백 일괄 생성 (원생 1~10명씩, 이름은 [학생N] 토큰만 받음)
+ *                                                    purpose = today·weekly·monthly·vacation·consult·concours
  *                                                    무료는 한 번에 3명까지(서버 강제)
  *
  * ── 결제 금액은 이 파일의 PRICES가 기준입니다. ────────────────
@@ -782,7 +783,7 @@ function stripStockClosings(t) {
   return out.length >= 25 ? out : t;
 }
 
-/* ── 학기말 일괄 평가 문구 (OpenAI · 선택 기능) ─────────────────────
+/* ── 원생별 피드백 일괄 생성 (OpenAI · 선택 기능) ─────────────────────
    · 원생 이름은 프론트에서 이미 '[학생1]'·'[학생2]' 토큰으로 가려 보낸다 — 서버는 실제 이름을 받지 않는다.
    · 메모는 이 호출을 위해서만 OpenAI로 넘기고 어디에도 저장하지 않는다.
    · OPENAI_API_KEY가 없거나 AI 호출이 실패하면 code만 돌려주고, 프론트엔드가 자체 폴백 문장으로 채운다. */
@@ -800,9 +801,42 @@ const BATCH_MAX_OUT_TOKENS = 2200;
 const BATCH_TONES = { warm: '따뜻하게', pro: '전문적으로', key: '핵심만' };
 const BATCH_TONE_HINTS = {
   warm: '다정하고 따뜻한 해요체. 아이의 성장을 학부모와 함께 기뻐하는 선생님의 말투로, 격려와 애정이 자연스럽게 느껴지게 쓴다.',
-  pro: '차분하고 신뢰감 있는 해요체. 이번 학기 성장 포인트와 다음 학기 지도 방향을 담백하게 정리해 안내하는 말투로 쓴다.',
-  key: '짧고 간결한 해요체. 꼭 전할 핵심(강점과 다음 학기 과제)만 두 문장 안팎으로 정리한다.',
+  pro: '차분하고 신뢰감 있는 해요체. 확인된 사실을 바탕으로 강점과 앞으로 함께 다질 점을 담백하게 정리해 안내하는 말투로 쓴다.',
+  key: '짧고 간결한 해요체. 꼭 전할 핵심(강점과 앞으로의 과제)만 두 문장 안팎으로 정리한다.',
 };
+/* 피드백 목적 6가지 — 화이트리스트. 없는 값이 오면 400 INVALID_INPUT, 값 자체가 없으면 today(예전 캐시 호환). */
+const BATCH_PURPOSES = {
+  today: {
+    label: '오늘 수업 피드백',
+    guide: '오늘 수업 직후, 오늘 수업에서 확인된 모습을 학부모님께 전하는 피드백입니다. 오늘 확인된 사실만 담고, "한 학기 동안"·"이번 학기"·"학기말"·"방학"·"다음 학기"처럼 기간 전체를 전제하는 표현은 메모에 그런 말이 없으면 쓰지 마세요.',
+  },
+  weekly: {
+    label: '주간 피드백',
+    guide: '이번 주 수업을 정리해 학부모님께 전하는 주간 피드백입니다. 이번 주 수업·연습에서 확인된 내용만 담고, 메모에 없는 주간 목표·성장 평가를 지어내지 마세요.',
+  },
+  monthly: {
+    label: '월간 피드백',
+    guide: '이번 달 수업을 정리해 학부모님께 전하는 월간 피드백입니다. 이번 달 확인된 내용만 담고, 메모에 없는 월간 성장·진도 평가를 지어내지 마세요.',
+  },
+  vacation: {
+    label: '방학 전 평가',
+    guide: '방학 전에 한 학기(또는 그동안)의 수업을 정리해 학부모님께 전하는 평가입니다. 메모에 적힌 사실만으로 성장 포인트와 다음 학기(또는 방학 이후) 함께 다질 점을 담백하게 정리하세요.',
+  },
+  consult: {
+    label: '학부모 상담용 평가',
+    guide: '학부모 상담 자리에서 함께 보거나 상담을 앞두고 보내는 정리입니다. 확인된 사실을 차분하게 정리하고, 상담에서 더 이야기하면 좋을 점을 부드럽게 남기세요. 메모에 없는 상담 결론·계획을 단정하지 마세요.',
+  },
+  concours: {
+    label: '콩쿠르 준비 상황 안내',
+    guide: '콩쿠르 준비 상황을 학부모님께 안내하는 글입니다. 메모에 적힌 준비 내용·곡·마디·연습 사실만으로 현재 상황과 앞으로 함께 다질 점을 안내하세요. 메모에 없는 콩쿠르 이름·일정·상·결과·목표는 지어내지 마세요.',
+  },
+};
+const BATCH_PURPOSE_DEFAULT = 'today';
+function normalizeBatchPurpose(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return BATCH_PURPOSE_DEFAULT;
+  return BATCH_PURPOSES[s] ? s : '';
+}
 /* 학생 호칭 — index.html 의 lessoncard.honorific.v1 설정과 같은 이름을 쓴다 */
 const BATCH_HONORIFICS = {
   mother: { word: '어머님', self: false },
@@ -828,6 +862,10 @@ async function batchReportHelper(request, env) {
   const toneLabel = BATCH_TONES[tone] || '';
   if (!toneLabel) {
     return json({ ok: false, code: 'INVALID_INPUT', message: '말투를 다시 골라 주세요' }, 400, request, env);
+  }
+  const purpose = normalizeBatchPurpose(body.purpose);
+  if (!purpose) {
+    return json({ ok: false, code: 'INVALID_INPUT', message: '피드백 목적을 다시 골라 주세요' }, 400, request, env);
   }
   const honorific = normalizeBatchHonorific(body.honorific);
 
@@ -883,8 +921,8 @@ async function batchReportHelper(request, env) {
           max_tokens: BATCH_MAX_OUT_TOKENS,
           response_format: { type: 'json_object' },
           messages: [
-            { role: 'system', content: buildBatchSystemPrompt({ tone, toneLabel, honorific }) },
-            { role: 'user', content: buildBatchUserPrompt({ students, toneLabel, honorific, retryNote }) },
+            { role: 'system', content: buildBatchSystemPrompt({ tone, toneLabel, honorific, purpose }) },
+            { role: 'user', content: buildBatchUserPrompt({ students, toneLabel, honorific, purpose, retryNote }) },
           ],
         }),
         signal: ctrl.signal,
@@ -921,10 +959,11 @@ async function batchReportHelper(request, env) {
       }
     }
   }
-  return json({ ok: true, items, mode: 'ai', honorific }, 200, request, env);
+  return json({ ok: true, items, mode: 'ai', honorific, purpose }, 200, request, env);
 }
 
-function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
+function buildBatchSystemPrompt({ tone, toneLabel, honorific, purpose }) {
+  const P = BATCH_PURPOSES[normalizeBatchPurpose(purpose) || BATCH_PURPOSE_DEFAULT];
   const len = tone === 'key' ? '2문장 안팎(약 60~110자)' : (tone === 'pro' ? '3~4문장(약 120~220자)' : '3~4문장(약 120~240자)');
   const honKey = normalizeBatchHonorific(honorific);
   const H = BATCH_HONORIFICS[honKey];
@@ -933,13 +972,14 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
     ? '학생 호칭은 "' + honExample + '" 하나만 쓰세요(예: "' + honExample + ', 안녕하세요. ..."). "' + honExample + '" 뒤에 "님"을 또 붙이거나 이름만 따로 "' + honExample + '!" 하고 부르지 마세요. 항상 존댓말로 쓰세요.'
     : '학생 호칭은 "' + honExample + '" 형태로 통일하세요(예: "' + honExample + ', ..."). 문장 첫 인사나 호명에 반드시 "[학생N] ' + H.word + '"를 넣고, "학생"이나 "아이"로만 부르지 마세요.';
   return [
-    '당신은 피아노·음악 레슨 선생님을 대신해 학기말에 학부모님께 보낼 원생별 평가 문구를 쓰는 도우미입니다.',
+    '당신은 피아노·음악 레슨 선생님을 대신해 학부모님께 보낼 원생별 피드백 문구를 쓰는 도우미입니다.',
     '선생님이 카카오톡으로 학부모님께 보내고, 학부모가 받아 읽기 좋은 한국어 문장을 원생마다 하나씩 만들어 JSON으로만 출력하세요.',
     '',
+    '[목적] ' + P.label + ' — ' + P.guide,
     '[말투] ' + toneLabel + ' — ' + (BATCH_TONE_HINTS[tone] || ''),
     '',
     '[반드시 지킬 규칙]',
-    '1. 각 원생의 메모에 적힌 내용만 근거로 쓰세요. 메모에 없는 곡명·시험·콩쿠르·등수·점수·날짜·횟수·성적·성격·재능·가족 사정(가족 행사, 여행 등)·결석 사유는 절대 지어내지 마세요. 메모가 짧으면 짧게, 담백하게 쓰세요. 메모에 없는 칭찬·평가도 사실인 것처럼 단정하지 마세요.',
+    '1. 각 원생의 메모에 적힌 내용만 근거로 쓰세요. 메모에 없는 곡명·시험·등수·점수·날짜·횟수·성적·성격·재능·가족 사정(가족 행사, 여행 등)·결석 사유는 절대 지어내지 마세요. (목적이 "콩쿠르 준비 상황 안내"일 때만 콩쿠르를 준비한다는 사실을 자연스럽게 언급해도 되지만, 콩쿠르 이름·일정·곡·상·결과는 메모에 있을 때만 쓰세요.) 메모가 짧으면 짧게, 담백하게 쓰세요. 메모에 없는 칭찬·평가도 사실인 것처럼 단정하지 마세요.',
     '1-1. 화자 고정 — 항상 선생님이 학부모님께 보내는 문장입니다. 학생 본인이 되어 "안녕하세요, [학생1]입니다"처럼 자기소개하지 마세요. "안녕하세요, [학생1]!"·"[학생1]아"처럼 학생에게 직접 말하거나 부르지 마세요. 학생은 항상 3인칭(예: "[학생1]은/는", "[학생1]이/가")으로 다루세요.',
     '1-2. ' + honRule,
     '1-3. 메모에 적힌 숫자·마디 수·손가락 번호·연습 횟수·기간(예: "4마디→16마디", "3·4번", "3주째")은 말투와 관계없이(특히 "핵심만"에서도) 절대 생략하지 말고 아라비아 숫자 그대로 포함하세요. 숫자를 다른 숫자로 바꾸거나 "네 마디"처럼 한글로 바꾸지 마세요.',
@@ -954,6 +994,7 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
     '1-12. 메모에 적힌 실수·문제점을 연습 과제나 장점으로 바꾸지 마세요. "손가락 번호를 자주 바꿔 침"을 "바꾸는 연습도 함께 하고 있습니다"처럼 연습 내용으로 쓰거나, "바꿔 보세요" 하고 권하지 마세요.',
     '1-13. 메모의 문제·약점을 반대 의미의 긍정·완료로 뒤집지 마세요. "빠르게 치면 왼손이 오른손보다 먼저 나옴"을 "양손 첫 음을 맞추는 데 어려움이 없어요"·"잘 맞춰요"처럼 쓰지 말고, 왼손이 먼저 나오는 문제를 그대로 담은 뒤 고칠 방향만 부드럽게 쓰세요. "쉬고", "먼저 나옴", "자주 바꿔 침" 같은 문제·방향 표현의 의미를 그대로 보존하세요.',
     '1-14. 메모에 없는 다음 주·앞으로의 연습량 증가 약속이나 계획을 지어내지 마세요. 예를 들어 메모에 "연습량을 하루 5분으로 줄였다"만 있으면 그 사실만 담백하게 쓰고, "다음 주에는 하루 10분으로 늘려 보세요", "매일 연습 시간을 늘려 보면 좋겠어요"처럼 선생님이 계획하지 않은 목표치·증가 약속을 덧붙이지 마세요. 연습 방향은 메모에 적힌 범위 안에서만 쓰고, 없으면 "레슨에서 함께 살펴보겠습니다" 수준으로만 쓰세요.',
+    '1-15. 목적에 맞는 말로만 쓰세요. 선택한 목적([' + P.label + '])에 맞지 않는 기간·행사 표현(예: 오늘 수업 피드백인데 "한 학기 동안", "이번 달 내내", "방학", "콩쿠르" 등)을 메모에 없는데 끌어오지 마세요. 메모에 없는 성장·변화("많이 늘었어요", "크게 발전했어요", "눈에 띄게 좋아졌어요")를 지어내어 평가하지 말고, 확인된 사실과 그 사실에 맞는 짧은 격려·방향만 쓰세요.',
     '2. 메모의 문구를 그대로 옮기지 말고, 선생님이 그 아이를 직접 가르치며 쓴 듣기 좋은 문장으로 자연스럽게 풀어 쓰세요. 번역체·중복·어순이 꼬인 어색한 문장 없이 매끄러운 한국어로 다듬으세요.',
     '3. 부족한 점·교정이 필요한 점은 아이를 낙인찍는 말(성격, 재능 없음, ADHD 같은 표현) 없이, 앞으로 함께 연습할 방향으로 부드럽게 표현하세요.',
     '4. 학생을 부를 때는 반드시 "[학생1]", "[학생2]" 같은 토큰만 쓰세요. 실제 이름을 지어내지 말고, 토큰 뒤에는 받침에 맞는 조사를 자연스럽게 붙여도 됩니다(예: "[학생1]은", "[학생1]이", "[학생1]의"). 토큰은 그 학생의 id와 같은 번호를 쓰세요.',
@@ -965,10 +1006,11 @@ function buildBatchSystemPrompt({ tone, toneLabel, honorific }) {
   ].join('\n');
 }
 
-function buildBatchUserPrompt({ students, toneLabel, honorific, retryNote }) {
+function buildBatchUserPrompt({ students, toneLabel, honorific, purpose, retryNote }) {
+  const P = BATCH_PURPOSES[normalizeBatchPurpose(purpose) || BATCH_PURPOSE_DEFAULT];
   const H = BATCH_HONORIFICS[normalizeBatchHonorific(honorific)];
   const honName = H.self ? '[학생N]님' : ('[학생N] ' + H.word);
-  const lines = ['[말투] ' + toneLabel, '[학생 호칭] ' + honName, '[원생 목록]'];
+  const lines = ['[목적] ' + P.label, '[말투] ' + toneLabel, '[학생 호칭] ' + honName, '[원생 목록]'];
   for (const s of students) {
     const nums = [...new Set(s.notes.match(/\d+/g) || [])];
     const hints = [];
@@ -981,7 +1023,7 @@ function buildBatchUserPrompt({ students, toneLabel, honorific, retryNote }) {
       + (hints.length ? '  / 참고: ' + hints.join('; ') : ''));
   }
   lines.push('');
-  lines.push('위 원생 전원의 학기말 평가 문구를 규칙에 맞게 만들어 JSON으로만 출력하세요.');
+  lines.push('위 원생 전원의 ' + P.label + ' 문구를 규칙에 맞게 만들어 JSON으로만 출력하세요.');
   if (retryNote) {
     lines.push('');
     lines.push('[다시 작성 안내] ' + retryNote);
@@ -1243,7 +1285,7 @@ function cleanBatchText(raw) {
       t = t.slice(pair[0].length, t.length - pair[1].length).trim();
     }
   }
-  t = t.replace(/^(?:평가\s*문구|학기말\s*평가|평가)\s*[:：]\s*/i, '').trim();
+  t = t.replace(/^(?:원생별\s*피드백|오늘\s*수업\s*피드백|주간\s*피드백|월간\s*피드백|방학\s*전\s*평가|학부모\s*상담용\s*평가|콩쿠르\s*준비\s*상황\s*안내|피드백|평가)\s*(?:문구)?\s*[:：]\s*/i, '').trim();
   return t.slice(0, 700).trim();
 }
 

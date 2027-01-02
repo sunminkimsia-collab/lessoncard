@@ -21,7 +21,7 @@ serverless/
 | `POST /vip` | VIP 초대 코드 검증(환경변수 `VIP_CODES`) → HMAC 이용권 코드 발급(평생 `LC1V…` / 기한 `LC1M…`) · 본문 1KB · IP당 10분 10회 |
 | `POST /download-link` | `{ key, licenseCode, inline? }` → 이용권 코드 검증 후 Pro 전용 파일 120초 서명 URL 발급(Supabase 비공개 버킷 `pro-files`). 기본은 첨부 내려받기(`&download=한글파일명`), `inline:true`면 새 탭에서 바로 보기(악보 크게 보기) · IP당 10분 120회 |
 | `POST /reply` | 학부모 카톡 AI 맞춤 답장(OpenAI `gpt-4o-mini`) → `{ ok, reply, mode: 'ai' }` · 메모는 저장하지 않음 |
-| `POST /batch-report` | 학기말 일괄 평가 문구(OpenAI `gpt-4o-mini`) → `{ ok, items:[{id,text}], mode: 'ai' }` · 원생 1~10명씩, 이름은 `[학생N]` 토큰만 받음 · 메모는 저장하지 않음 |
+| `POST /batch-report` | 원생별 피드백 일괄 생성(OpenAI `gpt-4o-mini`) → `{ ok, items:[{id,text}], mode: 'ai' }` · 목적 6가지(`today`·`weekly`·`monthly`·`vacation`·`consult`·`concours`) · 원생 1~10명씩, 이름은 `[학생N]` 토큰만 받음 · 메모는 저장하지 않음 |
 
 ### `POST /reply` — 학부모 카톡 AI 맞춤 답장
 
@@ -42,16 +42,17 @@ serverless/
 - 2027-01-02 — 원문에도, 사용자가 고른 상황·방향(`practice` 또는 `compare`+`practice`)에도 연습 이야기가 없는데 AI가 "연습이 부족하다"·"연습을 더 꾸준히 해 달라"처럼 연습을 원인·요구로 넘겨짚으면 `INVENTED_CAUSE:연습`으로 재시도한다(`REPLY_PRACTICE_CLAIM_RES`). 특히 진도 비교(`compare`, `auto` 또는 `pace`) 답장에는 원문에 연습·숙제 언급이 없으면 "연습"이라는 단어 자체를 쓰지 않게 막는다. 진도 비교 프롬프트에는 "연습 부족 단정 금지"와 함께 다음 교재 기준(양손 박자 유지·악보를 스스로 읽는 독보력 등)을 짚고 "다음 수업 때 확인한 뒤 말씀드리겠다"로 마무리하라는 지시를 넣는다. 프론트 `counsel.html`의 예시 카드도 같은 분류 함수(`rhInfer`)를 쓰고, 로컬 폴백 템플릿(`RH_T.compare.pace`)은 연습을 언급하지 않는다.
 - `GET /health`의 `aiMode`는 `on`/`off`로 키 설정 여부만 보여준다(키 원문은 내보내지 않음).
 
-### `POST /batch-report` — 학기말 일괄 평가 문구
+### `POST /batch-report` — 원생별 피드백 일괄 생성
 
-- 입력: `{ tone, students: [{ id, notes }], licenseCode, honorific }`
+- 입력: `{ tone, purpose, students: [{ id, notes }], licenseCode, honorific }`
   - `tone`: `warm`(따뜻하게) · `pro`(전문적으로) · `key`(핵심만)
+  - `purpose`(선택, 2027-01-02): `today`(오늘 수업 피드백, 값이 없을 때 기본) · `weekly`(주간 피드백) · `monthly`(월간 피드백) · `vacation`(방학 전 평가) · `consult`(학부모 상담용 평가) · `concours`(콩쿠르 준비 상황 안내). 화이트리스트에 없는 값은 `400 INVALID_INPUT`. 목적은 시스템·사용자 프롬프트의 `[목적]`과 마지막 지시문에 반영되고, 목적에 맞지 않는 기간·행사 표현을 지어내지 않도록 규칙 1-15로 막는다.
   - `honorific`(선택): `mother`(어머님, 기본) · `father`(아버님) · `parent`(학부모님) · `self`(성인 본인·`[학생N]님`). `index.html`의 학생 호칭 설정(`lessoncard.honorific.v1`)을 `batch-report.html`이 그대로 보낸다.
   - 한 요청에 최대 10명(`id` 1~99, `notes` 300자까지). `batch-report.html`이 30명을 8명씩 나눠 보낸다.
   - **원생 이름은 프론트엔드가 기기 안에서 `[학생1]`·`[학생2]` 토큰으로 가린 뒤에만 보내고, 이름 필드 자체를 보내지 않는다.**
   - 본문 24KB 제한, IP당 10분에 12회(유효한 이용권 코드가 있으면 40회) — OpenAI 호출 시도(첫 시도 + 가드 재시도 각각)마다 1회로 센다.
   - **무료(유효한 이용권 코드 없음)는 한 번에 3명까지** — `students.length > 3`이면 `403 { ok:false, code:'PRO_REQUIRED' }`. 프론트 UI와 별개로 서버가 강제한다.
-- 응답: `{ ok:true, items:[{ id, text }], mode:'ai', honorific }` — 요청된 원생별 학기말 평가 문구.
+- 응답: `{ ok:true, items:[{ id, text }], mode:'ai', honorific, purpose }` — 요청된 원생별 피드백 문구.
 - 항상 **선생님이 학부모님께 보내는 문장**이다. 학생 본인이 되어 "안녕하세요, [학생1]입니다"처럼 자기소개하거나 "안녕하세요, [학생1]!"·"[학생1]아"처럼 학생에게 직접 말하는 문장은 서버 후처리(`repairBatchHonorific`)로 `[학생N] 어머님(아버님/학부모님/님), 안녕하세요.` 형태로 교정하고, 규칙 위반이 남으면 최대 4회까지 다시 쓴다.
 - 메모의 숫자·마디 수·손가락 번호(예: `4마디→16마디`, `3·4번`, `3주째`)는 모든 톤에서 그대로 포함하고, "모름"이라고 적힌 항목을 전제로 조언하지 않으며, 문제점을 반대 의미(예: 묻힘→돋보임)로 뒤집거나 메모에 없는 원인(긴장·연습 부족·컨디션 등)을 추측하지 않는다 — 서버 가드(`batchViolations`)가 이를 확인하고 위반 시 다시 요청한다.
 - 추가 가드: 원문에 미래 약속 표현이 없는데 "앞으로 1회 더"·"1회 더 수업"·"추가로 2회" 같은 향후 횟수 약속을 지어내거나(`FUTURE_COUNT`), 교사용 메모("이전 수업과 비교 불가" 등)를 본문에 옮기거나 비교·성장 과장("이전보다", "늘었다·발전했다·향상됐다")을 쓰면(`META_NOTE_LEAK`·`META_EXAGGERATE`) 차단·재시도한다. 학부모 호칭일 때 학생에게 "-시-" 높임("빠르셔서", "잘 하셔서")을 쓰거나(`STUDENT_HONORIFIC`, 호칭 `self`일 때는 허용), 원문에 없는 숫자("16마디"만 있는데 "4마디씩")를 만들거나(`INVENTED_NUMBER`), "꾸준한 지도 부탁드립니다"처럼 지도를 학부모에게 떠넘기는 표현(`OFFLOAD_TEACHING`)이 남아도 재시도한다.
